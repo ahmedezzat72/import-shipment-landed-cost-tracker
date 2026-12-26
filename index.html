@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081426">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>متتبع تكلفة الشحنة المستوردة — Landed Cost Tracker | SAMPLE</title>
+<meta name="description" content="أداة عربية لحساب التكلفة النهائية للشحنات المستوردة وتوزيع المصروفات الإضافية على الأصناف. بيانات تجريبية SAMPLE.">
+<style>
+:root{
+  --navy:#081426; --navy2:#0e2242; --navy3:#16305c;
+  --brass:#c9a45c; --brass2:#e6c98a; --ivory:#f7f2e7; --paper:#fffdf7;
+  --ink:#17233a; --muted:#64708a; --line:#e4dcc8; --line2:#d8e0ee;
+  --teal:#1b7a6e; --red:#b03a3a; --amber:#b57a1e; --green:#1e7a46;
+  --radius:18px; --shadow:0 18px 45px rgba(8,20,38,.16); --shadow-sm:0 6px 20px rgba(8,20,38,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;background:
+  radial-gradient(1100px 500px at 85% -10%,rgba(201,164,92,.20),transparent 60%),
+  radial-gradient(900px 600px at -10% 20%,rgba(22,48,92,.14),transparent 55%),var(--ivory);
+  color:var(--ink);line-height:1.65}
+h1,h2,h3,.serif{font-family:Georgia,"Traditional Arabic","Times New Roman",serif}
+a{color:var(--navy3)}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px 56px}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,var(--navy3) 100%);
+  color:#fff;border-bottom:4px solid var(--brass)}
+.hero::after{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(115deg,transparent 0 46px,rgba(230,201,138,.045) 46px 47px);pointer-events:none}
+.hero-in{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:38px 18px 30px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(230,201,138,.55);color:var(--brass2);
+  padding:4px 14px;border-radius:999px;font-size:.82rem;letter-spacing:.04em}
+.eyebrow b{background:var(--brass);color:var(--navy);border-radius:999px;padding:0 9px;font-size:.78rem}
+.hero h1{margin:14px 0 4px;font-size:clamp(1.9rem,4.6vw,3.1rem);line-height:1.25;font-weight:700}
+.hero h1 .gold{color:var(--brass2)}
+.hero p.lead{margin:0;max-width:760px;color:#cfd9ec;font-size:1.02rem}
+.route{margin-top:22px}
+.route svg{width:100%;height:auto;display:block}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.hero-meta span{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
+  padding:5px 14px;border-radius:999px;font-size:.86rem;color:#e8edf7}
+.hero-meta b{color:var(--brass2)}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:-34px 0 22px;position:relative;z-index:2}
+.kpi{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--brass);
+  border-radius:var(--radius);padding:18px 18px 14px;box-shadow:var(--shadow-sm)}
+.kpi:nth-child(2){border-top-color:var(--navy3)} .kpi:nth-child(3){border-top-color:var(--teal)}
+.kpi:nth-child(4){border-top-color:var(--amber)}
+.kpi .label{color:var(--muted);font-size:.86rem;font-weight:600}
+.kpi .value{font-size:clamp(1.35rem,2.6vw,1.9rem);font-weight:800;color:var(--navy);line-height:1.35;overflow-wrap:anywhere}
+.kpi .sub{color:var(--muted);font-size:.83rem}
+.kpi .bar{height:7px;background:#eee5cf;border-radius:99px;margin-top:10px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--brass));border-radius:99px;transition:width .4s}
+
+/* ---------- Cards & layout ---------- */
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);padding:22px;margin-bottom:18px}
+.card h2{margin:0 0 4px;font-size:1.35rem;color:var(--navy);display:flex;align-items:center;gap:10px}
+.card h2::before{content:"";width:26px;height:3px;background:var(--brass);border-radius:3px;flex:none}
+.card .hint{color:var(--muted);font-size:.88rem;margin:0 0 16px}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.field label{display:block;font-weight:700;font-size:.88rem;margin-bottom:5px;color:var(--navy2)}
+.field .unit{color:var(--muted);font-weight:400;font-size:.78rem}
+input[type=text],input[type=number],select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line2);
+  border-radius:11px;background:#fff;font:inherit;color:var(--ink)}
+input:hover,select:hover{border-color:var(--brass)}
+input:focus,select:focus{border-color:var(--brass);outline:3px solid rgba(201,164,92,.35)}
+.costs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.cost-total{margin-top:16px;background:linear-gradient(135deg,var(--navy),var(--navy3));color:#fff;
+  border-radius:14px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;justify-content:space-between}
+.cost-total .big{font-size:1.45rem;font-weight:800;color:var(--brass2)}
+
+/* method segmented */
+.segmented{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.segmented button{flex:1;min-width:130px;padding:12px;border-radius:13px;border:1.5px solid var(--line2);
+  background:#fff;font:inherit;font-weight:700;cursor:pointer;color:var(--navy2)}
+.segmented button small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+.segmented button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy);
+  box-shadow:inset 0 -3px 0 var(--brass)}
+.segmented button[aria-pressed=true] small{color:#c7d2e8}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--navy);
+  background:var(--navy);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--navy3)}
+.btn.gold{background:var(--brass);border-color:var(--brass);color:var(--navy)}
+.btn.ghost{background:#fff;color:var(--navy);border-color:var(--line2)}
+.btn.danger{background:#fff;color:var(--red);border-color:#e3b7b7}
+.btn.sm{padding:6px 12px;font-size:.86rem;border-radius:9px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.toolbar .spacer{flex:1}
+.searchbox{position:relative;min-width:220px;flex:0 1 300px}
+.searchbox input{padding-inline-start:38px;border-radius:999px}
+.searchbox::before{content:"⌕";position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-52%);
+  font-size:1.25rem;color:var(--muted)}
+
+/* ---------- Table ---------- */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:980px;font-size:.92rem}
+caption{text-align:start;padding:12px 14px;font-weight:700;color:var(--navy)}
+th{background:var(--navy);color:#fff;padding:11px 10px;text-align:start;font-weight:700;white-space:nowrap}
+th .en{display:block;font-weight:400;font-size:.72rem;color:#b9c6de}
+td{padding:10px;border-top:1px solid #eee6d2;vertical-align:middle;white-space:nowrap}
+tbody tr:nth-child(even){background:#fbf7ec}
+tbody tr:hover{background:#f4ecd7}
+td.num,th.num{text-align:left;font-variant-numeric:tabular-nums}
+tfoot td{background:var(--navy2);color:#fff;font-weight:800;border-top:3px solid var(--brass)}
+.sharebar{height:8px;background:#eee5cf;border-radius:99px;min-width:90px;overflow:hidden;margin-top:4px}
+.sharebar i{display:block;height:100%;background:linear-gradient(90deg,var(--navy3),var(--brass))}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:.78rem;font-weight:700}
+.pill.ok{background:#e2f2e7;color:var(--green)} .pill.wait{background:#fdf0d8;color:var(--amber)}
+.pill.na{background:#eceff4;color:var(--muted)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+
+/* ---------- Charts ---------- */
+.chart-flex{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.donut{flex:none}
+.legend{flex:1;min-width:230px;display:grid;gap:8px}
+.legend div{display:flex;align-items:center;gap:9px;font-size:.92rem}
+.legend .dot{width:13px;height:13px;border-radius:4px;flex:none}
+.legend b{margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.alloc-row{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr auto;gap:12px;align-items:center;
+  padding:9px 0;border-bottom:1px dashed var(--line);font-size:.92rem}
+.alloc-row:last-child{border-bottom:0}
+.alloc-track{height:14px;background:#f0e8d4;border-radius:99px;overflow:hidden}
+.alloc-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--navy3),var(--brass))}
+.alloc-row .amt{font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---------- Docs ---------- */
+.doc{display:flex;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid #f0e8d4}
+.doc:last-child{border-bottom:0}
+.doc .ico{width:42px;height:42px;flex:none;border-radius:12px;background:var(--navy);color:var(--brass2);
+  display:grid;place-items:center;font-weight:800;font-size:.8rem}
+.doc .grow{flex:1;min-width:0}
+.doc .name{font-weight:700;color:var(--navy2)}
+.doc .en{color:var(--muted);font-size:.8rem;direction:ltr;text-align:right}
+.doc select{width:auto;min-width:128px}
+.doc.done .ico{background:var(--teal);color:#fff}
+.progress{height:12px;background:#eee5cf;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--brass));transition:width .4s}
+.check-line{display:flex;gap:9px;align-items:flex-start;background:#f2f7f3;border:1px solid #cfe3d5;
+  border-radius:12px;padding:11px 14px;font-size:.9rem;margin-top:14px}
+.check-line.bad{background:#fbf0f0;border-color:#ecc9c9}
+
+footer{color:var(--muted);font-size:.88rem;text-align:center;padding:10px 18px 34px}
+footer .rule{width:70px;height:3px;background:var(--brass);border-radius:3px;margin:0 auto 14px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.status-msg{min-height:1.6em;color:var(--teal);font-weight:700;font-size:.9rem}
+
+@media(max-width:960px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}
+  .fields,.costs{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.kpis{grid-template-columns:1fr}.fields,.costs{grid-template-columns:1fr}
+  .card{padding:16px}.alloc-row{grid-template-columns:1fr auto}.alloc-track{grid-column:1/-1;order:3}
+  .doc{flex-wrap:wrap}.doc select{width:100%}}
+@media print{
+  body{background:#fff}.hero{border-bottom:2px solid #000}.kpis{margin-top:16px}
+  .toolbar,.segmented,.searchbox,.no-print,footer .no-print{display:none!important}
+  .card,.kpi{box-shadow:none;break-inside:avoid}table{min-width:0;font-size:.8rem}
+  .table-wrap{overflow:visible}input,select{border:0;padding:2px}
+}
+
+/* Responsive QA 2026-12-26: phone / tablet / iPad / laptop / desktop */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:clip}
+body{min-height:100vh;min-height:100dvh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+*,*::before,*::after{box-sizing:border-box}
+img,svg,video,canvas{max-width:100%;height:auto}
+svg{display:block}
+.wrap,.hero-in,.toolbar-in{width:100%;max-width:min(1280px,100%);margin-inline:auto}
+.wrap{padding-inline:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
+h1{font-size:clamp(1.55rem,4.5vw,2.7rem);line-height:1.25;overflow-wrap:break-word}
+h2,h3,p,li,label,td,th,.kpi,.card,.panel,.box{overflow-wrap:break-word}
+.kpis,.charts,.grid,.grid2,.fields,.costs,.insights,.filters{min-width:0}
+.kpis>* ,.charts>* ,.grid>* ,.grid2>* ,.fields>* ,.costs>* ,.insights>* ,.filters>*{min-width:0}
+.kpi .value,.kpi .v,.kpi .amount,.amount{font-size:clamp(1.15rem,3.2vw,1.8rem);overflow-wrap:anywhere}
+button,a,input,select,textarea,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,.btn,a.btn,.tabs button{min-height:44px}
+button,.btn{white-space:normal;line-height:1.35}
+input,select,textarea{max-width:100%;min-height:44px}
+nav.tabs,.tabs{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+nav.tabs>* ,.tabs>*{flex:0 0 auto}
+.toolbar,.filters,.actions,.form-actions{max-width:100%}
+.toolbar>* ,.filters>* ,.actions>* ,.form-actions>*{min-width:0}
+.table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}
+table{max-width:none}
+th,td{overflow-wrap:break-word}
+.bar-row,.alloc-row{min-width:0}
+.bar-row>* ,.alloc-row>*{min-width:0}
+.payslip{max-width:100%}
+@media (pointer:coarse),(max-width:900px){input,select,textarea{font-size:max(16px,1rem)!important}button,.btn,.tabs button{min-height:44px}}
+@media (max-width:1024px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}}
+@media (max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.charts,.insights{grid-template-columns:1fr!important}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fields,.costs{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{display:flex;flex-wrap:wrap}.toolbar>*{flex:1 1 180px}.toolbar button,.toolbar .btn{flex:0 1 auto}}
+@media (max-width:640px){.wrap{padding-inline:max(10px,env(safe-area-inset-left),env(safe-area-inset-right))}.hero-in,.toolbar-in{padding-inline:max(14px,env(safe-area-inset-left),env(safe-area-inset-right))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.grid,.grid2,.fields,.costs,.filters{grid-template-columns:1fr!important}.grid .wide{grid-column:span 1!important}.toolbar>* ,.filters>* ,.actions>* ,.form-actions>*{flex:1 1 100%}.toolbar button,.toolbar .btn,.actions button,.actions .btn,.form-actions button{flex:1 1 calc(50% - 6px)}nav.tabs,.tabs{flex-wrap:nowrap!important;position:sticky;top:env(safe-area-inset-top);z-index:20}.bar-row{grid-template-columns:minmax(72px,1fr) minmax(60px,1.2fr) minmax(64px,auto)!important;gap:7px}.alloc-row{grid-template-columns:minmax(0,1fr) auto!important}.alloc-track{grid-column:1/-1}.doc{flex-wrap:wrap}.doc select{width:100%!important}header.hero,section.panel,.panel,.card{max-width:100%}}
+@media (max-width:390px){.kpis{grid-template-columns:1fr!important}.toolbar button,.toolbar .btn,.actions button,.actions .btn,.form-actions button{flex-basis:100%}h1{font-size:clamp(1.35rem,8vw,1.8rem)}.bar-row{grid-template-columns:minmax(64px,1fr) minmax(48px,1fr) minmax(58px,auto)!important;font-size:.82rem}}
+@media (orientation:landscape) and (max-height:500px){nav.tabs,.tabs{position:static}header.hero{padding-block:18px}}
+@media print{@page{size:A4 landscape;margin:10mm}html,body{overflow:visible!important}.wrap,.hero-in{max-width:none!important;padding-inline:0!important}.table-wrap{overflow:visible!important}table{min-width:0!important;width:100%!important;font-size:9.5pt}th,td{padding:4px!important}nav.tabs,.tabs,.toolbar,.filters,.actions,.form-actions,.no-print{display:none!important}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}.card,.panel,.kpi,.box{break-inside:avoid;box-shadow:none!important}}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <span class="eyebrow"><b>SAMPLE</b> بيانات تجريبية بالكامل — مشروع تعليمي / بورتفوليو</span>
+    <h1>متتبع تكلفة الشحنة المستوردة<br><span class="gold">Import Shipment Landed-Cost Tracker</span></h1>
+    <p class="lead">من سعر المورد حتى تكلفة الوحدة النهائية بالجنيه: الشحن والتأمين والجمارك والتخليص والنقل
+      تُوزَّع على الأصناف بالقيمة أو الكمية أو الوزن — بدقة قرش، وبمجموع يطابق المصروفات تماماً.</p>
+    <div class="route" aria-hidden="true">
+      <svg viewBox="0 0 1160 74" role="presentation">
+        <path d="M30 52 C 320 6, 840 6, 1130 44" fill="none" stroke="#c9a45c" stroke-width="2" stroke-dasharray="7 7"/>
+        <circle cx="30" cy="52" r="7" fill="#0e2242" stroke="#e6c98a" stroke-width="3"/>
+        <circle cx="580" cy="22" r="5" fill="#e6c98a"/>
+        <circle cx="1130" cy="44" r="7" fill="#c9a45c" stroke="#fff" stroke-width="2"/>
+        <text x="30" y="72" fill="#cfd9ec" font-size="13" text-anchor="middle">ميناء الشحن</text>
+        <text x="580" y="44" fill="#e6c98a" font-size="13" text-anchor="middle">✦ شحنة بحرية / جوية ✦</text>
+        <text x="1130" y="70" fill="#cfd9ec" font-size="13" text-anchor="middle">الوصول والتخليص</text>
+      </svg>
+    </div>
+    <div class="hero-meta" id="heroMeta" aria-live="polite"></div>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <!-- KPI -->
+  <section class="kpis" aria-label="مؤشرات رئيسية">
+    <div class="kpi"><div class="label">إجمالي التكلفة النهائية (Landed Cost)</div>
+      <div class="value" id="kpiLanded">—</div><div class="sub" id="kpiGoods">قيمة البضاعة: —</div></div>
+    <div class="kpi"><div class="label">المصروفات الإضافية</div>
+      <div class="value" id="kpiExtra">—</div><div class="sub" id="kpiExtraPct">— من قيمة البضاعة</div></div>
+    <div class="kpi"><div class="label">اكتمال المستندات</div>
+      <div class="value" id="kpiDocs">—</div>
+      <div class="bar" role="progressbar" aria-label="نسبة اكتمال المستندات" aria-valuemin="0" aria-valuemax="100" id="kpiDocsBarWrap"><i id="kpiDocsBar" style="width:0%"></i></div>
+      <div class="sub" id="kpiDocsSub">—</div></div>
+    <div class="kpi"><div class="label">عدد الأصناف / الوحدات</div>
+      <div class="value" id="kpiItems">—</div><div class="sub" id="kpiWeight">الوزن الكلي: —</div></div>
+  </section>
+
+  <div class="grid">
+    <div>
+      <!-- Shipment header -->
+      <section class="card" aria-labelledby="h-shipment">
+        <h2 id="h-shipment">بيانات الشحنة</h2>
+        <p class="hint">كل المصروفات الإضافية بالجنيه المصري (EGP). سعر الصرف يحوّل أسعار الأصناف من عملة المورد إلى الجنيه.</p>
+        <div class="fields">
+          <div class="field"><label for="fReference">رقم / مرجع الشحنة</label><input id="fReference" type="text" autocomplete="off"></div>
+          <div class="field"><label for="fSupplier">المورد</label><input id="fSupplier" type="text" autocomplete="off"></div>
+          <div class="field"><label for="fCurrency">عملة المورد</label>
+            <select id="fCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>CNY</option><option>AED</option><option>SAR</option></select></div>
+          <div class="field"><label for="fFx">سعر الصرف إلى الجنيه <span class="unit">(EGP لكل وحدة عملة)</span></label>
+            <input id="fFx" type="number" min="0" step="0.0001" inputmode="decimal"></div>
+        </div>
+        <div class="costs" id="costFields"></div>
+        <div class="cost-total"><span>إجمالي المصروفات الإضافية القابلة للتوزيع</span>
+          <span class="big" id="extraTotal">—</span></div>
+      </section>
+
+      <!-- Method -->
+      <section class="card" aria-labelledby="h-method">
+        <h2 id="h-method">طريقة توزيع المصروفات</h2>
+        <p class="hint">اختر أساس التوزيع المناسب لطبيعة الشحنة. التوزيع يُقرَّب لأقرب قرش مع توزيع فروق التقريب
+          بحيث يساوي مجموع الموزَّع إجمالي المصروفات بالضبط.</p>
+        <div class="segmented" role="group" aria-label="طريقة التوزيع">
+          <button type="button" data-method="value" aria-pressed="true">بالقيمة<small>حسب قيمة كل صنف بالجنيه</small></button>
+          <button type="button" data-method="qty" aria-pressed="false">بالكمية<small>حسب عدد الوحدات</small></button>
+          <button type="button" data-method="weight" aria-pressed="false">بالوزن<small>حسب الوزن الكلي (كجم)</small></button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Composition chart -->
+    <section class="card" aria-labelledby="h-chart">
+      <h2 id="h-chart">تركيب التكلفة النهائية</h2>
+      <p class="hint">أين تذهب كل جنيهات الشحنة؟ البضاعة مقابل كل بند مصروفات.</p>
+      <div class="chart-flex">
+        <svg class="donut" id="donut" width="190" height="190" viewBox="0 0 190 190" role="img"
+             aria-label="رسم دائري لتركيب التكلفة النهائية"></svg>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="check-line" id="allocCheck" role="status"></div>
+    </section>
+  </div>
+
+  <!-- Items -->
+  <section class="card" aria-labelledby="h-items">
+    <h2 id="h-items">أصناف الشحنة وتكلفتها النهائية</h2>
+    <p class="hint">عدّل أي خلية مباشرة في الجدول. «تكلفة الوحدة النهائية» هي الرقم الذي يُبنى عليه التسعير وتقييم المخزون.</p>
+    <div class="toolbar no-print">
+      <button class="btn gold" id="btnAdd" type="button">+ إضافة صنف</button>
+      <div class="searchbox"><label class="sr-only" for="itemSearch">بحث في الأصناف</label>
+        <input id="itemSearch" type="text" placeholder="ابحث بالكود أو الاسم…"></div>
+      <span class="spacer"></span>
+      <button class="btn ghost" id="btnExport" type="button">⬇ تصدير CSV</button>
+      <label class="btn ghost" for="fileImport" style="cursor:pointer">⬆ استيراد CSV</label>
+      <input class="sr-only" id="fileImport" type="file" accept=".csv,text/csv">
+      <button class="btn ghost" id="btnPrint" type="button">🖨 طباعة / PDF</button>
+    </div>
+    <div class="table-wrap">
+      <table id="itemsTable">
+        <caption>توزيع المصروفات الإضافية على الأصناف — <span id="methodCaption"></span></caption>
+        <thead><tr>
+          <th>الكود<span class="en">Code</span></th>
+          <th>اسم الصنف<span class="en">Item</span></th>
+          <th class="num">الكمية<span class="en">Qty</span></th>
+          <th class="num">سعر الوحدة (عملة)<span class="en">Unit price FC</span></th>
+          <th class="num">وزن الوحدة كجم<span class="en">Kg / unit</span></th>
+          <th class="num">قيمة الصنف (ج.م)<span class="en">Value EGP</span></th>
+          <th>نسبة التوزيع<span class="en">Share</span></th>
+          <th class="num">المصروفات الموزعة<span class="en">Allocated EGP</span></th>
+          <th class="num">الإجمالي النهائي<span class="en">Landed total</span></th>
+          <th class="num">تكلفة الوحدة النهائية<span class="en">Landed unit</span></th>
+          <th class="no-print"><span class="sr-only">إجراءات</span></th>
+        </tr></thead>
+        <tbody id="itemsBody"></tbody>
+        <tfoot id="itemsFoot"></tfoot>
+      </table>
+    </div>
+    <p class="status-msg" id="statusMsg" role="status" aria-live="polite"></p>
+  </section>
+
+  <div class="grid">
+    <!-- Allocation bars -->
+    <section class="card" aria-labelledby="h-alloc">
+      <h2 id="h-alloc">نصيب كل صنف من المصروفات</h2>
+      <p class="hint">مرتب تنازلياً — يوضح أين تتركز تكلفة الاستيراد فعلياً.</p>
+      <div id="allocBars"></div>
+    </section>
+
+    <!-- Documents -->
+    <section class="card" aria-labelledby="h-docs">
+      <h2 id="h-docs">قائمة مستندات الاستيراد</h2>
+      <p class="hint">تابع حالة كل مستند. «غير مطلوب» يُستبعد من نسبة الاكتمال.</p>
+      <div class="toolbar no-print" style="margin-top:0">
+        <label for="docFilter" style="font-weight:700;font-size:.9rem">عرض:</label>
+        <select id="docFilter" style="width:auto">
+          <option value="all">كل المستندات</option>
+          <option value="received">المستلمة فقط</option>
+          <option value="pending">المنتظرة فقط</option>
+          <option value="na">غير المطلوبة</option>
+        </select>
+      </div>
+      <div class="progress" role="progressbar" aria-label="تقدم المستندات" aria-valuemin="0" aria-valuemax="100" id="docProgressWrap">
+        <i id="docProgress" style="width:0%"></i></div>
+      <p class="hint" id="docSummary" style="margin-bottom:6px"></p>
+      <div id="docsList"></div>
+    </section>
+  </div>
+
+  <section class="card no-print" aria-labelledby="h-data">
+    <h2 id="h-data">البيانات والحفظ</h2>
+    <p class="hint">تُحفظ بياناتك تلقائياً في متصفحك (localStorage) ولا تغادر جهازك. ابدأ من جديد أو ارجع للبيانات التجريبية في أي وقت.</p>
+    <div class="toolbar" style="margin:0">
+      <button class="btn" id="btnSample" type="button">استعادة بيانات SAMPLE</button>
+      <button class="btn danger" id="btnClear" type="button">مسح كل البيانات</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="rule"></div>
+  مشروع بورتفوليو / تعليمي من إعداد <b>أحمد عزت أحمد</b> — محاسب (تقارير مالية وP&amp;L وتسوية إيرادات، Microsoft 365 Excel)،
+  بخبرة مستندات استيراد (Form 4 / SWIFT / بوليصة الشحن / شهادة المنشأ).
+  <br>كل البيانات المعروضة تجريبية <b>SAMPLE</b> ولا تمثل أي شركة أو شحنة حقيقية.
+</footer>
+
+<script>
+"use strict";
+/* ================= Pure calculation logic (headless-testable) ================= */
+var DOC_DEFS = [
+  { key:"form4",   ar:"نموذج 4",            en:"Form 4",              icon:"F4" },
+  { key:"swift",   ar:"تحويل سويفت",         en:"SWIFT Transfer",      icon:"SW" },
+  { key:"bl",      ar:"بوليصة الشحن",        en:"Bill of Lading",      icon:"BL" },
+  { key:"coo",     ar:"شهادة المنشأ",        en:"Certificate of Origin", icon:"CO" },
+  { key:"invoice", ar:"الفاتورة التجارية",   en:"Commercial Invoice",  icon:"CI" },
+  { key:"packing", ar:"قائمة التعبئة",       en:"Packing List",        icon:"PL" }
+];
+var COST_DEFS = [
+  { key:"freight",        ar:"الشحن الدولي",       en:"Freight" },
+  { key:"insurance",      ar:"التأمين",            en:"Insurance" },
+  { key:"customs",        ar:"الجمارك والرسوم",    en:"Customs & duties" },
+  { key:"clearance",      ar:"التخليص الجمركي",    en:"Clearance" },
+  { key:"localTransport", ar:"النقل المحلي",       en:"Local transport" },
+  { key:"otherCosts",     ar:"مصروفات أخرى",       en:"Other costs" }
+];
+function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+function round2(v){ return Math.round((v + Number.EPSILON) * 100) / 100; }
+
+function extraCostsTotal(header){
+  return round2(COST_DEFS.reduce(function(s,c){ return s + num(header[c.key]); }, 0));
+}
+function allocationBase(item, method, fxRate){
+  if (method === "qty")    return num(item.qty);
+  if (method === "weight") return num(item.qty) * num(item.weightKg);
+  return num(item.qty) * num(item.unitPrice) * num(fxRate); /* by value (EGP) */
+}
+/* Largest-remainder rounding: allocated amounts sum EXACTLY to extra costs. */
+function allocate(extra, bases){
+  var totalBase = bases.reduce(function(s,b){ return s + b; }, 0);
+  var extraCents = Math.round(extra * 100);
+  if (!bases.length || totalBase <= 0 || extraCents === 0)
+    return bases.map(function(){ return 0; });
+  var raw = bases.map(function(b){ return extraCents * b / totalBase; });
+  var cents = raw.map(function(r){ return Math.floor(r); });
+  var remainder = extraCents - cents.reduce(function(s,c){ return s + c; }, 0);
+  var order = raw.map(function(r,i){ return { i:i, frac:r - Math.floor(r) }; })
+                 .sort(function(a,b){ return b.frac - a.frac; });
+  for (var k = 0; k < remainder; k++) cents[order[k % order.length].i] += 1;
+  return cents.map(function(c){ return c / 100; });
+}
+function computeShipment(header, items, method){
+  method = ["value","qty","weight"].indexOf(method) >= 0 ? method : "value";
+  var fx = num(header.fxRate), extra = extraCostsTotal(header);
+  var bases = items.map(function(it){ return allocationBase(it, method, fx); });
+  var totalBase = bases.reduce(function(s,b){ return s + b; }, 0);
+  var allocated = allocate(extra, bases);
+  var lines = items.map(function(it, i){
+    var valueFC  = num(it.qty) * num(it.unitPrice);
+    var valueEGP = round2(valueFC * fx);
+    var landed   = round2(valueEGP + allocated[i]);
+    return {
+      code: it.code || "", name: it.name || "", qty: num(it.qty),
+      unitPrice: num(it.unitPrice), weightKg: num(it.weightKg),
+      totalWeightKg: round2(num(it.qty) * num(it.weightKg)),
+      valueFC: round2(valueFC), valueEGP: valueEGP,
+      base: bases[i], share: totalBase > 0 ? bases[i] / totalBase : 0,
+      allocated: allocated[i], landedTotal: landed,
+      landedUnit: num(it.qty) > 0 ? round2(landed / num(it.qty)) : 0
+    };
+  });
+  var goodsEGP = round2(lines.reduce(function(s,l){ return s + l.valueEGP; }, 0));
+  var allocatedSum = round2(lines.reduce(function(s,l){ return s + l.allocated; }, 0));
+  return {
+    method: method, fxRate: fx, extraCosts: extra, goodsEGP: goodsEGP,
+    landedTotal: round2(goodsEGP + allocatedSum), allocatedSum: allocatedSum,
+    allocationDifference: round2(allocatedSum - extra),
+    extraPctOfGoods: goodsEGP > 0 ? extra / goodsEGP * 100 : 0,
+    itemsCount: items.length,
+    unitsCount: lines.reduce(function(s,l){ return s + l.qty; }, 0),
+    totalWeightKg: round2(lines.reduce(function(s,l){ return s + l.totalWeightKg; }, 0)),
+    lines: lines
+  };
+}
+function docsCompletion(docs){
+  var applicable = docs.filter(function(d){ return d.status !== "na"; });
+  var received   = docs.filter(function(d){ return d.status === "received"; }).length;
+  var pending    = docs.filter(function(d){ return d.status === "pending"; }).length;
+  return {
+    total: docs.length, applicable: applicable.length, received: received, pending: pending,
+    pct: applicable.length ? received / applicable.length * 100 : 100
+  };
+}
+/* ---- CSV (code,name,qty,unit_price,weight_kg) ---- */
+function csvEscape(v){
+  v = String(v == null ? "" : v);
+  return /[",\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v;
+}
+function itemsToCSV(items){
+  var rows = ["code,name,qty,unit_price,weight_kg"];
+  items.forEach(function(it){
+    rows.push([it.code, it.name, it.qty, it.unitPrice, it.weightKg].map(csvEscape).join(","));
+  });
+  return rows.join("\n") + "\n";
+}
+function parseCSV(text){
+  var rows = [], row = [], cell = "", inQ = false, i, ch;
+  text = String(text || "").replace(/^\uFEFF/, "");
+  for (i = 0; i < text.length; i++){
+    ch = text[i];
+    if (inQ){
+      if (ch === '"'){ if (text[i+1] === '"'){ cell += '"'; i++; } else inQ = false; }
+      else cell += ch;
+    } else if (ch === '"') inQ = true;
+    else if (ch === ","){ row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r"){
+      if (ch === "\r" && text[i+1] === "\n") i++;
+      row.push(cell); cell = ""; rows.push(row); row = [];
+    } else cell += ch;
+  }
+  if (cell !== "" || row.length){ row.push(cell); rows.push(row); }
+  rows = rows.filter(function(r){ return r.some(function(c){ return String(c).trim() !== ""; }); });
+  if (!rows.length) return [];
+  var head = rows[0].map(function(c){ return String(c).trim().toLowerCase(); });
+  var idx = { code:head.indexOf("code"), name:head.indexOf("name"), qty:head.indexOf("qty"),
+              unitPrice:head.indexOf("unit_price"), weightKg:head.indexOf("weight_kg") };
+  var start = (idx.code >= 0 || idx.name >= 0) ? 1 : 0;
+  if (start === 0) idx = { code:0, name:1, qty:2, unitPrice:3, weightKg:4 };
+  return rows.slice(start).map(function(r){
+    return { code:(r[idx.code]||"").trim(), name:(r[idx.name]||"").trim(),
+             qty:num(r[idx.qty]), unitPrice:num(r[idx.unitPrice]), weightKg:num(r[idx.weightKg]) };
+  }).filter(function(it){ return it.code || it.name; });
+}
+function sampleState(){
+  return {
+    header: { reference:"IMP-SAMPLE-001", supplier:"SAMPLE Supplier Co.", currency:"USD",
+      fxRate:48.50, freight:185000, insurance:12500, customs:142000,
+      clearance:18000, localTransport:9500, otherCosts:12000 },
+    method: "value",
+    items: [
+      { code:"SKU-1001", name:"محرك كهربائي 5 حصان (SAMPLE)", qty:40,  unitPrice:210,   weightKg:28 },
+      { code:"SKU-1002", name:"لوحة تحكم كهربائية (SAMPLE)",  qty:40,  unitPrice:95,    weightKg:6.5 },
+      { code:"SKU-2001", name:"حساس حرارة صناعي (SAMPLE)",    qty:300, unitPrice:18.50, weightKg:0.4 },
+      { code:"SKU-3001", name:"كابل توصيل معزول (SAMPLE)",    qty:500, unitPrice:7.20,  weightKg:0.9 },
+      { code:"SKU-4001", name:"هيكل معدني مجلفن (SAMPLE)",    qty:25,  unitPrice:340,   weightKg:55 }
+    ],
+    docs: DOC_DEFS.map(function(d){
+      return { key:d.key, status: d.key === "coo" ? "pending" : "received" };
+    })
+  };
+}
+var LandedCost = { DOC_DEFS:DOC_DEFS, COST_DEFS:COST_DEFS, computeShipment:computeShipment,
+  docsCompletion:docsCompletion, extraCostsTotal:extraCostsTotal, allocate:allocate,
+  itemsToCSV:itemsToCSV, parseCSV:parseCSV, sampleState:sampleState, round2:round2 };
+if (typeof globalThis !== "undefined") globalThis.LandedCost = LandedCost;
+if (typeof module !== "undefined" && module.exports) module.exports = LandedCost;
+
+/* ================= Browser UI (skipped headless) ================= */
+if (typeof document !== "undefined" && document.getElementById("app")) (function(){
+  var LS_KEY = "import-shipment-landed-cost-tracker-v1";
+  var state = load() || sampleState();
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(v){ return num(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); };
+  var fmt0 = function(v){ return num(v).toLocaleString("en-US",{maximumFractionDigits:0}); };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+  var CHART_COLORS = ["#16305c","#c9a45c","#1b7a6e","#8a5a2b","#4a6fa5","#b57a1e","#7a8aa5"];
+  var METHOD_AR = { value:"التوزيع بالقيمة", qty:"التوزيع بالكمية", weight:"التوزيع بالوزن" };
+
+  function load(){
+    try { var raw = localStorage.getItem(LS_KEY); if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s || !s.header || !Array.isArray(s.items) || !Array.isArray(s.docs)) return null;
+      return s;
+    } catch(e){ return null; }
+  }
+  function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){} }
+  function msg(t){ $("statusMsg").textContent = t; }
+
+  /* cost inputs */
+  $("costFields").innerHTML = COST_DEFS.map(function(c){
+    return '<div class="field"><label for="cost-' + c.key + '">' + c.ar +
+      ' <span class="unit">(' + c.en + ' — ج.م)</span></label>' +
+      '<input id="cost-' + c.key + '" type="number" min="0" step="0.01" inputmode="decimal" data-cost="' + c.key + '"></div>';
+  }).join("");
+
+  function syncHeaderInputs(){
+    $("fReference").value = state.header.reference || "";
+    $("fSupplier").value  = state.header.supplier || "";
+    $("fCurrency").value  = state.header.currency || "USD";
+    $("fFx").value        = state.header.fxRate;
+    COST_DEFS.forEach(function(c){ $("cost-" + c.key).value = state.header[c.key]; });
+    document.querySelectorAll("[data-method]").forEach(function(b){
+      b.setAttribute("aria-pressed", String(b.dataset.method === state.method));
+    });
+  }
+  ["fReference","fSupplier","fCurrency","fFx"].forEach(function(id){
+    $(id).addEventListener("input", function(){
+      state.header.reference = $("fReference").value;
+      state.header.supplier  = $("fSupplier").value;
+      state.header.currency  = $("fCurrency").value;
+      state.header.fxRate    = num($("fFx").value);
+      save(); render(false);
+    });
+  });
+  document.querySelectorAll("[data-cost]").forEach(function(inp){
+    inp.addEventListener("input", function(){
+      state.header[inp.dataset.cost] = num(inp.value); save(); render(false);
+    });
+  });
+  document.querySelectorAll("[data-method]").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.method = b.dataset.method; save(); syncHeaderInputs(); render(true);
+      msg("تم التوزيع " + METHOD_AR[state.method] + " — المجموع الموزع يطابق المصروفات بالضبط.");
+    });
+  });
+  $("itemSearch").addEventListener("input", function(){ render(true); });
+  $("docFilter").addEventListener("change", function(){ renderDocs(); });
+
+  function render(rebuildTable){
+    var r = computeShipment(state.header, state.items, state.method);
+    var d = docsCompletion(state.docs);
+    var cur = state.header.currency || "USD";
+    $("heroMeta").innerHTML =
+      "<span>مرجع الشحنة: <b>" + esc(state.header.reference || "—") + "</b></span>" +
+      "<span>المورد: <b>" + esc(state.header.supplier || "—") + "</b></span>" +
+      "<span>العملة: <b>" + esc(cur) + "</b> · سعر الصرف <b>" + fmt(state.header.fxRate) + "</b> ج.م</span>" +
+      "<span>" + METHOD_AR[state.method] + "</span>";
+    $("kpiLanded").textContent = fmt(r.landedTotal) + " ج.م";
+    $("kpiGoods").textContent  = "قيمة البضاعة: " + fmt(r.goodsEGP) + " ج.م";
+    $("kpiExtra").textContent  = fmt(r.extraCosts) + " ج.م";
+    $("kpiExtraPct").textContent = r.extraPctOfGoods.toFixed(1) + "% من قيمة البضاعة";
+    $("kpiDocs").textContent   = d.pct.toFixed(0) + "%";
+    $("kpiDocsBar").style.width = d.pct + "%";
+    $("kpiDocsBarWrap").setAttribute("aria-valuenow", Math.round(d.pct));
+    $("kpiDocsSub").textContent = d.received + " مستلم من " + d.applicable + " مطلوب";
+    $("kpiItems").textContent  = fmt0(r.itemsCount) + " صنف · " + fmt0(r.unitsCount) + " وحدة";
+    $("kpiWeight").textContent = "الوزن الكلي: " + fmt(r.totalWeightKg) + " كجم";
+    $("extraTotal").textContent = fmt(r.extraCosts) + " ج.م";
+    $("methodCaption").textContent = METHOD_AR[state.method];
+
+    var ok = Math.abs(r.allocationDifference) < 0.005;
+    var check = $("allocCheck");
+    check.className = "check-line" + (ok ? "" : " bad");
+    check.innerHTML = ok
+      ? "✓ <span><b>فحص التوزيع:</b> مجموع المصروفات الموزعة (" + fmt(r.allocatedSum) +
+        " ج.م) يساوي إجمالي المصروفات الإضافية — الفرق <b>0.00</b>.</span>"
+      : "⚠ <span><b>تنبيه:</b> فرق التوزيع " + fmt(r.allocationDifference) +
+        " ج.م — راجع الكميات/الأوزان/القيم (أساس التوزيع قد يكون صفراً).</span>";
+
+    renderChart(r); renderAllocBars(r); renderDocs();
+    if (rebuildTable) renderTable(r); else updateDerivedCells(r);
+  }
+
+  function renderChart(r){
+    var parts = [{ label:"قيمة البضاعة", value:r.goodsEGP }].concat(
+      COST_DEFS.map(function(c){ return { label:c.ar, value:num(state.header[c.key]) }; })
+    ).filter(function(p){ return p.value > 0; });
+    var total = parts.reduce(function(s,p){ return s + p.value; }, 0);
+    var R = 74, C = 2 * Math.PI * R, offset = 0, circles = "";
+    if (total <= 0){
+      circles = '<circle cx="95" cy="95" r="' + R + '" fill="none" stroke="#eee5cf" stroke-width="30"/>';
+    } else {
+      parts.forEach(function(p, i){
+        var frac = p.value / total;
+        circles += '<circle cx="95" cy="95" r="' + R + '" fill="none" stroke="' + CHART_COLORS[i % CHART_COLORS.length] +
+          '" stroke-width="30" stroke-dasharray="' + (frac * C).toFixed(2) + " " + C.toFixed(2) +
+          '" stroke-dashoffset="' + (-offset * C).toFixed(2) + '" transform="rotate(-90 95 95)"><title>' +
+          esc(p.label) + ": " + fmt(p.value) + " ج.م (" + (frac*100).toFixed(1) + "%)</title></circle>";
+        offset += frac;
+      });
+    }
+    $("donut").innerHTML = circles +
+      '<text x="95" y="90" text-anchor="middle" font-size="13" fill="#64708a">التكلفة النهائية</text>' +
+      '<text x="95" y="112" text-anchor="middle" font-size="16" font-weight="800" fill="#081426">' +
+      fmt0(r.landedTotal) + '</text><text x="95" y="130" text-anchor="middle" font-size="11" fill="#64708a">جنيه مصري</text>';
+    $("legend").innerHTML = parts.length ? parts.map(function(p, i){
+      return '<div><span class="dot" style="background:' + CHART_COLORS[i % CHART_COLORS.length] + '"></span>' +
+        esc(p.label) + "<b>" + fmt(p.value) + "</b><span class='pill na'>" +
+        (total > 0 ? (p.value/total*100).toFixed(1) : "0.0") + "%</span></div>";
+    }).join("") : '<p class="hint">أدخل قيماً لعرض تركيب التكلفة.</p>';
+  }
+
+  function renderAllocBars(r){
+    var sorted = r.lines.slice().sort(function(a,b){ return b.allocated - a.allocated; });
+    var max = sorted.length ? sorted[0].allocated : 0;
+    $("allocBars").innerHTML = sorted.length ? sorted.map(function(l){
+      return '<div class="alloc-row"><span><b>' + esc(l.code) + "</b> " + esc(l.name) + "</span>" +
+        '<span class="alloc-track"><i style="width:' + (max > 0 ? l.allocated/max*100 : 0) + '%"></i></span>' +
+        '<span class="amt">' + fmt(l.allocated) + " ج.م · " + (l.share*100).toFixed(1) + "%</span></div>";
+    }).join("") : '<p class="empty">لا توجد أصناف بعد.</p>';
+  }
+
+  function itemInput(i, field, value, type, label){
+    return '<input type="' + type + '" value="' + esc(value) + '" data-item="' + i + '" data-field="' + field +
+      '" aria-label="' + esc(label) + ' — صنف ' + (i+1) + '" ' +
+      (type === "number" ? 'min="0" step="any" inputmode="decimal" style="min-width:86px"' : 'style="min-width:120px"') + ">";
+  }
+  function renderTable(r){
+    var q = $("itemSearch").value.trim().toLowerCase();
+    var rows = r.lines.map(function(l, i){ return { l:l, i:i }; })
+      .filter(function(x){ return !q || (x.l.code + " " + x.l.name).toLowerCase().indexOf(q) >= 0; });
+    $("itemsBody").innerHTML = rows.length ? rows.map(function(x){
+      var l = x.l, i = x.i, it = state.items[i];
+      return "<tr>" +
+        "<td>" + itemInput(i,"code",it.code,"text","الكود") + "</td>" +
+        "<td>" + itemInput(i,"name",it.name,"text","اسم الصنف") + "</td>" +
+        '<td class="num">' + itemInput(i,"qty",it.qty,"number","الكمية") + "</td>" +
+        '<td class="num">' + itemInput(i,"unitPrice",it.unitPrice,"number","سعر الوحدة بالعملة") + "</td>" +
+        '<td class="num">' + itemInput(i,"weightKg",it.weightKg,"number","وزن الوحدة بالكيلوجرام") + "</td>" +
+        '<td class="num" data-derived="valueEGP-' + i + '">' + fmt(l.valueEGP) + "</td>" +
+        '<td data-derived="share-' + i + '">' + (l.share*100).toFixed(2) + "%" +
+          '<span class="sharebar"><i style="width:' + (l.share*100) + '%"></i></span></td>' +
+        '<td class="num" data-derived="allocated-' + i + '">' + fmt(l.allocated) + "</td>" +
+        '<td class="num" data-derived="landedTotal-' + i + '"><b>' + fmt(l.landedTotal) + "</b></td>" +
+        '<td class="num" data-derived="landedUnit-' + i + '"><b>' + fmt(l.landedUnit) + "</b></td>" +
+        '<td class="no-print"><button type="button" class="btn danger sm" data-delete="' + i +
+          '" aria-label="حذف الصنف ' + esc(it.code) + '">حذف</button></td></tr>';
+    }).join("") : '<tr><td colspan="11" class="empty">لا توجد أصناف مطابقة. أضف صنفاً أو غيّر كلمة البحث.</td></tr>';
+
+    $("itemsFoot").innerHTML = "<tr><td colspan='2'>الإجمالي (" + fmt0(r.itemsCount) + " صنف)</td>" +
+      '<td class="num">' + fmt0(r.unitsCount) + "</td><td></td>" +
+      '<td class="num">' + fmt(r.totalWeightKg) + " كجم</td>" +
+      '<td class="num">' + fmt(r.goodsEGP) + "</td><td>100%</td>" +
+      '<td class="num">' + fmt(r.allocatedSum) + "</td>" +
+      '<td class="num">' + fmt(r.landedTotal) + "</td><td></td><td class='no-print'></td></tr>";
+
+    document.querySelectorAll("[data-item]").forEach(function(inp){
+      inp.addEventListener("input", function(){
+        var it = state.items[Number(inp.dataset.item)];
+        it[inp.dataset.field] = inp.type === "number" ? num(inp.value) : inp.value;
+        save(); render(false);
+      });
+    });
+    document.querySelectorAll("[data-delete]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var removed = state.items.splice(Number(btn.dataset.delete), 1)[0];
+        save(); render(true); msg("تم حذف الصنف " + (removed.code || "") + ".");
+      });
+    });
+  }
+  function updateDerivedCells(r){
+    r.lines.forEach(function(l, i){
+      var set = function(key, html){
+        var el = document.querySelector('[data-derived="' + key + "-" + i + '"]');
+        if (el) el.innerHTML = html;
+      };
+      set("valueEGP", fmt(l.valueEGP));
+      set("share", (l.share*100).toFixed(2) + '%<span class="sharebar"><i style="width:' + (l.share*100) + '%"></i></span>');
+      set("allocated", fmt(l.allocated));
+      set("landedTotal", "<b>" + fmt(l.landedTotal) + "</b>");
+      set("landedUnit", "<b>" + fmt(l.landedUnit) + "</b>");
+    });
+    var foot = $("itemsFoot");
+    if (foot && state.items.length) renderTableFootOnly(r);
+  }
+  function renderTableFootOnly(r){
+    $("itemsFoot").innerHTML = "<tr><td colspan='2'>الإجمالي (" + fmt0(r.itemsCount) + " صنف)</td>" +
+      '<td class="num">' + fmt0(r.unitsCount) + "</td><td></td>" +
+      '<td class="num">' + fmt(r.totalWeightKg) + " كجم</td>" +
+      '<td class="num">' + fmt(r.goodsEGP) + "</td><td>100%</td>" +
+      '<td class="num">' + fmt(r.allocatedSum) + "</td>" +
+      '<td class="num">' + fmt(r.landedTotal) + "</td><td></td><td class='no-print'></td></tr>";
+  }
+
+  function renderDocs(){
+    var d = docsCompletion(state.docs);
+    var filter = $("docFilter").value;
+    $("docProgress").style.width = d.pct + "%";
+    $("docProgressWrap").setAttribute("aria-valuenow", Math.round(d.pct));
+    $("docSummary").textContent = "اكتمل " + d.pct.toFixed(0) + "% — " + d.received +
+      " مستلم، " + d.pending + " منتظر، من أصل " + d.applicable + " مستند مطلوب.";
+    $("docsList").innerHTML = DOC_DEFS.map(function(def){
+      var doc = state.docs.filter(function(x){ return x.key === def.key; })[0] ||
+                { key:def.key, status:"pending" };
+      if (filter !== "all" && doc.status !== filter) return "";
+      var pill = doc.status === "received" ? '<span class="pill ok">مستلم ✓</span>'
+               : doc.status === "na" ? '<span class="pill na">غير مطلوب</span>'
+               : '<span class="pill wait">منتظر</span>';
+      return '<div class="doc' + (doc.status === "received" ? " done" : "") + '">' +
+        '<span class="ico" aria-hidden="true">' + def.icon + "</span>" +
+        '<span class="grow"><span class="name">' + def.ar + "</span> " + pill +
+        '<span class="en" style="display:block">' + def.en + "</span></span>" +
+        '<label class="sr-only" for="doc-' + def.key + '">حالة ' + def.ar + "</label>" +
+        '<select id="doc-' + def.key + '" data-doc="' + def.key + '">' +
+          '<option value="pending"'  + (doc.status==="pending"  ? " selected" : "") + ">منتظر</option>" +
+          '<option value="received"' + (doc.status==="received" ? " selected" : "") + ">مستلم ✓</option>" +
+          '<option value="na"'       + (doc.status==="na"       ? " selected" : "") + ">غير مطلوب</option>" +
+        "</select></div>";
+    }).join("") || '<p class="empty">لا توجد مستندات في هذا العرض.</p>';
+    document.querySelectorAll("[data-doc]").forEach(function(sel){
+      sel.addEventListener("change", function(){
+        var doc = state.docs.filter(function(x){ return x.key === sel.dataset.doc; })[0];
+        if (!doc){ doc = { key:sel.dataset.doc, status:sel.value }; state.docs.push(doc); }
+        doc.status = sel.value; save(); render(false);
+      });
+    });
+  }
+
+  $("btnAdd").addEventListener("click", function(){
+    state.items.push({ code:"SKU-" + (1000 + state.items.length + 1), name:"صنف جديد",
+                       qty:1, unitPrice:0, weightKg:0 });
+    $("itemSearch").value = ""; save(); render(true); msg("تمت إضافة صنف جديد — عدّل بياناته في الجدول.");
+  });
+  $("btnExport").addEventListener("click", function(){
+    var blob = new Blob(["\uFEFF" + itemsToCSV(state.items)], { type:"text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "landed-cost-items-SAMPLE.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 500);
+    msg("تم تصدير " + state.items.length + " صنف إلى CSV.");
+  });
+  $("fileImport").addEventListener("change", function(ev){
+    var file = ev.target.files[0]; if (!file) return;
+    file.text().then(function(text){
+      var items = parseCSV(text);
+      if (!items.length){ msg("لم يتم العثور على أصناف صالحة في الملف."); return; }
+      state.items = items; $("itemSearch").value = ""; save(); render(true);
+      msg("تم استيراد " + items.length + " صنف من CSV.");
+    }).catch(function(){ msg("تعذّرت قراءة الملف."); });
+    ev.target.value = "";
+  });
+  $("btnPrint").addEventListener("click", function(){ window.print(); });
+  $("btnSample").addEventListener("click", function(){
+    state = sampleState(); $("itemSearch").value = ""; save(); syncHeaderInputs(); render(true);
+    msg("تمت استعادة بيانات SAMPLE التجريبية.");
+  });
+  $("btnClear").addEventListener("click", function(){
+    if (!window.confirm("سيتم مسح كل البيانات الحالية. هل أنت متأكد؟")) return;
+    state = { header:{ reference:"", supplier:"", currency:"USD", fxRate:0, freight:0, insurance:0,
+                       customs:0, clearance:0, localTransport:0, otherCosts:0 },
+              method:"value", items:[],
+              docs: DOC_DEFS.map(function(d){ return { key:d.key, status:"pending" }; }) };
+    $("itemSearch").value = ""; save(); syncHeaderInputs(); render(true); msg("تم مسح كل البيانات.");
+  });
+
+  syncHeaderInputs(); render(true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" font-family="Segoe UI, Tahoma, Arial, sans-serif">
+  <defs>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#081426"/><stop offset=".55" stop-color="#0e2242"/><stop offset="1" stop-color="#16305c"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#16305c"/><stop offset="1" stop-color="#c9a45c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="#f7f2e7"/>
+  <rect width="1200" height="300" fill="url(#hero)"/>
+  <rect y="300" width="1200" height="5" fill="#c9a45c"/>
+  <g text-anchor="end">
+    <rect x="900" y="42" width="240" height="34" rx="17" fill="none" stroke="#e6c98a"/>
+    <text x="1124" y="65" fill="#e6c98a" font-size="16">بيانات تجريبية SAMPLE</text>
+    <text x="1140" y="128" fill="#ffffff" font-size="44" font-weight="bold">متتبع تكلفة الشحنة المستوردة</text>
+    <text x="1140" y="172" fill="#e6c98a" font-size="27">Import Shipment Landed-Cost Tracker</text>
+    <text x="1140" y="214" fill="#cfd9ec" font-size="18">توزيع الشحن والجمارك والتخليص على الأصناف — بالقيمة أو الكمية أو الوزن، بفرق صفر</text>
+  </g>
+  <path d="M70 262 C 420 222, 800 222, 1130 254" fill="none" stroke="#c9a45c" stroke-width="2.5" stroke-dasharray="8 8"/>
+  <circle cx="70" cy="262" r="8" fill="#0e2242" stroke="#e6c98a" stroke-width="3"/>
+  <circle cx="1130" cy="254" r="8" fill="#c9a45c" stroke="#fff" stroke-width="2"/>
+  <text x="600" y="240" fill="#e6c98a" font-size="16" text-anchor="middle">✦ من ميناء الشحن إلى التخليص ✦</text>
+
+  <g>
+    <rect x="60" y="340" width="255" height="118" rx="18" fill="#fffdf7" stroke="#e4dcc8"/>
+    <rect x="60" y="340" width="255" height="6" rx="3" fill="#b57a1e"/>
+    <text x="292" y="376" text-anchor="end" fill="#64708a" font-size="16">الأصناف / الوحدات</text>
+    <text x="292" y="418" text-anchor="end" fill="#081426" font-size="30" font-weight="bold">5 أصناف · 905</text>
+    <text x="292" y="444" text-anchor="end" fill="#64708a" font-size="15">الوزن الكلي 3,325 كجم</text>
+
+    <rect x="335" y="340" width="255" height="118" rx="18" fill="#fffdf7" stroke="#e4dcc8"/>
+    <rect x="335" y="340" width="255" height="6" rx="3" fill="#1b7a6e"/>
+    <text x="567" y="376" text-anchor="end" fill="#64708a" font-size="16">اكتمال المستندات</text>
+    <text x="567" y="418" text-anchor="end" fill="#081426" font-size="34" font-weight="bold">83%</text>
+    <rect x="360" y="432" width="205" height="9" rx="5" fill="#eee5cf"/>
+    <rect x="395" y="432" width="170" height="9" rx="5" fill="#1b7a6e"/>
+
+    <rect x="610" y="340" width="255" height="118" rx="18" fill="#fffdf7" stroke="#e4dcc8"/>
+    <rect x="610" y="340" width="255" height="6" rx="3" fill="#16305c"/>
+    <text x="842" y="376" text-anchor="end" fill="#64708a" font-size="16">المصروفات الإضافية</text>
+    <text x="842" y="418" text-anchor="end" fill="#081426" font-size="30" font-weight="bold">379,000 ج.م</text>
+    <text x="842" y="444" text-anchor="end" fill="#64708a" font-size="15">26.2% من قيمة البضاعة</text>
+
+    <rect x="885" y="340" width="255" height="118" rx="18" fill="#fffdf7" stroke="#e4dcc8"/>
+    <rect x="885" y="340" width="255" height="6" rx="3" fill="#c9a45c"/>
+    <text x="1117" y="376" text-anchor="end" fill="#64708a" font-size="16">التكلفة النهائية</text>
+    <text x="1117" y="418" text-anchor="end" fill="#081426" font-size="29" font-weight="bold">1,826,725 ج.م</text>
+    <text x="1117" y="444" text-anchor="end" fill="#64708a" font-size="15">بضاعة 1,447,725 ج.م</text>
+  </g>
+
+  <g>
+    <rect x="60" y="492" width="520" height="140" rx="18" fill="#fffdf7" stroke="#e4dcc8"/>
+    <text x="552" y="528" text-anchor="end" fill="#081426" font-size="20" font-weight="bold">نصيب كل صنف من المصروفات</text>
+    <g font-size="15" fill="#17233a">
+      <text x="552" y="560" text-anchor="end">هيكل معدني</text>
+      <rect x="110" y="548" width="300" height="13" rx="7" fill="#f0e8d4"/><rect x="110" y="548" width="300" height="13" rx="7" fill="url(#gold)"/>
+      <text x="552" y="592" text-anchor="end">محرك كهربائي</text>
+      <rect x="110" y="580" width="300" height="13" rx="7" fill="#f0e8d4"/><rect x="164" y="580" width="246" height="13" rx="7" fill="url(#gold)"/>
+      <text x="552" y="624" text-anchor="end">حساس حرارة</text>
+      <rect x="110" y="612" width="300" height="13" rx="7" fill="#f0e8d4"/><rect x="214" y="612" width="196" height="13" rx="7" fill="url(#gold)"/>
+    </g>
+    <rect x="620" y="492" width="520" height="140" rx="18" fill="#081426"/>
+    <text x="1112" y="540" text-anchor="end" fill="#ffffff" font-size="21" font-weight="bold">✓ فحص التوزيع: الفرق 0.00</text>
+    <text x="1112" y="576" text-anchor="end" fill="#cfd9ec" font-size="17">مجموع الموزَّع = إجمالي المصروفات بالضبط</text>
+    <text x="1112" y="606" text-anchor="end" fill="#e6c98a" font-size="16">Form 4 · SWIFT · Bill of Lading · Certificate of Origin</text>
+  </g>
+</svg>
