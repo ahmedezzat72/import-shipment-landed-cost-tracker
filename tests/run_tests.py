@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Tests for the Import Shipment Landed-Cost Tracker.
+"""Tests for Import Shipment Landed Cost Tracker v2.
 
-Run:  python tests/run_tests.py
-Checks required files, JS syntax + calculation logic (via node, if present),
-the Excel workbook builder (sheets/formulas/checks via openpyxl), CSV
-round-trip, and scans deliverables for unsubstantiated claim words.
-Exits non-zero on any failure.
+Run: python tests/run_tests.py
+Checks files, JS logic via node, workbook structure and formulas, CSV,
+forbidden claims, and LibreOffice recalculation when available.
 """
 import json
 import re
@@ -16,237 +14,359 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FAILURES = []
-PASSES = []
-
+FAILURES, PASSES = [], []
 
 def check(name, condition, detail=""):
     if condition:
-        PASSES.append(name)
-        print(f"  PASS  {name}")
+        PASSES.append(name); print(f"  PASS  {name}")
     else:
-        FAILURES.append(f"{name} {detail}".strip())
-        print(f"  FAIL  {name} {detail}")
-
+        FAILURES.append(f"{name} {detail}".strip()); print(f"  FAIL  {name} {detail}")
 
 def approx(a, b, tol=0.005):
     return abs(a - b) <= tol
 
-
-# ---------------------------------------------------------------- files
 print("== Required files ==")
-REQUIRED = ["index.html", "README.md", "sample-data.csv",
-            "build_workbook.py", "preview.svg", "tests/run_tests.py"]
-for rel in REQUIRED:
+for rel in ["index.html", "README.md", "sample-data.csv", "build_workbook.py",
+            "preview.svg", "tests/run_tests.py",
+            "import-shipment-landed-cost-tracker.xlsx"]:
     p = ROOT / rel
     check(f"exists: {rel}", p.is_file() and p.stat().st_size > 0)
 
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
+builder = (ROOT / "build_workbook.py").read_text(encoding="utf-8")
 csv_text = (ROOT / "sample-data.csv").read_text(encoding="utf-8")
 
-print("== HTML structure ==")
+print("== HTML v2 structure ==")
 for token, label in [
-    ('lang="ar"', "Arabic lang"), ('dir="rtl"', "RTL direction"),
-    ("SAMPLE", "SAMPLE labelling"), ("localStorage", "localStorage persistence"),
-    ("@media print", "print stylesheet"), ("overflow-x:auto", "table overflow wrapper"),
-    ("aria-label", "aria labels"), (":focus-visible", "focus styles"),
-    ("Form 4", "Form 4 doc"), ("SWIFT", "SWIFT doc"),
-    ("Bill of Lading", "Bill of Lading doc"),
-    ("Certificate of Origin", "Certificate of Origin doc"),
-    ("Commercial Invoice", "Commercial Invoice doc"),
-    ("Packing List", "Packing List doc"),
+    ('lang="ar"', "Arabic lang"), ('dir="rtl"', "RTL"),
+    ("الاصدار 2", "version 2 header"), ("2026-12-27", "version date"),
+    ("SAMPLE", "SAMPLE labelling"), ("localStorage", "localStorage"),
+    ("import-shipment-landed-cost-tracker-v1", "v1 migration key"),
+    ("import-shipment-landed-cost-tracker-v2", "v2 storage key"),
+    ("مسح", "wipe typing word"), ("@media print", "print styles"),
+    ("prefers-reduced-motion", "reduced motion"),
+    (":focus-visible", "focus visible"), ("tabular-nums", "tabular nums"),
+    ("min-height:44px", "44px touch targets"),
+    ("Form 4", "Form 4"), ("SWIFT", "SWIFT"), ("Bill of Lading", "BL"),
+    ("Certificate of Origin", "COO"), ("Commercial Invoice", "invoice doc"),
+    ("Packing List", "packing doc"),
+    ("حساسية سعر الصرف", "FX sensitivity"), ("الاستلام الجزئي", "partial receipts"),
+    ("دفعات المورد", "payment schedule"), ("اعمار المتبقي", "aging"),
+    ("لا ترسل ولا تقدم", "ETA no submission disclaimer"),
+    ("ولا تقدم استشارة ضريبية", "ETA no advice disclaimer"),
+    ("قفل شهر الشحنة", "month lock"), ("سجل الاحداث", "audit log"),
+    ("دليل الاستخدام", "Arabic guide"),
+    ("بالحجم", "volume basis"), ("تصدير تقرير Excel", "Excel export"),
+    ("نسخة JSON", "JSON backup"),
 ]:
-    check(f"index.html contains {label}", token in html)
-check("no external CDN/scripts",
+    check(f"index contains {label}", token in html)
+check("no external scripts or CDN",
       not re.search(r'<script[^>]+src=|<link[^>]+href=["\']https?://', html))
-check("README has Arabic + English summary",
-      "English summary" in readme and "التكلفة النهائية" in readme)
-check("README honest positioning",
-      "أحمد عزت أحمد" in readme and "SAMPLE" in readme)
-check("sample CSV header", csv_text.splitlines()[0] == "code,name,qty,unit_price,weight_kg")
-check("sample CSV has 5 items", len([l for l in csv_text.splitlines() if l.strip()]) == 6)
+check("no http references at all", "http://" not in html and "https://" not in html)
+small = re.findall(r"font-size:(\.\d+rem|\d+px)", html)
+def px(v):
+    return float(v[:-3]) * 16 if v.endswith("rem") else float(v[:-2])
+check("all CSS font sizes at least 13px", all(px(v) >= 13 for v in small), str(small))
+check("README v2 date and disclaimer",
+      "2026-12-27" in readme and "لا ترسل ولا تقدم" in readme and "English summary" in readme)
+check("builder v2 date, Home first, guide last wording",
+      "2026-12-27" in builder and "الرئيسية" in builder and "العودة الى الرئيسية" in builder)
+check("no shadda in html readme builder",
+      "\u0651" not in html and "\u0651" not in readme and "\u0651" not in builder)
+check("sample CSV header v2",
+      csv_text.splitlines()[0] == "code,name,qty,unitPrice,weightKg,volumeCbm,receivedQty")
+check("sample CSV 5 items", len([l for l in csv_text.splitlines() if l.strip()]) == 6)
 
-# ---------------------------------------------------------------- JS logic
-print("== JavaScript syntax + logic (node) ==")
+print("== JavaScript logic via node ==")
 scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
-check("one inline script block", len(scripts) == 1, f"found {len(scripts)}")
+check("two script blocks, logic and UI", len(scripts) == 2, f"found {len(scripts)}")
 node = shutil.which("node")
 if not node:
-    print("  SKIP  node not available — JS checks skipped")
-elif scripts:
+    check("node available", False, "node is required for JS logic tests")
+else:
     with tempfile.TemporaryDirectory() as td:
-        js_path = Path(td) / "app.js"
-        js_path.write_text(scripts[0], encoding="utf-8")
-        proc = subprocess.run([node, "--check", str(js_path)],
-                              capture_output=True, text=True)
-        check("node --check syntax", proc.returncode == 0, proc.stderr.strip()[:300])
-
+        paths = []
+        for i, s in enumerate(scripts):
+            p = Path(td) / f"s{i}.js"; p.write_text(s, encoding="utf-8"); paths.append(p)
+            proc = subprocess.run([node, "--check", str(p)], capture_output=True, text=True)
+            check(f"node syntax script {i}", proc.returncode == 0, proc.stderr.strip()[:300])
         harness = Path(td) / "harness.js"
-        harness.write_text(
-            """
-const fs = require("fs"), vm = require("vm");
-const sandbox = { console };
-vm.createContext(sandbox);
-vm.runInContext(fs.readFileSync(process.argv[2], "utf8"), sandbox);
-const L = sandbox.LandedCost;
-if (!L) { console.error("LandedCost not exposed"); process.exit(2); }
+        harness.write_text(r"""
+const L = require(process.argv[2]);
+const out = {};
+const empty = L.emptyState();
+out.empty = {items: empty.items.length, payments: empty.payments.length,
+  docs: empty.docs.length, docsPending: empty.docs.every(d => d.status === "pending"),
+  version: empty.version};
 const s = L.sampleState();
-const out = { methods: {}, docs: null, csvRoundTrip: null, edge: {} };
-for (const m of ["value", "qty", "weight"]) {
+out.methods = {};
+for (const m of L.METHODS) {
   const r = L.computeShipment(s.header, s.items, m);
-  out.methods[m] = {
-    extra: r.extraCosts, goods: r.goodsEGP, landed: r.landedTotal,
-    allocatedSum: r.allocatedSum, diff: r.allocationDifference,
-    shareSum: r.lines.reduce((a, l) => a + l.share, 0),
-    firstUnit: r.lines[0].landedUnit,
-    unitCheck: r.lines.map(l => Math.abs(l.landedUnit * l.qty - l.landedTotal)),
-    weight: r.totalWeightKg, units: r.unitsCount
-  };
+  out.methods[m] = {extra:r.extraCosts, goods:r.goodsEGP, goodsFC:r.goodsFC,
+    landed:r.landedTotal, allocated:r.allocatedSum, diff:r.allocationDifference,
+    shareSum:r.lines.reduce((a,l)=>a+l.share,0), units:r.unitsCount,
+    received:r.receivedUnits, remaining:r.remainingUnits,
+    remainingLanded:r.remainingLanded, weight:r.totalWeightKg, volume:r.totalVolumeCbm};
 }
-// Awkward rounding: extra that does not divide evenly
-const odd = L.computeShipment(
-  { fxRate: 1, freight: 100.01, insurance: 0, customs: 0, clearance: 0,
-    localTransport: 0, otherCosts: 0 },
-  [ {code:"A",name:"a",qty:1,unitPrice:10,weightKg:1},
-    {code:"B",name:"b",qty:1,unitPrice:10,weightKg:1},
-    {code:"C",name:"c",qty:1,unitPrice:10,weightKg:1} ], "value");
-out.edge.oddAllocated = odd.lines.map(l => l.allocated);
-out.edge.oddSum = odd.allocatedSum;
-out.edge.empty = L.computeShipment(s.header, [], "value").landedTotal;
-out.docs = L.docsCompletion(s.docs);
-out.docsNa = L.docsCompletion([{status:"received"},{status:"na"},{status:"pending"}]);
-const csv = L.itemsToCSV(s.items);
-out.csvRoundTrip = L.parseCSV(csv);
-out.csvQuoted = L.parseCSV('code,name,qty,unit_price,weight_kg\\nX1,"a, b",2,3.5,1\\n');
+out.docs = L.docsCompletion(s.docs, "2026-12-27");
+out.docsNa = L.docsCompletion([{key:"form4",status:"received"},{key:"swift",status:"na"},
+  {key:"bl",status:"pending",dueDate:"2026-12-01"}], "2026-12-27");
+out.pay = L.paymentSummary(s.payments, "2026-12-27", 48.5);
+out.fx = L.fxSensitivity(s.header, s.items, "value", 5);
+out.eta = L.etaSummary(s.eta);
+// migration preserves v1 and fills new fields
+const v1 = {header:{reference:"OLD-1",supplier:"Old",currency:"USD",fxRate:50,freight:100},
+  method:"weight", items:[{code:"A1",name:"a",qty:2,unitPrice:10,weightKg:3}],
+  docs:[{key:"form4",status:"received"},{key:"coo",status:"pending"}]};
+const mig = L.migrateState(v1);
+out.mig = {ref:mig.header.reference, method:mig.method, items:mig.items.length,
+  received:mig.items[0].receivedQty, volume:mig.items[0].volumeCbm,
+  docs:mig.docs.length, form4:mig.docs[0].status, payments:mig.payments.length};
+// validation
+out.valItemBad = L.validateItem({code:"",name:"",qty:0,unitPrice:-1,weightKg:0,volumeCbm:0,receivedQty:5}, []);
+out.valItemDup = L.validateItem({code:"A",name:"a",qty:1,unitPrice:1,weightKg:0,volumeCbm:0,receivedQty:2}, ["A"]);
+out.valPayBad = L.validatePayment({label:"",term:"advance",amountFC:10,paidFC:20,dueDate:"bad"});
+out.valEtaBad = L.validateEta({invoiceStatus:"uploaded",reference:"",vatStatus:"prepared"});
+// backup round trip and rejection
+const backup = L.makeBackup(s);
+const restored = L.restoreBackup(JSON.parse(JSON.stringify(backup)));
+out.backup = {app:backup.app, items:restored.items.length, payments:restored.payments.length};
+out.backupErrors = [];
+for (const bad of [{app:"other",state:s},
+    {app:L.APP_ID,state:Object.assign({},s,{items:[s.items[0],s.items[0]]})},
+    {app:L.APP_ID,state:Object.assign({},s,{payments:[s.payments[0],s.payments[0]]})},
+    {app:L.APP_ID,state:Object.assign({},s,{docs:[{key:"nope",status:"pending"}]})}]) {
+  try { L.restoreBackup(JSON.parse(JSON.stringify(bad))); out.backupErrors.push("accepted"); }
+  catch(e) { out.backupErrors.push(e.message); }
+}
+// import items Arabic headers with a bad row and duplicate
+const arRows = [["كود الصنف","اسم الصنف","الكمية","سعر الوحدة","وزن الوحدة","حجم الوحدة","المستلم"],
+  ["X1","صنف اول","2","10","1","0.1","1"],
+  ["X2","صنف ثان","ليس رقما","10","1","0.1","0"],
+  ["X1","مكرر","1","5","1","0.1","0"],
+  ["X3","مستلم زائد","1","5","1","0.1","9"]];
+out.importAr = L.importPreview(arRows, "items", []);
+const enRows = [["code","name","qty","unitPrice","weightKg","volumeCbm","receivedQty"],
+  ["Y1","item","3","2.5","0.5","0.02","3"]];
+out.importEn = L.importPreview(enRows, "items", []);
+out.importDocs = L.importPreview([["المستند","الحالة","المسؤول","الاستحقاق","المرجع"],
+  ["شهادة المنشأ","مستلم","احمد","2026-12-28","R1"],
+  ["مستند وهمي","منتظر","","",""],
+  ["Form 4","حالة وهمية","","",""]], "docs", s.docs);
+out.importPay = L.importPreview([["بيان الدفعة","شرط الدفع","المبلغ بالعملة","الاستحقاق","المدفوع بالعملة"],
+  ["دفعة اولى","مقدم","1000","2027-01-01","250"],
+  ["دفعة خاطئة","عند الوصول","100","2027-01-02","500"]], "payments", []);
+try { L.importPreview([["foo","bar"],["1","2"]], "items", []); out.importMissing = "accepted"; }
+catch(e) { out.importMissing = e.message; }
+// csv round trip and sample csv shape
+out.csvRoundTrip = L.parseCSV(L.itemsToCSV(s.items));
+// lock and unlock
+const st = L.sampleState();
+out.lock1 = L.lockMonth(st, "2026-12");
+out.guard = L.guardEditable(st);
+out.unlockNoReason = L.unlockMonth(st, "2026-12", "");
+out.unlockReason = L.unlockMonth(st, "2026-12", "تصحيح موثق");
+out.auditActions = st.auditLog.map(e => e.action);
+// excel xml local export
+const xml = L.buildExcelXml([{name:"ملخص",headers:["البند","القيمة"],
+  rows:[["الاجمالي",1826725]],totalRow:0}], "2026-12-27");
+out.xml = {hasWorkbook: xml.includes("<Workbook"), hasNumber: xml.includes('ss:Type="Number"'),
+  rtl: xml.includes("DisplayRightToLeft"), version: xml.includes("2026-12-27")};
+// odd rounding exactness in every basis
+out.odd = {};
+for (const m of L.METHODS) {
+  const r = L.computeShipment({fxRate:1,freight:100.01},
+    [{code:"A",name:"a",qty:1,unitPrice:10,weightKg:1,volumeCbm:1,receivedQty:0},
+     {code:"B",name:"b",qty:1,unitPrice:10,weightKg:1,volumeCbm:1,receivedQty:0},
+     {code:"C",name:"c",qty:1,unitPrice:10,weightKg:1,volumeCbm:1,receivedQty:0}], m);
+  out.odd[m] = r.allocatedSum;
+}
 console.log(JSON.stringify(out));
 """, encoding="utf-8")
-        proc = subprocess.run([node, str(harness), str(js_path)],
+        proc = subprocess.run([node, str(harness), str(paths[0])],
                               capture_output=True, text=True)
-        check("node vm loads script headless", proc.returncode == 0,
-              proc.stderr.strip()[:300])
+        check("node harness runs", proc.returncode == 0, proc.stderr.strip()[:400])
         if proc.returncode == 0:
-            data = json.loads(proc.stdout)
-            for m in ("value", "qty", "weight"):
-                r = data["methods"][m]
-                check(f"[{m}] extra costs = 379000", approx(r["extra"], 379000))
-                check(f"[{m}] goods EGP = 1447725", approx(r["goods"], 1447725))
-                check(f"[{m}] allocated sums exactly to extra",
-                      approx(r["allocatedSum"], r["extra"]) and approx(r["diff"], 0))
-                check(f"[{m}] landed = goods + extra",
-                      approx(r["landed"], r["goods"] + r["extra"]))
-                check(f"[{m}] shares sum to 1", approx(r["shareSum"], 1, 1e-9))
-                check(f"[{m}] landed unit x qty = landed total (rounding)",
-                      all(v <= 0.02 * 500 for v in r["unitCheck"]))
-            check("total weight 3325 kg", approx(data["methods"]["value"]["weight"], 3325))
-            check("units 905", data["methods"]["value"]["units"] == 905)
-            check("odd rounding sums exactly (100.01)",
-                  approx(data["edge"]["oddSum"], 100.01),
-                  str(data["edge"]["oddAllocated"]))
-            check("empty items landed = 0", data["edge"]["empty"] == 0)
-            check("docs completion 5/6 = 83.33%",
-                  approx(data["docs"]["pct"], 500 / 6, 0.01) and data["docs"]["received"] == 5)
-            check("docs na excluded from denominator",
-                  approx(data["docsNa"]["pct"], 50))
-            rt = data["csvRoundTrip"]
-            check("CSV round-trip keeps 5 items", len(rt) == 5 and rt[0]["code"] == "SKU-1001"
-                  and approx(rt[2]["unitPrice"], 18.5))
-            check("CSV quoted comma parses",
-                  data["csvQuoted"][0]["name"] == "a, b")
+            d = json.loads(proc.stdout)
+            check("empty start, version 2, six pending docs",
+                  d["empty"] == {"items": 0, "payments": 0, "docs": 6,
+                                 "docsPending": True, "version": 2}, str(d["empty"]))
+            for m in ("value", "qty", "weight", "volume"):
+                r = d["methods"][m]
+                check(f"[{m}] SAMPLE goods 1447725 extra 379000 landed 1826725",
+                      approx(r["goods"], 1447725) and approx(r["extra"], 379000)
+                      and approx(r["landed"], 1826725) and approx(r["goodsFC"], 29850))
+                check(f"[{m}] allocation zero diff and shares sum 1",
+                      approx(r["diff"], 0) and approx(r["allocated"], 379000)
+                      and approx(r["shareSum"], 1, 1e-9))
+                check(f"[{m}] receipts 790 received 115 remaining of 905",
+                      r["units"] == 905 and r["received"] == 790 and r["remaining"] == 115)
+                check(f"[{m}] odd rounding sums to 100.01", approx(d["odd"][m], 100.01))
+            check("weight 3325 and volume 33.35",
+                  approx(d["methods"]["value"]["weight"], 3325)
+                  and approx(d["methods"]["value"]["volume"], 33.35, 0.001))
+            check("remaining landed value basis 206233.60",
+                  approx(d["methods"]["value"]["remainingLanded"], 206233.60))
+            check("docs 5 of 6, one overdue coo",
+                  approx(d["docs"]["pct"], 500 / 6, 0.01) and d["docs"]["overdue"] == 1
+                  and d["docs"]["overdueKeys"] == ["coo"])
+            check("docs na excluded and overdue counted",
+                  approx(d["docsNa"]["pct"], 50) and d["docsNa"]["overdue"] == 1)
+            pay = d["pay"]
+            check("payments total 29850 paid 18955 remaining 10895",
+                  approx(pay["totalFC"], 29850) and approx(pay["paidFC"], 18955)
+                  and approx(pay["remainingFC"], 10895)
+                  and approx(pay["remainingEGP"], 528407.50))
+            check("payment aging buckets",
+                  approx(pay["buckets"]["notDue"], 5970)
+                  and approx(pay["buckets"]["d1_30"], 4925)
+                  and approx(pay["overdueFC"], 4925) and pay["overdueCount"] == 1)
+            check("fx sensitivity plus and minus 5 percent",
+                  approx(d["fx"]["down"]["landedTotal"], 1754338.75)
+                  and approx(d["fx"]["base"]["landedTotal"], 1826725)
+                  and approx(d["fx"]["up"]["landedTotal"], 1899111.25)
+                  and approx(d["fx"]["up"]["diffFromBase"], 72386.25))
+            check("eta readiness sample 100 with disclaimer",
+                  approx(d["eta"]["pct"], 100) and "لا ارسال" in d["eta"]["disclaimer"])
+            check("v1 migration preserved",
+                  d["mig"]["ref"] == "OLD-1" and d["mig"]["method"] == "weight"
+                  and d["mig"]["received"] == 2 and d["mig"]["docs"] == 6
+                  and d["mig"]["form4"] == "received" and d["mig"]["payments"] == 0)
+            check("strict item validation", len(d["valItemBad"]) >= 4 and len(d["valItemDup"]) >= 2)
+            check("strict payment validation", len(d["valPayBad"]) >= 3)
+            check("eta uploaded needs reference", len(d["valEtaBad"]) == 1)
+            check("backup round trip", d["backup"]["items"] == 5 and d["backup"]["payments"] == 3)
+            check("foreign duplicate orphan backups rejected",
+                  all(e != "accepted" for e in d["backupErrors"]) and len(d["backupErrors"]) == 4,
+                  str(d["backupErrors"]))
+            ia = d["importAr"]
+            check("Arabic import preview numbered errors",
+                  len(ia["accepted"]) == 1 and [r["row"] for r in ia["rejected"]] == [3, 4, 5],
+                  str(ia))
+            check("English import preview", len(d["importEn"]["accepted"]) == 1
+                  and d["importEn"]["accepted"][0]["receivedQty"] == 3)
+            check("docs import preview", len(d["importDocs"]["accepted"]) == 1
+                  and d["importDocs"]["accepted"][0]["key"] == "coo"
+                  and [r["row"] for r in d["importDocs"]["rejected"]] == [3, 4])
+            check("payments import preview", len(d["importPay"]["accepted"]) == 1
+                  and d["importPay"]["rejected"][0]["row"] == 3)
+            check("missing import columns rejected", "غير موجودة" in d["importMissing"])
+            check("CSV round trip keeps volume and received",
+                  len(d["csvRoundTrip"]) == 5
+                  and approx(d["csvRoundTrip"][1]["volumeCbm"], 0.06)
+                  and d["csvRoundTrip"][1]["receivedQty"] == 30)
+            check("month lock guard and documented unlock",
+                  d["lock1"]["ok"] and "مقفول" in d["guard"]
+                  and not d["unlockNoReason"]["ok"] and d["unlockReason"]["ok"]
+                  and len(d["auditActions"]) == 2)
+            check("local Excel XML formatted RTL v2", all(d["xml"].values()))
 
-# ---------------------------------------------------------------- workbook
 print("== Excel workbook builder ==")
 try:
     import openpyxl
 except ImportError:
-    check("openpyxl available", False, "pip install openpyxl")
     openpyxl = None
+    check("openpyxl available", False, "pip install openpyxl")
 
+EXPECTED_SHEETS = ["الرئيسية", "إدخال", "لوحة المتابعة", "المستندات والدفعات",
+                   "حساسية وتجهيز", "فحوصات", "شرح"]
 if openpyxl:
     with tempfile.TemporaryDirectory() as td:
         out_xlsx = Path(td) / "wb.xlsx"
-        proc = subprocess.run(
-            [sys.executable, str(ROOT / "build_workbook.py"), str(out_xlsx)],
-            capture_output=True, text=True)
+        proc = subprocess.run([sys.executable, str(ROOT / "build_workbook.py"), str(out_xlsx)],
+                              capture_output=True, text=True)
         check("builder runs", proc.returncode == 0 and out_xlsx.is_file(),
               proc.stderr.strip()[-300:])
         if out_xlsx.is_file():
             wb = openpyxl.load_workbook(out_xlsx)
-            check("sheets شرح/إدخال/لوحة المتابعة/فحوصات",
-                  wb.sheetnames == ["شرح", "إدخال", "لوحة المتابعة", "فحوصات"],
+            check("seven sheets, Home first, guide last", wb.sheetnames == EXPECTED_SHEETS,
                   str(wb.sheetnames))
             for name in wb.sheetnames:
                 check(f"sheet RTL: {name}", wb[name].sheet_view.rightToLeft is True)
+            home = wb["الرئيسية"]
+            links = [home.cell(row=r, column=1).hyperlink.location
+                     for r in range(5, 11) if home.cell(row=r, column=1).hyperlink]
+            check("Home links to every other sheet", len(links) == 6, str(links))
+            for name in EXPECTED_SHEETS[1:]:
+                c = wb[name]["A3"]
+                check(f"back link: {name}",
+                      c.value == "العودة الى الرئيسية" and c.hyperlink is not None
+                      and "الرئيسية" in c.hyperlink.location)
             ws = wb["إدخال"]
-            check("extra total formula", ws["B16"].value == "=SUM(B10:B15)")
-            check("method input = قيمة", ws["B8"].value == "قيمة")
-            check("fx input", ws["B7"].value == 48.5)
-            check("sample item 1", ws["A19"].value == "SKU-1001" and ws["C19"].value == 40)
-            alloc = str(ws["I19"].value)
-            check("allocation formula uses cumulative rounding",
-                  "SUM($G$19:G19)" in alloc and "ROUND" in alloc, alloc)
-            check("base formula switches by method",
-                  "كمية" in str(ws["G19"].value) and "وزن" in str(ws["G19"].value))
-            check("landed unit formula", "J19/C19" in str(ws["K19"].value))
+            check("extra total formula", ws["B18"].value == "=SUM(B12:B17)")
+            check("method and fx inputs", ws["B9"].value == "قيمة" and ws["B8"].value == 48.5)
+            check("sample item with volume and received",
+                  ws["A21"].value == "SKU-1001" and ws["F21"].value == 0.18
+                  and ws["G21"].value == 40)
+            check("remaining formula", "C21-G21" in str(ws["H21"].value))
+            check("base formula switches value qty weight volume",
+                  all(w in str(ws["J21"].value) for w in ("كمية", "وزن", "حجم")))
+            check("allocation cumulative rounding",
+                  "SUM($J$21:J21)" in str(ws["L21"].value) and "ROUND" in str(ws["L21"].value))
             check("totals formulas",
-                  ws["I29"].value == "=SUM(I19:I28)" and ws["J29"].value == "=SUM(J19:J28)")
-            check("freeze panes + filter",
-                  ws.freeze_panes == "A19" and bool(ws.auto_filter.ref))
-            check("print setup landscape/fit",
-                  ws.page_setup.orientation == "landscape"
+                  ws["L33"].value == "=SUM(L21:L32)" and ws["M33"].value == "=SUM(M21:M32)"
+                  and ws["H33"].value == "=SUM(H21:H32)")
+            check("freeze filter print",
+                  ws.freeze_panes == "A21" and bool(ws.auto_filter.ref)
+                  and ws.page_setup.orientation == "landscape"
                   and ws.page_setup.fitToWidth == 1)
-            check("input cell yellow / formula cell blue",
-                  ws["B10"].fill.fgColor.rgb.endswith("FFF2CC")
-                  and ws["I19"].fill.fgColor.rgb.endswith("DDEBF7"))
-            check("data validations present", len(ws.data_validations.dataValidation) >= 2)
-
-            dash = wb["لوحة المتابعة"]
-            check("dashboard KPI references input sheet",
-                  "إدخال" in str(dash["A5"].value))
-            check("docs completion formula",
-                  "COUNTIF" in str(dash["E32"].value))
-            check("docs checklist includes Form 4 / SWIFT",
-                  dash["C26"].value == "Form 4" and "SWIFT" in str(dash["C27"].value))
-
+            check("input yellow formula blue",
+                  ws["B12"].fill.fgColor.rgb.endswith("FFF2CC")
+                  and ws["L21"].fill.fgColor.rgb.endswith("DDEBF7"))
+            check("validations present", len(ws.data_validations.dataValidation) >= 2)
+            dp = wb["المستندات والدفعات"]
+            check("docs owner due overdue formula",
+                  dp["D9"].value == "المورد (SAMPLE)" and "TODAY()" in str(dp["G9"].value)
+                  and dp["B6"].value == "Form 4")
+            check("docs completion formula", "COUNTIF" in str(dp["B12"].value))
+            check("payment remaining and aging formulas",
+                  "C16-E16" in str(dp["F16"].value) or "ROUND(C" in str(dp["F16"].value),
+                  str(dp["F16"].value))
+            fx = wb["حساسية وتجهيز"]
+            check("fx scenarios and eta disclaimer",
+                  "B$5" in str(fx["B7"].value)
+                  and any("لا ترسل ولا تقدم" in str(c.value or "")
+                          for row in fx.iter_rows() for c in row))
             chk = wb["فحوصات"]
-            statuses = [str(chk.cell(row=r, column=5).value) for r in range(5, 11)]
-            check("6 checks with pass/fail formulas",
-                  all("ناجح" in s and "ABS" in s for s in statuses), str(statuses))
-            check("zero-difference check: allocated vs extra",
-                  "I29" in str(chk["B5"].value) and "B16" in str(chk["C5"].value))
+            statuses = [str(chk.cell(row=r, column=5).value) for r in range(6, 17)]
+            check("11 zero checks with status formulas",
+                  len(statuses) == 11 and all("ناجح" in s and "ABS" in s for s in statuses),
+                  str(statuses))
+            # LibreOffice recalculation, zero differences in the checks sheet
+            soffice = shutil.which("soffice") or shutil.which("libreoffice")
+            if soffice:
+                lo_dir = Path(td) / "lo"; lo_dir.mkdir()
+                proc = subprocess.run(
+                    [soffice, "--headless", "--calc", "--convert-to", "xlsx",
+                     "--outdir", str(lo_dir), str(out_xlsx)],
+                    capture_output=True, text=True, timeout=180)
+                converted = lo_dir / out_xlsx.name
+                check("LibreOffice recalc converts", proc.returncode == 0 and converted.is_file(),
+                      (proc.stdout + proc.stderr).strip()[-300:])
+                if converted.is_file():
+                    wb2 = openpyxl.load_workbook(converted, data_only=True)
+                    diffs = [wb2["فحوصات"].cell(row=r, column=4).value for r in range(6, 17)]
+                    check("LibreOffice zero checks all zero",
+                          all(v is not None and abs(v) < 0.01 for v in diffs), str(diffs))
+                    check("LibreOffice landed total 1826725",
+                          approx(wb2["إدخال"]["M33"].value, 1826725),
+                          str(wb2["إدخال"]["M33"].value))
+                    check("LibreOffice allocated 379000",
+                          approx(wb2["إدخال"]["L33"].value, 379000))
+                    check("LibreOffice remaining units 115",
+                          approx(wb2["إدخال"]["H33"].value, 115))
+            else:
+                print("  SKIP  LibreOffice not available")
 
-            # Independently verify Excel allocation math mirrors the JS logic:
-            # cumulative rounding must sum exactly for all three methods.
-            items = [(40, 210, 28), (40, 95, 6.5), (300, 18.5, 0.4),
-                     (500, 7.2, 0.9), (25, 340, 55)]
-            extra = 379000.0
-            for label, bases in [
-                ("value", [q * p * 48.5 for q, p, w in items]),
-                ("qty", [q for q, p, w in items]),
-                ("weight", [q * w for q, p, w in items]),
-            ]:
-                total = sum(bases)
-                cum, prev, allocs = 0.0, 0.0, []
-                for b in bases:
-                    cum += b
-                    cur = round(extra * cum / total + 1e-9, 2)
-                    allocs.append(round(cur - prev, 2))
-                    prev = cur
-                check(f"Excel cumulative allocation sums exactly [{label}]",
-                      approx(sum(allocs), extra), str(allocs))
-
-# ---------------------------------------------------------------- claims scan
-print("== Forbidden-claim scan ==")
-# Built from fragments so this test file itself stays clean.
+print("== Forbidden claim scan ==")
 FORBIDDEN = ["".join(p) for p in [
     ("P", "OS"), ("Od", "oo"), ("S", "AP"), ("Quick", "Books"), ("Xe", "ro"),
     ("Power", " BI"), ("fluent", " English"), ("tax", " filing"),
     ("month-end", " closing"), ("letters of", " credit"),
     ("إقفال", " شهري كامل"), ("اعتماد", " مستندي"),
 ]]
-scan_files = ["index.html", "README.md", "sample-data.csv",
-              "build_workbook.py", "preview.svg"]
-for rel in scan_files:
+for rel in ["index.html", "README.md", "sample-data.csv", "build_workbook.py", "preview.svg"]:
     text = (ROOT / rel).read_text(encoding="utf-8")
     hits = [w for w in FORBIDDEN
             if re.search(r"(?<![A-Za-z])" + re.escape(w) + r"(?![A-Za-z])", text)]

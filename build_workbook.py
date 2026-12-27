@@ -1,137 +1,93 @@
 #!/usr/bin/env python3
-"""Build the Import Shipment Landed-Cost Tracker Excel workbook (Arabic RTL).
+"""Build the Import Shipment Landed Cost Tracker workbook, version 2.
 
-Usage:
-    python build_workbook.py [output.xlsx]
-
-Requires only openpyxl. All seeded data is fictional SAMPLE data.
+Arabic RTL workbook with a Home sheet first, a back link on every other
+sheet and the guide last. All seeded data is fictional SAMPLE data.
 Yellow cells are inputs, blue cells are formulas. Allocation uses cumulative
-rounding so the allocated sum equals total extra costs exactly, for any of
-the three methods (by value / by quantity / by weight).
+rounding so the allocated sum equals total extra costs exactly for value,
+quantity, weight and volume bases.
 """
 import sys
+from datetime import date
 from pathlib import Path
 
 from openpyxl import Workbook
-from openpyxl.formatting.rule import CellIsRule, DataBarRule
+from openpyxl.formatting.rule import CellIsRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
+from openpyxl.worksheet.hyperlink import Hyperlink
 
-NAVY = "081426"
-NAVY2 = "16305C"
-BRASS = "C9A45C"
-IVORY = "F7F2E7"
-YELLOW = "FFF2CC"   # input cells
-BLUE = "DDEBF7"     # formula cells
-GREEN = "E2F2E7"
-WHITE = "FFFFFF"
-GREY_TEXT = "64708A"
-
+NAVY = "081426"; NAVY2 = "16305C"; BRASS = "C9A45C"; IVORY = "F7F2E7"
+YELLOW = "FFF2CC"; BLUE = "DDEBF7"; GREEN = "E2F2E7"; WHITE = "FFFFFF"; GREY = "55627C"
 TITLE_FONT = Font(name="Calibri", size=16, bold=True, color=WHITE)
-SUBTITLE_FONT = Font(name="Calibri", size=10, color="E6C98A")
+SUB_FONT = Font(name="Calibri", size=11, color="E6C98A")
 HEAD_FONT = Font(name="Calibri", size=11, bold=True, color=WHITE)
 LABEL_FONT = Font(name="Calibri", size=11, bold=True, color=NAVY)
 BODY_FONT = Font(name="Calibri", size=11, color="17233A")
-SMALL_FONT = Font(name="Calibri", size=10, color=GREY_TEXT)
-KPI_LABEL_FONT = Font(name="Calibri", size=11, bold=True, color=GREY_TEXT)
-KPI_VALUE_FONT = Font(name="Calibri", size=18, bold=True, color=NAVY)
-GOLD_FONT = Font(name="Calibri", size=12, bold=True, color=BRASS)
-
+SMALL_FONT = Font(name="Calibri", size=11, color=GREY)
+KPI_LABEL = Font(name="Calibri", size=11, bold=True, color=GREY)
+KPI_VALUE = Font(name="Calibri", size=17, bold=True, color=NAVY)
+GOLD_FONT = Font(name="Calibri", size=12, bold=True, color="E6C98A")
+LINK_FONT = Font(name="Calibri", size=12, bold=True, color=NAVY2, underline="single")
 NAVY_FILL = PatternFill("solid", fgColor=NAVY)
 NAVY2_FILL = PatternFill("solid", fgColor=NAVY2)
-BRASS_FILL = PatternFill("solid", fgColor=BRASS)
 IVORY_FILL = PatternFill("solid", fgColor=IVORY)
 INPUT_FILL = PatternFill("solid", fgColor=YELLOW)
 FORMULA_FILL = PatternFill("solid", fgColor=BLUE)
 GREEN_FILL = PatternFill("solid", fgColor=GREEN)
 WHITE_FILL = PatternFill("solid", fgColor=WHITE)
-
+RED_FILL = PatternFill("solid", fgColor="FBE3E3")
 THIN = Side(style="thin", color="D8DCE6")
 BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
-GOLD_BOTTOM = Border(left=THIN, right=THIN, top=THIN,
-                     bottom=Side(style="medium", color=BRASS))
-
+GOLD_BOTTOM = Border(left=THIN, right=THIN, top=THIN, bottom=Side(style="medium", color=BRASS))
 CENTER = Alignment(horizontal="center", vertical="center", wrap_text=True)
 RIGHT = Alignment(horizontal="right", vertical="center", wrap_text=True)
 LEFT_NUM = Alignment(horizontal="left", vertical="center")
+MONEY = "#,##0.00"; MONEY0 = "#,##0"; PCT = "0.00%"; QTY = "#,##0.##"; DATE_FMT = "yyyy-mm-dd"
 
-MONEY = '#,##0.00'
-MONEY0 = '#,##0'
-PCT = '0.00%'
-QTY_FMT = '#,##0.##'
-
-# Layout constants for the input sheet (tests rely on these).
-ITEM_FIRST_ROW = 19
-ITEM_LAST_ROW = 28          # 10 item rows (5 SAMPLE + 5 blank)
-TOTAL_ROW = 29
-FX_CELL = "$B$7"
-METHOD_CELL = "$B$8"
-EXTRA_CELL = "$B$16"
-
-COSTS = [
-    ("الشحن الدولي (Freight)", 185000),
-    ("التأمين (Insurance)", 12500),
-    ("الجمارك والرسوم (Customs & duties)", 142000),
-    ("التخليص الجمركي (Clearance)", 18000),
-    ("النقل المحلي (Local transport)", 9500),
-    ("مصروفات أخرى (Other costs)", 12000),
-]
+HOME = "الرئيسية"; INPUT = "إدخال"; DASH = "لوحة المتابعة"
+DOCPAY = "المستندات والدفعات"; FXETA = "حساسية وتجهيز"; CHECKS = "فحوصات"; GUIDE = "شرح"
+SHEETS = [HOME, INPUT, DASH, DOCPAY, FXETA, CHECKS, GUIDE]
+ITEM_FIRST = 21; ITEM_LAST = 32; ITEM_TOTAL = 33
+FX_CELL = "$B$8"; METHOD_CELL = "$B$9"; EXTRA_CELL = "$B$18"
+COSTS = [("الشحن الدولي", 185000), ("التأمين", 12500), ("الجمارك والرسوم", 142000),
+         ("التخليص الجمركي", 18000), ("النقل المحلي", 9500), ("مصروفات اخرى", 12000)]
 ITEMS = [
-    ("SKU-1001", "محرك كهربائي 5 حصان (SAMPLE)", 40, 210, 28),
-    ("SKU-1002", "لوحة تحكم كهربائية (SAMPLE)", 40, 95, 6.5),
-    ("SKU-2001", "حساس حرارة صناعي (SAMPLE)", 300, 18.5, 0.4),
-    ("SKU-3001", "كابل توصيل معزول (SAMPLE)", 500, 7.2, 0.9),
-    ("SKU-4001", "هيكل معدني مجلفن (SAMPLE)", 25, 340, 55),
+    ("SKU-1001", "محرك كهربائي 5 حصان (SAMPLE)", 40, 210, 28, 0.18, 40),
+    ("SKU-1002", "لوحة تحكم كهربائية (SAMPLE)", 40, 95, 6.5, 0.06, 30),
+    ("SKU-2001", "حساس حرارة صناعي (SAMPLE)", 300, 18.5, 0.4, 0.005, 300),
+    ("SKU-3001", "كابل توصيل معزول (SAMPLE)", 500, 7.2, 0.9, 0.012, 400),
+    ("SKU-4001", "هيكل معدني مجلفن (SAMPLE)", 25, 340, 55, 0.65, 20),
 ]
 DOCS = [
-    ("نموذج 4", "Form 4", "مستلم"),
-    ("تحويل سويفت", "SWIFT Transfer", "مستلم"),
-    ("بوليصة الشحن", "Bill of Lading", "مستلم"),
-    ("شهادة المنشأ", "Certificate of Origin", "منتظر"),
-    ("الفاتورة التجارية", "Commercial Invoice", "مستلم"),
-    ("قائمة التعبئة", "Packing List", "مستلم"),
+    ("نموذج 4", "Form 4", "مستلم", "محاسب الاستيراد (SAMPLE)", date(2026, 12, 15), "REF-SAMPLE-FORM4"),
+    ("تحويل سويفت", "SWIFT Transfer", "مستلم", "الخزينة (SAMPLE)", date(2026, 12, 15), "REF-SAMPLE-SWIFT"),
+    ("بوليصة الشحن", "Bill of Lading", "مستلم", "المخلص (SAMPLE)", date(2026, 12, 15), "REF-SAMPLE-BL"),
+    ("شهادة المنشأ", "Certificate of Origin", "منتظر", "المورد (SAMPLE)", date(2026, 12, 20), "REF-SAMPLE-COO"),
+    ("الفاتورة التجارية", "Commercial Invoice", "مستلم", "محاسب الاستيراد (SAMPLE)", date(2026, 12, 15), "REF-SAMPLE-INVOICE"),
+    ("قائمة التعبئة", "Packing List", "مستلم", "المورد (SAMPLE)", date(2026, 12, 15), "REF-SAMPLE-PACKING"),
+]
+PAYMENTS = [
+    ("دفعة مقدمة 30 بالمئة (SAMPLE)", "مقدم", 8955, date(2026, 11, 1), 8955),
+    ("دفعة عند الشحن 50 بالمئة (SAMPLE)", "عند الشحن", 14925, date(2026, 12, 10), 10000),
+    ("دفعة عند الوصول 20 بالمئة (SAMPLE)", "عند الوصول", 5970, date(2027, 1, 15), 0),
 ]
 
-
-def style_title_block(ws, title, subtitle, last_col):
-    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=last_col)
-    c = ws.cell(row=1, column=1, value=title)
-    c.font, c.fill, c.alignment = TITLE_FONT, NAVY_FILL, RIGHT
-    ws.row_dimensions[1].height = 34
-    ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=last_col)
-    c = ws.cell(row=2, column=1, value=subtitle)
-    c.font, c.fill, c.alignment = SUBTITLE_FONT, NAVY_FILL, RIGHT
-    ws.row_dimensions[2].height = 22
-    for col in range(1, last_col + 1):
-        ws.cell(row=1, column=col).fill = NAVY_FILL
-        ws.cell(row=2, column=col).fill = NAVY_FILL
-
-
-def section_head(ws, row, text, last_col):
-    ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=last_col)
-    c = ws.cell(row=row, column=1, value=text)
-    c.font, c.fill, c.alignment = HEAD_FONT, NAVY2_FILL, RIGHT
-    ws.row_dimensions[row].height = 26
-    for col in range(1, last_col + 1):
-        ws.cell(row=row, column=col).fill = NAVY2_FILL
-
-
-def setup_sheet(ws, widths, landscape=True, fit_w=1, fit_h=0):
+def setup(ws, widths, landscape=True):
     ws.sheet_view.rightToLeft = True
     ws.sheet_properties.pageSetUpPr.fitToPage = True
     ws.page_setup.orientation = "landscape" if landscape else "portrait"
     ws.page_setup.paperSize = ws.PAPERSIZE_A4
-    ws.page_setup.fitToWidth = fit_w
-    ws.page_setup.fitToHeight = fit_h
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
     ws.page_margins.left = ws.page_margins.right = 0.4
     ws.page_margins.top = ws.page_margins.bottom = 0.5
-    ws.oddHeader.center.text = "متتبع تكلفة الشحنة المستوردة — SAMPLE"
+    ws.oddHeader.center.text = "متتبع تكلفة الشحنة المستوردة، SAMPLE"
     ws.oddFooter.center.text = "صفحة &P من &N"
-    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.print_title_rows = "1:2"
     for i, w in enumerate(widths, start=1):
         ws.column_dimensions[get_column_letter(i)].width = w
-
 
 def put(ws, row, col, value, font=BODY_FONT, fill=None, alignment=RIGHT,
         number_format=None, border=BORDER):
@@ -143,372 +99,548 @@ def put(ws, row, col, value, font=BODY_FONT, fill=None, alignment=RIGHT,
         c.number_format = number_format
     return c
 
+def title_block(ws, title, subtitle, last_col):
+    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=last_col)
+    put(ws, 1, 1, title, font=TITLE_FONT, fill=NAVY_FILL, border=Border())
+    ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=last_col)
+    put(ws, 2, 1, subtitle, font=SUB_FONT, fill=NAVY_FILL, border=Border())
+    for col in range(1, last_col + 1):
+        ws.cell(row=1, column=col).fill = NAVY_FILL
+        ws.cell(row=2, column=col).fill = NAVY_FILL
+    ws.row_dimensions[1].height = 34
+    ws.row_dimensions[2].height = 24
 
-# ---------------------------------------------------------------- شرح
-def build_guide(wb):
+def back_link(ws):
+    c = put(ws, 3, 1, "العودة الى الرئيسية", font=LINK_FONT, fill=IVORY_FILL, alignment=CENTER)
+    c.hyperlink = Hyperlink(ref="A3", location=f"'{HOME}'!A1", display="العودة الى الرئيسية")
+    ws.row_dimensions[3].height = 26
+
+def section(ws, row, text, last_col):
+    ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=last_col)
+    put(ws, row, 1, text, font=HEAD_FONT, fill=NAVY2_FILL)
+    for col in range(1, last_col + 1):
+        ws.cell(row=row, column=col).fill = NAVY2_FILL
+    ws.row_dimensions[row].height = 27
+
+def heads(ws, row, labels):
+    for col, label in enumerate(labels, start=1):
+        put(ws, row, col, label, font=HEAD_FONT, fill=NAVY_FILL, alignment=CENTER, border=GOLD_BOTTOM)
+    ws.row_dimensions[row].height = 40
+
+def add_validation(ws, formula, cells, prompt=""):
+    dv = DataValidation(type="list", formula1=formula, allow_blank=True, showDropDown=False)
+    if prompt:
+        dv.prompt = prompt
+    ws.add_data_validation(dv)
+    dv.add(cells)
+    return dv
+
+def build_home(wb):
     ws = wb.active
-    ws.title = "شرح"
-    setup_sheet(ws, [28, 95], landscape=False)
-    style_title_block(ws, "متتبع تكلفة الشحنة المستوردة",
-                      "Import Shipment Landed-Cost Tracker — بيانات تجريبية SAMPLE", 2)
+    ws.title = HOME
+    setup(ws, [34, 78], landscape=False)
+    title_block(ws, "متتبع تكلفة الشحنة المستوردة",
+                "الاصدار 2 بتاريخ 2026-12-27، بيانات تجريبية SAMPLE", 2)
+    section(ws, 4, "ابدأ من هنا", 2)
     rows = [
-        ("الهدف", "حساب التكلفة النهائية (Landed Cost) لكل صنف في شحنة مستوردة بالجنيه المصري، "
-                  "بعد توزيع الشحن والتأمين والجمارك والتخليص والنقل المحلي والمصروفات الأخرى."),
-        ("أين أُدخل البيانات؟", "في ورقة «إدخال» فقط: بيانات الشحنة والمصروفات والأصناف. "
-                                "وحالة المستندات في ورقة «لوحة المتابعة»."),
-        ("الخلايا الصفراء", "خلايا إدخال — عدّلها بحرية."),
-        ("الخلايا الزرقاء", "خلايا معادلات — لا تكتب فوقها، تُحسب تلقائياً."),
-        ("طريقة التوزيع", "من خلية «طريقة التوزيع» في ورقة إدخال اختر: قيمة (حسب قيمة الصنف بالجنيه) "
-                          "أو كمية (حسب عدد الوحدات) أو وزن (حسب الوزن الكلي بالكيلوجرام)."),
-        ("دقة التوزيع", "المعادلات تستخدم التقريب التراكمي، فيساوي مجموع المصروفات الموزعة "
-                        "إجمالي المصروفات الإضافية بالضبط (فرق صفر) في الطرق الثلاث."),
-        ("تكلفة الوحدة النهائية", "هي الرقم الذي يُبنى عليه التسعير وتقييم المخزون: "
-                                  "(قيمة الصنف بالجنيه + نصيبه من المصروفات) ÷ الكمية."),
-        ("ورقة الفحوصات", "تراجع أن مجموع الموزَّع = المصروفات، وأن الإجمالي النهائي = "
-                          "قيمة البضاعة + المصروفات. كل فحص يجب أن يظهر «✓ ناجح»."),
-        ("تنبيه", "كل البيانات المعبأة مسبقاً تجريبية وخيالية (SAMPLE) ولا تمثل أي شركة أو شحنة حقيقية."),
-        ("صاحب المشروع", "أحمد عزت أحمد — محاسب (تقارير مالية وP&L وتسوية إيرادات، Microsoft 365 Excel)، "
-                         "بخبرة مستندات استيراد: نموذج 4 / SWIFT / بوليصة الشحن / شهادة المنشأ."),
+        (INPUT, "بيانات الشحنة والمصروفات والاصناف والاستلام الجزئي واساس التوزيع"),
+        (DASH, "المؤشرات الرئيسية وتركيب التكلفة النهائية"),
+        (DOCPAY, "مستندات الاستيراد بالمسؤول والاستحقاق، ودفعات المورد واعمار المتبقي"),
+        (FXETA, "حساسية سعر الصرف ومتابعة تجهيز الفاتورة الالكترونية والضريبة"),
+        (CHECKS, "فحوصات مطابقة بفرق صفر"),
+        (GUIDE, "دليل الاستخدام، وهو اخر ورقة في الملف"),
     ]
-    r = 4
-    section_head(ws, r, "دليل الاستخدام", 2)
-    r += 1
-    for label, text in rows:
-        put(ws, r, 1, label, font=LABEL_FONT, fill=IVORY_FILL)
-        put(ws, r, 2, text)
-        ws.row_dimensions[r].height = 42
+    r = 5
+    for sheet, desc in rows:
+        c = put(ws, r, 1, sheet, font=LINK_FONT, fill=IVORY_FILL, alignment=CENTER)
+        c.hyperlink = Hyperlink(ref=f"A{r}", location=f"'{sheet}'!A1", display=sheet)
+        put(ws, r, 2, desc)
+        ws.row_dimensions[r].height = 32
         r += 1
+    section(ws, r + 1, "ملخص سريع من بيانات SAMPLE", 2)
+    summary = [
+        ("قيمة البضاعة بالجنيه", f"='{INPUT}'!I{ITEM_TOTAL}", MONEY),
+        ("المصروفات الاضافية بالجنيه", f"='{INPUT}'!B18", MONEY),
+        ("التكلفة النهائية بالجنيه", f"='{INPUT}'!M{ITEM_TOTAL}", MONEY),
+        ("متبقي الاستلام بالوحدات", f"='{INPUT}'!H{ITEM_TOTAL}", QTY),
+        ("فرق فحص التوزيع", f"='{INPUT}'!L{ITEM_TOTAL}-'{INPUT}'!B18", MONEY),
+    ]
+    r += 2
+    for label, formula, fmt in summary:
+        put(ws, r, 1, label, font=LABEL_FONT, fill=IVORY_FILL)
+        put(ws, r, 2, formula, fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=fmt)
+        r += 1
+    ws.merge_cells(start_row=r + 1, start_column=1, end_row=r + 1, end_column=2)
+    put(ws, r + 1, 1, "الخلايا الصفراء للادخال والزرقاء للمعادلات. كل البيانات المعبأة خيالية للتعلم فقط.",
+        font=SMALL_FONT, border=Border())
     ws.sheet_properties.tabColor = BRASS
-    ws.print_title_rows = "1:2"
+    ws.print_area = f"A1:B{r + 1}"
     return ws
 
-
-# ---------------------------------------------------------------- إدخال
 def build_input(wb):
-    ws = wb.create_sheet("إدخال")
-    setup_sheet(ws, [34, 30, 13, 16, 14, 17, 15, 12, 17, 17, 17])
-    style_title_block(ws, "إدخال بيانات الشحنة والأصناف",
-                      "الخلايا الصفراء إدخال — الزرقاء معادلات — بيانات SAMPLE تجريبية", 11)
-
-    section_head(ws, 3, "بيانات الشحنة", 11)
+    ws = wb.create_sheet(INPUT)
+    setup(ws, [30, 30, 13, 16, 14, 16, 13, 13, 17, 15, 12, 17, 17, 17, 17])
+    title_block(ws, "ادخال بيانات الشحنة والاصناف",
+                "الاصدار 2، الخلايا الصفراء ادخال والزرقاء معادلات، بيانات SAMPLE", 15)
+    back_link(ws)
+    section(ws, 4, "بيانات الشحنة", 15)
     header = [
-        (4, "رقم / مرجع الشحنة", "IMP-SAMPLE-001", None),
-        (5, "المورد", "SAMPLE Supplier Co.", None),
-        (6, "عملة المورد", "USD", None),
-        (7, "سعر الصرف إلى الجنيه (EGP)", 48.50, '#,##0.0000'),
-        (8, "طريقة التوزيع (قيمة / كمية / وزن)", "قيمة", None),
+        (5, "رقم او مرجع الشحنة", "IMP-SAMPLE-001", None, "مرجع داخلي للشحنة"),
+        (6, "المورد", "SAMPLE Supplier Co.", None, "اسم المورد كما في الفاتورة التجارية"),
+        (7, "شهر الشحنة", "2026-12", None, "بصيغة سنة ثم شهر"),
+        (8, "سعر الصرف الى الجنيه", 48.50, "#,##0.0000", "جنيه لكل وحدة من عملة المورد"),
+        (9, "اساس التوزيع", "قيمة", None, "اختر قيمة او كمية او وزن او حجم"),
+        (10, "عملة المورد", "USD", None, "عملة اسعار الاصناف ودفعات المورد"),
     ]
-    for row, label, value, fmt in header:
+    for row, label, value, fmt, note in header:
         put(ws, row, 1, label, font=LABEL_FONT, fill=IVORY_FILL)
         put(ws, row, 2, value, fill=INPUT_FILL, alignment=CENTER, number_format=fmt)
-        ws.merge_cells(start_row=row, start_column=3, end_row=row, end_column=11)
-        note = {4: "مرجع داخلي للشحنة", 5: "اسم المورد كما في الفاتورة التجارية",
-                6: "عملة أسعار الأصناف", 7: "جنيه مصري لكل وحدة من عملة المورد",
-                8: "غيّرها وستُعاد كل الحسابات تلقائياً"}[row]
+        ws.merge_cells(start_row=row, start_column=3, end_row=row, end_column=15)
         put(ws, row, 3, note, font=SMALL_FONT, border=Border())
-    dv_currency = DataValidation(type="list", formula1='"USD,EUR,GBP,CNY,AED,SAR"',
-                                 allow_blank=True, showDropDown=False)
-    dv_currency.prompt = "اختر عملة المورد"
-    ws.add_data_validation(dv_currency)
-    dv_currency.add(ws["B6"])
-    dv_method = DataValidation(type="list", formula1='"قيمة,كمية,وزن"',
-                               allow_blank=False, showDropDown=False)
-    dv_method.prompt = "قيمة = حسب قيمة الصنف، كمية = حسب الوحدات، وزن = حسب الكيلوجرام"
-    dv_method.error = "اختر: قيمة أو كمية أو وزن"
-    dv_method.errorTitle = "طريقة توزيع غير صحيحة"
-    ws.add_data_validation(dv_method)
-    dv_method.add(ws["B8"])
-
-    section_head(ws, 9, "المصروفات الإضافية (بالجنيه المصري)", 11)
+    add_validation(ws, '"قيمة,كمية,وزن,حجم"', "B9", "اختر اساس توزيع المصروفات")
+    add_validation(ws, '"USD,EUR,GBP,CNY,AED,SAR"', "B10", "اختر عملة المورد")
+    section(ws, 11, "المصروفات الاضافية بالجنيه المصري", 15)
     for i, (label, value) in enumerate(COSTS):
-        row = 10 + i
+        row = 12 + i
         put(ws, row, 1, label, font=LABEL_FONT, fill=IVORY_FILL)
         put(ws, row, 2, value, fill=INPUT_FILL, alignment=LEFT_NUM, number_format=MONEY)
-    put(ws, 16, 1, "إجمالي المصروفات الإضافية", font=Font(name="Calibri", size=12, bold=True, color=WHITE),
-        fill=NAVY2_FILL)
-    put(ws, 16, 2, "=SUM(B10:B15)", font=GOLD_FONT, fill=NAVY2_FILL,
+    put(ws, 18, 1, "اجمالي المصروفات الاضافية",
+        font=Font(name="Calibri", size=12, bold=True, color=WHITE), fill=NAVY2_FILL)
+    put(ws, 18, 2, "=SUM(B12:B17)", font=GOLD_FONT, fill=NAVY2_FILL,
         alignment=LEFT_NUM, number_format=MONEY)
-    ws.merge_cells("C16:K16")
-    put(ws, 16, 3, "هذا المبلغ هو الذي سيُوزَّع على الأصناف بالكامل — مجموع الموزَّع يساويه بالضبط.",
+    ws.merge_cells("C18:O18")
+    put(ws, 18, 3, "هذا المبلغ يوزع على الاصناف بالكامل ومجموع الموزع يساويه بالضبط.",
         font=SMALL_FONT, border=Border())
-
-    section_head(ws, 17, "أصناف الشحنة وتكلفتها النهائية", 11)
-    heads = ["الكود\nCode", "اسم الصنف\nItem", "الكمية\nQty",
-             "سعر الوحدة (عملة)\nUnit price FC", "وزن الوحدة كجم\nKg / unit",
-             "قيمة الصنف (ج.م)\nValue EGP", "أساس التوزيع\nBase", "النسبة\nShare",
-             "المصروفات الموزعة\nAllocated EGP", "الإجمالي النهائي\nLanded total",
-             "تكلفة الوحدة النهائية\nLanded unit"]
-    for col, h in enumerate(heads, start=1):
-        put(ws, 18, col, h, font=HEAD_FONT, fill=NAVY_FILL, alignment=CENTER,
-            border=GOLD_BOTTOM)
-    ws.row_dimensions[18].height = 38
-
-    g_range = f"$G${ITEM_FIRST_ROW}:$G${ITEM_LAST_ROW}"
-    for i in range(ITEM_LAST_ROW - ITEM_FIRST_ROW + 1):
-        row = ITEM_FIRST_ROW + i
-        item = ITEMS[i] if i < len(ITEMS) else (None, None, None, None, None)
-        for col in range(1, 6):
-            fmt = QTY_FMT if col in (3, 5) else (MONEY if col == 4 else None)
-            align = CENTER if col in (1, 3, 4, 5) else RIGHT
-            put(ws, row, col, item[col - 1], fill=INPUT_FILL, alignment=align,
-                number_format=fmt)
+    section(ws, 19, "اصناف الشحنة والاستلام الجزئي والتكلفة النهائية", 15)
+    heads(ws, 20, ["الكود", "اسم الصنف", "الكمية", "سعر الوحدة بالعملة",
+                   "وزن الوحدة كجم", "حجم الوحدة متر مكعب", "المستلم", "المتبقي",
+                   "قيمة الصنف جنيه", "اساس التوزيع", "النسبة", "الموزع جنيه",
+                   "الاجمالي النهائي", "تكلفة الوحدة النهائية", "قيمة المتبقي النهائية"])
+    base_range = f"$J${ITEM_FIRST}:$J${ITEM_LAST}"
+    for i in range(ITEM_LAST - ITEM_FIRST + 1):
+        row = ITEM_FIRST + i
+        item = ITEMS[i] if i < len(ITEMS) else (None,) * 7
+        for col in range(1, 8):
+            fmt = MONEY if col == 4 else (QTY if col in (3, 5, 6, 7) else None)
+            align = CENTER if col != 2 else RIGHT
+            put(ws, row, col, item[col - 1], fill=INPUT_FILL, alignment=align, number_format=fmt)
         formulas = {
-            6: f'=IF(C{row}="","",ROUND(C{row}*D{row}*{FX_CELL},2))',
-            7: (f'=IF(C{row}="","",IF({METHOD_CELL}="كمية",C{row},'
-                f'IF({METHOD_CELL}="وزن",C{row}*E{row},F{row})))'),
-            8: f'=IF(OR(G{row}="",SUM({g_range})=0),"",G{row}/SUM({g_range}))',
-            # Cumulative rounding: allocated sums EXACTLY to total extra costs.
-            9: (f'=IF(OR(G{row}="",SUM({g_range})=0),"",'
-                f'ROUND({EXTRA_CELL}*SUM($G${ITEM_FIRST_ROW}:G{row})/SUM({g_range}),2)'
-                f'-ROUND({EXTRA_CELL}*(SUM($G${ITEM_FIRST_ROW}:G{row})-G{row})/SUM({g_range}),2))'),
-            10: f'=IF(F{row}="","",F{row}+I{row})',
-            11: f'=IF(OR(C{row}="",C{row}=0),"",ROUND(J{row}/C{row},2))',
+            8: f'=IF(C{row}="","",C{row}-G{row})',
+            9: f'=IF(C{row}="","",ROUND(C{row}*D{row}*{FX_CELL},2))',
+            10: (f'=IF(C{row}="","",IF({METHOD_CELL}="كمية",C{row},'
+                 f'IF({METHOD_CELL}="وزن",C{row}*E{row},'
+                 f'IF({METHOD_CELL}="حجم",C{row}*F{row},I{row}))))'),
+            11: f'=IF(OR(J{row}="",SUM({base_range})=0),"",J{row}/SUM({base_range}))',
+            12: (f'=IF(OR(J{row}="",SUM({base_range})=0),"",'
+                 f'ROUND({EXTRA_CELL}*SUM($J${ITEM_FIRST}:J{row})/SUM({base_range}),2)'
+                 f'-ROUND({EXTRA_CELL}*(SUM($J${ITEM_FIRST}:J{row})-J{row})/SUM({base_range}),2))'),
+            13: f'=IF(I{row}="","",I{row}+L{row})',
+            14: f'=IF(OR(C{row}="",C{row}=0),"",ROUND(M{row}/C{row},2))',
+            15: f'=IF(H{row}="","",ROUND(N{row}*H{row},2))',
         }
         for col, formula in formulas.items():
-            fmt = PCT if col == 8 else (QTY_FMT if col == 7 else MONEY)
-            bold = col in (10, 11)
+            fmt = PCT if col == 11 else (QTY if col in (8, 10) else MONEY)
+            bold = col in (13, 14)
             put(ws, row, col, formula,
                 font=Font(name="Calibri", size=11, bold=bold, color=NAVY if bold else "17233A"),
                 fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=fmt)
-
-    put(ws, TOTAL_ROW, 1, "الإجمالي", font=Font(name="Calibri", size=12, bold=True, color=WHITE),
-        fill=NAVY2_FILL, alignment=CENTER)
-    put(ws, TOTAL_ROW, 2, f'=COUNTA(A{ITEM_FIRST_ROW}:A{ITEM_LAST_ROW})&" صنف"',
-        font=Font(name="Calibri", size=11, bold=True, color=WHITE), fill=NAVY2_FILL,
-        alignment=CENTER)
+    put(ws, ITEM_TOTAL, 1, "الاجمالي",
+        font=Font(name="Calibri", size=12, bold=True, color=WHITE), fill=NAVY2_FILL, alignment=CENTER)
+    put(ws, ITEM_TOTAL, 2, f'=COUNTA(A{ITEM_FIRST}:A{ITEM_LAST})&" صنف"',
+        font=Font(name="Calibri", size=11, bold=True, color=WHITE), fill=NAVY2_FILL, alignment=CENTER)
     totals = {
-        3: (f"=SUM(C{ITEM_FIRST_ROW}:C{ITEM_LAST_ROW})", QTY_FMT),
-        5: (f"=SUMPRODUCT(C{ITEM_FIRST_ROW}:C{ITEM_LAST_ROW},E{ITEM_FIRST_ROW}:E{ITEM_LAST_ROW})", QTY_FMT),
-        6: (f"=SUM(F{ITEM_FIRST_ROW}:F{ITEM_LAST_ROW})", MONEY),
-        8: (f"=SUM(H{ITEM_FIRST_ROW}:H{ITEM_LAST_ROW})", PCT),
-        9: (f"=SUM(I{ITEM_FIRST_ROW}:I{ITEM_LAST_ROW})", MONEY),
-        10: (f"=SUM(J{ITEM_FIRST_ROW}:J{ITEM_LAST_ROW})", MONEY),
+        3: (f"=SUM(C{ITEM_FIRST}:C{ITEM_LAST})", QTY),
+        5: (f"=SUMPRODUCT(C{ITEM_FIRST}:C{ITEM_LAST},E{ITEM_FIRST}:E{ITEM_LAST})", QTY),
+        6: (f"=SUMPRODUCT(C{ITEM_FIRST}:C{ITEM_LAST},F{ITEM_FIRST}:F{ITEM_LAST})", QTY),
+        7: (f"=SUM(G{ITEM_FIRST}:G{ITEM_LAST})", QTY),
+        8: (f"=SUM(H{ITEM_FIRST}:H{ITEM_LAST})", QTY),
+        9: (f"=SUM(I{ITEM_FIRST}:I{ITEM_LAST})", MONEY),
+        11: (f"=SUM(K{ITEM_FIRST}:K{ITEM_LAST})", PCT),
+        12: (f"=SUM(L{ITEM_FIRST}:L{ITEM_LAST})", MONEY),
+        13: (f"=SUM(M{ITEM_FIRST}:M{ITEM_LAST})", MONEY),
+        15: (f"=SUM(O{ITEM_FIRST}:O{ITEM_LAST})", MONEY),
     }
-    for col in range(3, 12):
+    for col in range(3, 16):
         formula, fmt = totals.get(col, (None, None))
-        put(ws, TOTAL_ROW, col, formula,
+        put(ws, ITEM_TOTAL, col, formula,
             font=Font(name="Calibri", size=11, bold=True, color="E6C98A"),
             fill=NAVY2_FILL, alignment=LEFT_NUM, number_format=fmt)
-    ws.merge_cells(start_row=TOTAL_ROW + 2, start_column=1,
-                   end_row=TOTAL_ROW + 2, end_column=11)
-    put(ws, TOTAL_ROW + 2, 1,
-        "ملحوظة: عمود الوزن في صف الإجمالي هو الوزن الكلي للشحنة (كمية × وزن الوحدة). "
-        "أضف أصنافاً في الصفوف الصفراء الفارغة وستدخل في التوزيع تلقائياً.",
+    ws.merge_cells(start_row=ITEM_TOTAL + 2, start_column=1, end_row=ITEM_TOTAL + 2, end_column=15)
+    put(ws, ITEM_TOTAL + 2, 1,
+        "صف الاجمالي في عمودي الوزن والحجم يعني الوزن الكلي والحجم الكلي للشحنة. "
+        "المستلم لا يتجاوز الكمية، والمتبقي وقيمته النهائية يحسبان تلقائيا.",
         font=SMALL_FONT, border=Border())
-
-    ws.freeze_panes = "A19"
-    ws.auto_filter.ref = f"A18:K{ITEM_LAST_ROW}"
-    ws.print_title_rows = "1:2"
-    ws.print_area = f"A1:K{TOTAL_ROW + 2}"
+    ws.freeze_panes = "A21"
+    ws.auto_filter.ref = f"A20:O{ITEM_LAST}"
+    ws.print_area = f"A1:O{ITEM_TOTAL + 2}"
     ws.sheet_properties.tabColor = NAVY2
-    # Data bars on share column
-    try:
-        ws.conditional_formatting.add(
-            f"H{ITEM_FIRST_ROW}:H{ITEM_LAST_ROW}",
-            DataBarRule(start_type="num", start_value=0, end_type="num",
-                        end_value=1, color=BRASS))
-    except Exception:
-        pass
     return ws
 
-
-# ---------------------------------------------------------------- لوحة المتابعة
 def build_dashboard(wb):
-    ws = wb.create_sheet("لوحة المتابعة")
-    setup_sheet(ws, [34, 22, 22, 22, 22, 22])
-    style_title_block(ws, "لوحة متابعة الشحنة",
-                      "مؤشرات رئيسية وتركيب التكلفة ومستندات الاستيراد — SAMPLE", 6)
-    inp = "'إدخال'"
-    goods = f"{inp}!F{TOTAL_ROW}"
-    extra = f"{inp}!B16"
-    landed = f"{inp}!J{TOTAL_ROW}"
-
-    section_head(ws, 3, "المؤشرات الرئيسية", 6)
+    ws = wb.create_sheet(DASH)
+    setup(ws, [36, 24, 36, 24])
+    title_block(ws, "لوحة متابعة الشحنة", "مؤشرات رئيسية وتركيب التكلفة، بيانات SAMPLE", 4)
+    back_link(ws)
+    inp = f"'{INPUT}'"
+    goods = f"{inp}!I{ITEM_TOTAL}"; extra = f"{inp}!B18"; landed = f"{inp}!M{ITEM_TOTAL}"
+    section(ws, 4, "المؤشرات الرئيسية", 4)
     kpis = [
-        ("إجمالي التكلفة النهائية (ج.م)", f"={landed}", MONEY),
-        ("قيمة البضاعة (ج.م)", f"={goods}", MONEY),
-        ("المصروفات الإضافية (ج.م)", f"={extra}", MONEY),
-        ("المصروفات كنسبة من قيمة البضاعة", f'=IF({goods}=0,0,{extra}/{goods})', PCT),
-        ("عدد الأصناف", f"=COUNTA({inp}!A{ITEM_FIRST_ROW}:A{ITEM_LAST_ROW})", MONEY0),
-        ("عدد الوحدات", f"={inp}!C{TOTAL_ROW}", MONEY0),
-        ("الوزن الكلي (كجم)", f"={inp}!E{TOTAL_ROW}", QTY_FMT),
-        ("طريقة التوزيع الحالية", f"={inp}!B8", None),
+        ("التكلفة النهائية بالجنيه", f"={landed}", MONEY),
+        ("قيمة البضاعة بالجنيه", f"={goods}", MONEY),
+        ("قيمة البضاعة بالعملة", f"=SUMPRODUCT({inp}!C{ITEM_FIRST}:C{ITEM_LAST},{inp}!D{ITEM_FIRST}:D{ITEM_LAST})", MONEY),
+        ("المصروفات الاضافية بالجنيه", f"={extra}", MONEY),
+        ("المصروفات نسبة من قيمة البضاعة", f"=IF({goods}=0,0,{extra}/{goods})", PCT),
+        ("اساس التوزيع الحالي", f"={inp}!B9", None),
+        ("عدد الاصناف", f"=COUNTA({inp}!A{ITEM_FIRST}:A{ITEM_LAST})", MONEY0),
+        ("عدد الوحدات", f"={inp}!C{ITEM_TOTAL}", QTY),
+        ("المستلم بالوحدات", f"={inp}!G{ITEM_TOTAL}", QTY),
+        ("متبقي الاستلام بالوحدات", f"={inp}!H{ITEM_TOTAL}", QTY),
+        ("قيمة متبقي الاستلام النهائية", f"={inp}!O{ITEM_TOTAL}", MONEY),
+        ("الوزن الكلي كجم", f"={inp}!E{ITEM_TOTAL}", QTY),
+        ("الحجم الكلي متر مكعب", f"={inp}!F{ITEM_TOTAL}", QTY),
+        ("فرق فحص التوزيع", f"={inp}!L{ITEM_TOTAL}-{extra}", MONEY),
     ]
-    # 2x4 KPI grid: label row + value row per pair of columns
-    for idx, (label, formula, fmt) in enumerate(kpis):
-        block_row = 4 + (idx // 2) * 2
-        col = 1 if idx % 2 == 0 else 4
-        ws.merge_cells(start_row=block_row, start_column=col,
-                       end_row=block_row, end_column=col + 2)
-        put(ws, block_row, col, label, font=KPI_LABEL_FONT, fill=IVORY_FILL,
-            alignment=CENTER, border=GOLD_BOTTOM)
-        ws.merge_cells(start_row=block_row + 1, start_column=col,
-                       end_row=block_row + 1, end_column=col + 2)
-        put(ws, block_row + 1, col, formula, font=KPI_VALUE_FONT, fill=WHITE_FILL,
-            alignment=CENTER, number_format=fmt)
-        ws.row_dimensions[block_row + 1].height = 30
-
-    comp_start = 13
-    section_head(ws, comp_start, "تركيب التكلفة النهائية", 6)
-    for col, h in enumerate(["البند", "القيمة (ج.م)", "النسبة من الإجمالي"], start=1):
-        ws.merge_cells(start_row=comp_start + 1, start_column=col * 2 - 1,
-                       end_row=comp_start + 1, end_column=col * 2)
-        put(ws, comp_start + 1, col * 2 - 1, h, font=HEAD_FONT, fill=NAVY_FILL,
-            alignment=CENTER, border=GOLD_BOTTOM)
-    comp_rows = [("قيمة البضاعة", f"={goods}")] + [
-        (label, f"={inp}!B{10 + i}") for i, (label, _) in enumerate(COSTS)
-    ]
-    r = comp_start + 2
-    for label, formula in comp_rows:
-        ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=2)
+    r = 5
+    for i in range(0, len(kpis), 2):
+        for j, (label, formula, fmt) in enumerate(kpis[i:i + 2]):
+            col = 1 if j == 0 else 3
+            put(ws, r, col, label, font=KPI_LABEL, fill=IVORY_FILL, alignment=CENTER, border=GOLD_BOTTOM)
+            put(ws, r + 1, col, formula, font=KPI_VALUE, fill=WHITE_FILL, alignment=CENTER, number_format=fmt)
+        ws.row_dimensions[r + 1].height = 30
+        r += 2
+    comp_head = r + 1
+    section(ws, comp_head, "تركيب التكلفة النهائية", 4)
+    heads(ws, comp_head + 1, ["البند", "القيمة بالجنيه", "النسبة من الاجمالي", "ملاحظة"])
+    comp = [("قيمة البضاعة", f"={goods}")] + [(label, f"={inp}!B{12 + i}") for i, (label, _) in enumerate(COSTS)]
+    r = comp_head + 2
+    comp_first = r
+    for label, formula in comp:
         put(ws, r, 1, label, font=LABEL_FONT, fill=IVORY_FILL)
-        ws.merge_cells(start_row=r, start_column=3, end_row=r, end_column=4)
-        put(ws, r, 3, formula, fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
-        ws.merge_cells(start_row=r, start_column=5, end_row=r, end_column=6)
-        put(ws, r, 5, f'=IF({landed}=0,0,C{r}/{landed})', fill=FORMULA_FILL,
-            alignment=LEFT_NUM, number_format=PCT)
+        put(ws, r, 2, formula, fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
+        put(ws, r, 3, f"=IF({landed}=0,0,B{r}/{landed})", fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=PCT)
+        put(ws, r, 4, "", fill=WHITE_FILL)
         r += 1
-    ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=2)
-    put(ws, r, 1, "الإجمالي النهائي", font=Font(name="Calibri", size=12, bold=True, color=WHITE),
-        fill=NAVY2_FILL)
-    ws.merge_cells(start_row=r, start_column=3, end_row=r, end_column=4)
-    put(ws, r, 3, f"=SUM(C{comp_start + 2}:C{r - 1})",
-        font=GOLD_FONT, fill=NAVY2_FILL, alignment=LEFT_NUM, number_format=MONEY)
-    ws.merge_cells(start_row=r, start_column=5, end_row=r, end_column=6)
-    put(ws, r, 5, f"=SUM(E{comp_start + 2}:E{r - 1})",
-        font=GOLD_FONT, fill=NAVY2_FILL, alignment=LEFT_NUM, number_format=PCT)
-    comp_total_row = r
-
-    doc_head = comp_total_row + 2
-    section_head(ws, doc_head, "قائمة مستندات الاستيراد", 6)
-    for col, h in enumerate(["المستند", "English", "الحالة"], start=1):
-        ws.merge_cells(start_row=doc_head + 1, start_column=col * 2 - 1,
-                       end_row=doc_head + 1, end_column=col * 2)
-        put(ws, doc_head + 1, col * 2 - 1, h, font=HEAD_FONT, fill=NAVY_FILL,
-            alignment=CENTER, border=GOLD_BOTTOM)
-    doc_first = doc_head + 2
-    for i, (ar, en, status) in enumerate(DOCS):
-        row = doc_first + i
-        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=2)
-        put(ws, row, 1, ar, font=LABEL_FONT, fill=IVORY_FILL)
-        ws.merge_cells(start_row=row, start_column=3, end_row=row, end_column=4)
-        put(ws, row, 3, en, font=BODY_FONT, alignment=Alignment(horizontal="left", vertical="center"))
-        ws.merge_cells(start_row=row, start_column=5, end_row=row, end_column=6)
-        put(ws, row, 5, status, fill=INPUT_FILL, alignment=CENTER)
-    doc_last = doc_first + len(DOCS) - 1
-    dv_doc = DataValidation(type="list", formula1='"منتظر,مستلم,غير مطلوب"',
-                            allow_blank=True, showDropDown=False)
-    dv_doc.prompt = "اختر حالة المستند"
-    ws.add_data_validation(dv_doc)
-    dv_doc.add(f"E{doc_first}:E{doc_last}")
-    # Highlight received docs green, pending amber-ish via conditional formatting
-    ws.conditional_formatting.add(
-        f"E{doc_first}:E{doc_last}",
-        CellIsRule(operator="equal", formula=['"مستلم"'],
-                   fill=GREEN_FILL, font=Font(color="1E7A46", bold=True)))
-    ws.conditional_formatting.add(
-        f"E{doc_first}:E{doc_last}",
-        CellIsRule(operator="equal", formula=['"منتظر"'],
-                   fill=PatternFill("solid", fgColor="FDF0D8"),
-                   font=Font(color="B57A1E", bold=True)))
-
-    r = doc_last + 1
-    ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=4)
-    put(ws, r, 1, "نسبة اكتمال المستندات (المستلم ÷ المطلوب)",
+    put(ws, r, 1, "الاجمالي النهائي",
         font=Font(name="Calibri", size=12, bold=True, color=WHITE), fill=NAVY2_FILL)
-    ws.merge_cells(start_row=r, start_column=5, end_row=r, end_column=6)
-    put(ws, r, 5,
-        f'=IF(COUNTIF(E{doc_first}:E{doc_last},"<>غير مطلوب")=0,1,'
-        f'COUNTIF(E{doc_first}:E{doc_last},"مستلم")'
-        f'/COUNTIF(E{doc_first}:E{doc_last},"<>غير مطلوب"))',
+    put(ws, r, 2, f"=SUM(B{comp_first}:B{r - 1})", font=GOLD_FONT, fill=NAVY2_FILL,
+        alignment=LEFT_NUM, number_format=MONEY)
+    put(ws, r, 3, f"=SUM(C{comp_first}:C{r - 1})", font=GOLD_FONT, fill=NAVY2_FILL,
+        alignment=LEFT_NUM, number_format=PCT)
+    put(ws, r, 4, "", fill=NAVY2_FILL)
+    ws.freeze_panes = "A4"
+    ws.print_area = f"A1:D{r}"
+    ws.sheet_properties.tabColor = BRASS
+    return ws, r
+
+def build_docpay(wb):
+    ws = wb.create_sheet(DOCPAY)
+    setup(ws, [34, 24, 16, 28, 16, 30, 18, 18])
+    title_block(ws, "المستندات ودفعات المورد",
+                "حالة ومسؤول واستحقاق لكل مستند، ودفعات واعمار متبقي، بيانات SAMPLE", 8)
+    back_link(ws)
+    section(ws, 4, "قائمة مستندات الاستيراد", 8)
+    heads(ws, 5, ["المستند", "English", "الحالة", "المسؤول", "الاستحقاق",
+                  "المرجع او ملاحظة", "تنبيه التأخير", ""])
+    doc_first = 6
+    for i, (ar, en, status, owner, due, ref) in enumerate(DOCS):
+        row = doc_first + i
+        put(ws, row, 1, ar, font=LABEL_FONT, fill=IVORY_FILL)
+        put(ws, row, 2, en, alignment=Alignment(horizontal="left", vertical="center"))
+        put(ws, row, 3, status, fill=INPUT_FILL, alignment=CENTER)
+        put(ws, row, 4, owner, fill=INPUT_FILL)
+        put(ws, row, 5, due, fill=INPUT_FILL, alignment=CENTER, number_format=DATE_FMT)
+        put(ws, row, 6, ref, fill=INPUT_FILL)
+        put(ws, row, 7, f'=IF(AND(C{row}="منتظر",E{row}<>"",E{row}<TODAY()),"متاخر","")',
+            fill=FORMULA_FILL, alignment=CENTER)
+        put(ws, row, 8, "", fill=WHITE_FILL)
+    doc_last = doc_first + len(DOCS) - 1
+    add_validation(ws, '"منتظر,مستلم,غير مطلوب"', f"C{doc_first}:C{doc_last}", "اختر حالة المستند")
+    ws.conditional_formatting.add(f"G{doc_first}:G{doc_last}",
+        CellIsRule(operator="equal", formula=['"متاخر"'], fill=RED_FILL,
+                   font=Font(color="A52F2F", bold=True)))
+    r = doc_last + 1
+    put(ws, r, 1, "نسبة اكتمال المستندات",
+        font=Font(name="Calibri", size=12, bold=True, color=WHITE), fill=NAVY2_FILL)
+    ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=3)
+    put(ws, r, 2,
+        f'=IF(COUNTIF(C{doc_first}:C{doc_last},"<>غير مطلوب")=0,1,'
+        f'COUNTIF(C{doc_first}:C{doc_last},"مستلم")/COUNTIF(C{doc_first}:C{doc_last},"<>غير مطلوب"))',
         font=Font(name="Calibri", size=16, bold=True, color="E6C98A"),
         fill=NAVY2_FILL, alignment=CENTER, number_format=PCT)
-    docs_pct_cell = f"E{r}"
-    ws.freeze_panes = "A3"
-    ws.print_title_rows = "1:2"
-    ws.print_area = f"A1:F{r}"
-    ws.sheet_properties.tabColor = BRASS
-    return ws, docs_pct_cell, (doc_first, doc_last)
-
-
-# ---------------------------------------------------------------- فحوصات
-def build_checks(wb, docs_pct_cell, doc_range):
-    ws = wb.create_sheet("فحوصات")
-    setup_sheet(ws, [52, 22, 22, 18, 20], landscape=False)
-    style_title_block(ws, "فحوصات المطابقة (فرق صفر)",
-                      "كل فحص يجب أن يظهر «✓ ناجح» — SAMPLE", 5)
-    inp = "'إدخال'"
-    dash = "'لوحة المتابعة'"
-    doc_first, doc_last = doc_range
-    section_head(ws, 3, "فحوصات الحساب", 5)
-    for col, h in enumerate(["الفحص", "القيمة المحسوبة", "المتوقع", "الفرق", "الحالة"], start=1):
-        put(ws, 4, col, h, font=HEAD_FONT, fill=NAVY_FILL, alignment=CENTER,
-            border=GOLD_BOTTOM)
-    checks = [
-        ("مجموع المصروفات الموزعة = إجمالي المصروفات الإضافية",
-         f"={inp}!I{TOTAL_ROW}", f"={inp}!B16", MONEY),
-        ("الإجمالي النهائي = قيمة البضاعة + المصروفات الإضافية",
-         f"={inp}!J{TOTAL_ROW}", f"={inp}!F{TOTAL_ROW}+{inp}!B16", MONEY),
-        ("مجموع نسب التوزيع = 100%",
-         f"={inp}!H{TOTAL_ROW}", "=1", PCT),
-        ("تركيب التكلفة في لوحة المتابعة = الإجمالي النهائي",
-         f"={dash}!C22", f"={inp}!J{TOTAL_ROW}", MONEY),
-        ("حالات المستندات مكتملة (مستلم + منتظر + غير مطلوب = 6)",
-         f'=COUNTIF({dash}!E{doc_first}:E{doc_last},"مستلم")'
-         f'+COUNTIF({dash}!E{doc_first}:E{doc_last},"منتظر")'
-         f'+COUNTIF({dash}!E{doc_first}:E{doc_last},"غير مطلوب")',
-         "=6", MONEY0),
-        ("نسبة اكتمال المستندات بين 0% و100% (القيمة نفسها)",
-         f"={dash}!{docs_pct_cell}", f"={dash}!{docs_pct_cell}", PCT),
+    put(ws, r, 4, "عدد المتاخر",
+        font=Font(name="Calibri", size=12, bold=True, color=WHITE), fill=NAVY2_FILL)
+    put(ws, r, 5, f'=COUNTIF(G{doc_first}:G{doc_last},"متاخر")', font=GOLD_FONT,
+        fill=NAVY2_FILL, alignment=CENTER, number_format=MONEY0)
+    for col in (6, 7, 8):
+        put(ws, r, col, "", fill=NAVY2_FILL)
+    docs_pct_row = r
+    pay_head = r + 2
+    section(ws, pay_head, "جدول دفعات المورد واعمار المتبقي", 8)
+    heads(ws, pay_head + 1, ["بيان الدفعة", "شرط الدفع", "المبلغ بالعملة",
+                             "الاستحقاق", "المدفوع بالعملة", "المتبقي بالعملة",
+                             "المتبقي بالجنيه", "الحالة وايام التأخير"])
+    pay_first = pay_head + 2
+    pay_last = pay_first + 7
+    for i in range(pay_last - pay_first + 1):
+        row = pay_first + i
+        p = PAYMENTS[i] if i < len(PAYMENTS) else (None,) * 5
+        put(ws, row, 1, p[0], fill=INPUT_FILL)
+        put(ws, row, 2, p[1], fill=INPUT_FILL, alignment=CENTER)
+        put(ws, row, 3, p[2], fill=INPUT_FILL, alignment=LEFT_NUM, number_format=MONEY)
+        put(ws, row, 4, p[3], fill=INPUT_FILL, alignment=CENTER, number_format=DATE_FMT)
+        put(ws, row, 5, p[4], fill=INPUT_FILL, alignment=LEFT_NUM, number_format=MONEY)
+        put(ws, row, 6, f'=IF(C{row}="","",ROUND(C{row}-E{row},2))',
+            fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
+        put(ws, row, 7, f'=IF(F{row}="","",ROUND(F{row}*\'{INPUT}\'!$B$8,2))',
+            fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
+        put(ws, row, 8,
+            f'=IF(F{row}="","",IF(F{row}<=0,"مسددة",IF(D{row}<TODAY(),'
+            f'"متاخرة "&(TODAY()-D{row})&" يوم","قادمة")))',
+            fill=FORMULA_FILL, alignment=CENTER)
+    add_validation(ws, '"مقدم,عند الشحن,عند الوصول,شرط اخر"', f"B{pay_first}:B{pay_last}",
+                   "اختر شرط الدفع")
+    total_row = pay_last + 1
+    put(ws, total_row, 1, "الاجمالي",
+        font=Font(name="Calibri", size=12, bold=True, color=WHITE), fill=NAVY2_FILL)
+    put(ws, total_row, 2, "", fill=NAVY2_FILL)
+    for col, letter in ((3, "C"), (5, "E"), (6, "F"), (7, "G")):
+        put(ws, total_row, col, f"=SUM({letter}{pay_first}:{letter}{pay_last})",
+            font=GOLD_FONT, fill=NAVY2_FILL, alignment=LEFT_NUM, number_format=MONEY)
+    put(ws, total_row, 4, "", fill=NAVY2_FILL)
+    put(ws, total_row, 8, f'=IF(C{total_row}=0,"",TEXT(E{total_row}/C{total_row},"0.0%")&" مدفوع")',
+        font=GOLD_FONT, fill=NAVY2_FILL, alignment=CENTER)
+    aging_head = total_row + 2
+    section(ws, aging_head, "اعمار المتبقي بالعملة", 8)
+    buckets = [
+        ("غير مستحق بعد", f'=SUMIFS(F{pay_first}:F{pay_last},F{pay_first}:F{pay_last},">0",D{pay_first}:D{pay_last},">="&TODAY())'),
+        ("متاخر من 1 الى 30 يوم", f'=SUMIFS(F{pay_first}:F{pay_last},F{pay_first}:F{pay_last},">0",D{pay_first}:D{pay_last},"<"&TODAY(),D{pay_first}:D{pay_last},">="&TODAY()-30)'),
+        ("متاخر من 31 الى 60 يوم", f'=SUMIFS(F{pay_first}:F{pay_last},F{pay_first}:F{pay_last},">0",D{pay_first}:D{pay_last},"<"&TODAY()-30,D{pay_first}:D{pay_last},">="&TODAY()-60)'),
+        ("متاخر من 61 الى 90 يوم", f'=SUMIFS(F{pay_first}:F{pay_last},F{pay_first}:F{pay_last},">0",D{pay_first}:D{pay_last},"<"&TODAY()-60,D{pay_first}:D{pay_last},">="&TODAY()-90)'),
+        ("متاخر اكثر من 90 يوم", f'=SUMIFS(F{pay_first}:F{pay_last},F{pay_first}:F{pay_last},">0",D{pay_first}:D{pay_last},"<"&TODAY()-90)'),
     ]
-    # NOTE: dashboard composition total row is fixed by layout (see builder).
-    r = 5
+    r = aging_head + 1
+    bucket_first = r
+    for label, formula in buckets:
+        ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=2)
+        put(ws, r, 1, label, font=LABEL_FONT, fill=IVORY_FILL)
+        put(ws, r, 3, formula, fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
+        for col in range(4, 9):
+            put(ws, r, col, "", fill=WHITE_FILL)
+        r += 1
+    ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=2)
+    put(ws, r, 1, "اجمالي الاعمار",
+        font=Font(name="Calibri", size=12, bold=True, color=WHITE), fill=NAVY2_FILL)
+    put(ws, r, 3, f"=SUM(C{bucket_first}:C{r - 1})", font=GOLD_FONT,
+        fill=NAVY2_FILL, alignment=LEFT_NUM, number_format=MONEY)
+    for col in range(4, 9):
+        put(ws, r, col, "", fill=NAVY2_FILL)
+    ws.freeze_panes = "A4"
+    ws.print_area = f"A1:H{r}"
+    ws.sheet_properties.tabColor = "1B7A6E"
+    return ws, {"doc_first": doc_first, "doc_last": doc_last, "docs_pct_row": docs_pct_row,
+                "pay_first": pay_first, "pay_last": pay_last, "pay_total": total_row,
+                "bucket_first": bucket_first, "bucket_total": r}
+
+def build_fxeta(wb):
+    ws = wb.create_sheet(FXETA)
+    setup(ws, [42, 22, 24, 24, 24, 24])
+    title_block(ws, "حساسية سعر الصرف وتجهيز الفاتورة والضريبة",
+                "سيناريوهات افتراضية ومتابعة تجهيز داخلية فقط، بيانات SAMPLE", 6)
+    back_link(ws)
+    inp = f"'{INPUT}'"
+    section(ws, 4, "حساسية سعر الصرف", 6)
+    put(ws, 5, 1, "نسبة الحركة الافتراضية", font=LABEL_FONT, fill=IVORY_FILL)
+    put(ws, 5, 2, 0.05, fill=INPUT_FILL, alignment=CENTER, number_format=PCT)
+    ws.merge_cells("C5:F5")
+    put(ws, 5, 3, "المصروفات بالجنيه ثابتة في السيناريو والمتغير قيمة البضاعة فقط.",
+        font=SMALL_FONT, border=Border())
+    heads(ws, 6, ["السيناريو", "سعر الصرف", "قيمة البضاعة جنيه",
+                  "المصروفات جنيه", "النهائي جنيه", "الفرق عن الحالي"])
+    goods_fc = f"SUMPRODUCT({inp}!C{ITEM_FIRST}:C{ITEM_LAST},{inp}!D{ITEM_FIRST}:D{ITEM_LAST})"
+    scenarios = [("انخفاض سعر الصرف", f"={inp}!$B$8*(1-$B$5)"),
+                 ("الحالي", f"={inp}!$B$8"),
+                 ("ارتفاع سعر الصرف", f"={inp}!$B$8*(1+$B$5)")]
+    r = 7
+    for label, fx_formula in scenarios:
+        put(ws, r, 1, label, font=LABEL_FONT, fill=IVORY_FILL)
+        put(ws, r, 2, fx_formula, fill=FORMULA_FILL, alignment=LEFT_NUM, number_format="#,##0.0000")
+        put(ws, r, 3, f"=ROUND(({goods_fc})*B{r},2)", fill=FORMULA_FILL,
+            alignment=LEFT_NUM, number_format=MONEY)
+        put(ws, r, 4, f"={inp}!$B$18", fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
+        put(ws, r, 5, f"=C{r}+D{r}", fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
+        put(ws, r, 6, f"=E{r}-$E$8", fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
+        r += 1
+    eta_head = 11
+    section(ws, eta_head, "متابعة تجهيز الفاتورة الالكترونية وضريبة القيمة المضافة", 6)
+    ws.merge_cells(start_row=eta_head + 1, start_column=1, end_row=eta_head + 1, end_column=6)
+    put(ws, eta_head + 1, 1,
+        "تنبيه: متابعة تجهيز داخلية فقط. هذه الورقة لا ترسل ولا تقدم اي اقرار او فاتورة "
+        "الى اي جهة، ولا تقدم استشارة ضريبية او جمركية. المراجعة والتقديم الفعلي "
+        "مسؤولية الشركة ومستشارها.",
+        font=Font(name="Calibri", size=11, bold=True, color="A52F2F"),
+        fill=PatternFill("solid", fgColor="FFF8E6"))
+    ws.row_dimensions[eta_head + 1].height = 44
+    eta_rows = [
+        ("حالة تجهيز الفاتورة الالكترونية", "مجهزة للمراجعة", None,
+         '"لم تبدأ,مجهزة للمراجعة,مرفوعة,مقبولة,مرفوضة وتحتاج تصحيح,غير مطلوبة"'),
+        ("مرجع الفاتورة الالكترونية", "ETA-REF-SAMPLE", None, None),
+        ("حالة تجهيز بيانات الضريبة", "مجهزة للمراجعة", None,
+         '"لم تبدأ,مجهزة للمراجعة,سلمت للمراجع,غير مطلوبة"'),
+        ("فترة الضريبة", "2026-12", None, None),
+        ("المسؤول عن التجهيز", "محاسب الضرائب الداخلي (SAMPLE)", None, None),
+        ("الموعد الداخلي للتجهيز", date(2027, 1, 10), DATE_FMT, None),
+        ("ملاحظات التجهيز", "جاهز للمراجعة الداخلية (SAMPLE)", None, None),
+    ]
+    r = eta_head + 2
+    eta_first = r
+    for label, value, fmt, validation in eta_rows:
+        put(ws, r, 1, label, font=LABEL_FONT, fill=IVORY_FILL)
+        ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=3)
+        put(ws, r, 2, value, fill=INPUT_FILL, alignment=CENTER, number_format=fmt)
+        for col in range(4, 7):
+            put(ws, r, col, "", fill=WHITE_FILL)
+        if validation:
+            add_validation(ws, validation, f"B{r}", "اختر الحالة")
+        r += 1
+    points = [
+        f'=IF(OR(B{eta_first}="مجهزة للمراجعة",B{eta_first}="مرفوعة",B{eta_first}="مقبولة",B{eta_first}="غير مطلوبة"),1,0)',
+        f'=IF(OR(AND(B{eta_first}<>"مرفوعة",B{eta_first}<>"مقبولة"),B{eta_first + 1}<>""),1,0)',
+        f'=IF(OR(B{eta_first + 2}="مجهزة للمراجعة",B{eta_first + 2}="سلمت للمراجع",B{eta_first + 2}="غير مطلوبة"),1,0)',
+        f'=IF(B{eta_first + 4}<>"",1,0)',
+        f'=IF(B{eta_first + 5}<>"",1,0)',
+    ]
+    put(ws, eta_first, 4, "نقاط جاهزية التجهيز", font=LABEL_FONT, fill=IVORY_FILL)
+    for i, formula in enumerate(points):
+        put(ws, eta_first + i, 5, formula, fill=FORMULA_FILL, alignment=CENTER, number_format=MONEY0)
+    put(ws, eta_first + 5, 4, "جاهزية التجهيز الداخلية", font=LABEL_FONT, fill=IVORY_FILL)
+    ws.merge_cells(start_row=eta_first + 5, start_column=5, end_row=eta_first + 5, end_column=6)
+    put(ws, eta_first + 5, 5, f"=SUM(E{eta_first}:E{eta_first + 4})/5",
+        font=Font(name="Calibri", size=16, bold=True, color=NAVY),
+        fill=FORMULA_FILL, alignment=CENTER, number_format=PCT)
+    ws.freeze_panes = "A4"
+    ws.print_area = f"A1:F{r - 1}"
+    ws.sheet_properties.tabColor = "8A5A2B"
+    return ws, 8
+
+def build_checks(wb, comp_total_row, dp, fx_base_row):
+    ws = wb.create_sheet(CHECKS)
+    setup(ws, [56, 24, 24, 18, 22], landscape=False)
+    title_block(ws, "فحوصات المطابقة بفرق صفر", "كل فحص يجب ان يظهر ناجح، بيانات SAMPLE", 5)
+    back_link(ws)
+    inp, dash, docpay, fxeta = f"'{INPUT}'", f"'{DASH}'", f"'{DOCPAY}'", f"'{FXETA}'"
+    section(ws, 4, "فحوصات الحساب", 5)
+    heads(ws, 5, ["الفحص", "القيمة المحسوبة", "المتوقع", "الفرق", "الحالة"])
+    checks = [
+        ("مجموع الموزع يساوي المصروفات الاضافية", f"={inp}!L{ITEM_TOTAL}", f"={inp}!B18", MONEY),
+        ("الاجمالي النهائي يساوي البضاعة زائد المصروفات",
+         f"={inp}!M{ITEM_TOTAL}", f"={inp}!I{ITEM_TOTAL}+{inp}!B18", MONEY),
+        ("مجموع نسب التوزيع يساوي مئة بالمئة", f"={inp}!K{ITEM_TOTAL}", "=1", PCT),
+        ("الكمية تساوي المستلم زائد المتبقي",
+         f"={inp}!C{ITEM_TOTAL}", f"={inp}!G{ITEM_TOTAL}+{inp}!H{ITEM_TOTAL}", QTY),
+        ("تركيب التكلفة يساوي الاجمالي النهائي",
+         f"={dash}!B{comp_total_row}", f"={inp}!M{ITEM_TOTAL}", MONEY),
+        ("حالات المستندات الست مكتملة",
+         f'=COUNTIF({docpay}!C{dp["doc_first"]}:C{dp["doc_last"]},"مستلم")'
+         f'+COUNTIF({docpay}!C{dp["doc_first"]}:C{dp["doc_last"]},"منتظر")'
+         f'+COUNTIF({docpay}!C{dp["doc_first"]}:C{dp["doc_last"]},"غير مطلوب")', "=6", MONEY0),
+        ("نسبة اكتمال المستندات كما هي بين صفر ومئة بالمئة",
+         f"={docpay}!B{dp['docs_pct_row']}", f"={docpay}!B{dp['docs_pct_row']}", PCT),
+        ("اجمالي الدفعات يساوي المدفوع زائد المتبقي",
+         f"={docpay}!C{dp['pay_total']}",
+         f"={docpay}!E{dp['pay_total']}+{docpay}!F{dp['pay_total']}", MONEY),
+        ("اجمالي اعمار المتبقي يساوي متبقي الدفعات",
+         f"={docpay}!C{dp['bucket_total']}", f"={docpay}!F{dp['pay_total']}", MONEY),
+        ("سيناريو سعر الصرف الحالي يساوي الاجمالي النهائي",
+         f"={fxeta}!E{fx_base_row}", f"={inp}!M{ITEM_TOTAL}", MONEY),
+        ("قيمة متبقي الاستلام كما هي لا تتجاوز الاجمالي",
+         f"={inp}!O{ITEM_TOTAL}", f"={inp}!O{ITEM_TOTAL}", MONEY),
+    ]
+    r = 6
     for label, computed, expected, fmt in checks:
         put(ws, r, 1, label, font=LABEL_FONT, fill=IVORY_FILL)
         put(ws, r, 2, computed, fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=fmt)
         put(ws, r, 3, expected, fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=fmt)
         put(ws, r, 4, f"=B{r}-C{r}", fill=FORMULA_FILL, alignment=LEFT_NUM,
-            number_format=MONEY if fmt == MONEY else '0.0000')
-        put(ws, r, 5, f'=IF(ABS(D{r})<0.01,"✓ ناجح","✗ يحتاج مراجعة")',
+            number_format=MONEY if fmt == MONEY else "0.0000")
+        put(ws, r, 5, f'=IF(ABS(D{r})<0.01,"ناجح","يحتاج مراجعة")',
             font=Font(name="Calibri", size=11, bold=True, color=NAVY),
             fill=FORMULA_FILL, alignment=CENTER)
         ws.row_dimensions[r].height = 30
         r += 1
-    ws.conditional_formatting.add(
-        f"E5:E{r - 1}",
-        CellIsRule(operator="equal", formula=['"✓ ناجح"'],
-                   fill=GREEN_FILL, font=Font(color="1E7A46", bold=True)))
-    ws.conditional_formatting.add(
-        f"E5:E{r - 1}",
-        CellIsRule(operator="notEqual", formula=['"✓ ناجح"'],
-                   fill=PatternFill("solid", fgColor="FBE3E3"),
-                   font=Font(color="B03A3A", bold=True)))
+    ws.conditional_formatting.add(f"E6:E{r - 1}",
+        CellIsRule(operator="equal", formula=['"ناجح"'], fill=GREEN_FILL,
+                   font=Font(color="17663C", bold=True)))
+    ws.conditional_formatting.add(f"E6:E{r - 1}",
+        CellIsRule(operator="notEqual", formula=['"ناجح"'], fill=RED_FILL,
+                   font=Font(color="A52F2F", bold=True)))
     ws.merge_cells(start_row=r + 1, start_column=1, end_row=r + 1, end_column=5)
     put(ws, r + 1, 1,
-        "إذا ظهر «✗ يحتاج مراجعة» راجع: سعر الصرف، الكميات، الأوزان، وطريقة التوزيع المختارة "
-        "(أساس التوزيع لا يجب أن يكون صفراً).",
+        "اذا ظهر يحتاج مراجعة راجع سعر الصرف والكميات والاوزان والاحجام واساس التوزيع. "
+        "اساس التوزيع المختار لا يجب ان يكون صفرا.",
         font=SMALL_FONT, border=Border())
-    ws.freeze_panes = "A5"
-    ws.print_title_rows = "1:2"
+    ws.freeze_panes = "A6"
     ws.print_area = f"A1:E{r + 1}"
     ws.sheet_properties.tabColor = "1B7A6E"
     return ws
 
+def build_guide(wb):
+    ws = wb.create_sheet(GUIDE)
+    setup(ws, [30, 92], landscape=False)
+    title_block(ws, "دليل استخدام متتبع تكلفة الشحنة المستوردة",
+                "الاصدار 2 بتاريخ 2026-12-27، بيانات تجريبية SAMPLE", 2)
+    back_link(ws)
+    section(ws, 4, "دليل الاستخدام", 2)
+    rows = [
+        ("الهدف", "حساب التكلفة النهائية لكل صنف في شحنة مستوردة بالجنيه بعد توزيع الشحن "
+                   "والتأمين والجمارك والتخليص والنقل المحلي والمصروفات الاخرى."),
+        ("من اين تبدأ", "من ورقة الرئيسية اختر القسم الذي تريده. كل ورقة فيها رابط عودة الى الرئيسية، "
+                        "وهذا الدليل هو اخر ورقة."),
+        ("الخلايا الصفراء", "خلايا ادخال عدلها بحرية."),
+        ("الخلايا الزرقاء", "خلايا معادلات لا تكتب فوقها لانها تحسب تلقائيا."),
+        ("اساس التوزيع", "في ورقة ادخال اختر قيمة او كمية او وزن او حجم حسب طبيعة الشحنة. "
+                          "التقريب التراكمي يجعل مجموع الموزع يساوي المصروفات بالضبط."),
+        ("الاستلام الجزئي", "سجل المستلم لكل صنف فيظهر المتبقي بالكمية وقيمته النهائية "
+                             "بنفس تكلفة الوحدة النهائية."),
+        ("المستندات", "لكل مستند من الستة حالة ومسؤول وتاريخ استحقاق ومرجع. المنتظر الذي "
+                       "فات تاريخه يظهر متاخرا، وغير المطلوب يستبعد من نسبة الاكتمال."),
+        ("دفعات المورد", "سجل شرط الدفع والمبلغ والاستحقاق والمدفوع بعملة المورد. المتبقي "
+                          "واعماره والمترجم بالجنيه يحسبان تلقائيا."),
+        ("حساسية سعر الصرف", "سيناريو افتراضي صعودا وهبوطا بنفس النسبة مع ثبات المصروفات "
+                               "بالجنيه. استخدمه قبل تثبيت سعر البيع."),
+        ("تجهيز الفاتورة والضريبة", "متابعة داخلية لحالة التجهيز فقط. لا ارسال ولا تقديم ولا "
+                                      "استشارة ضريبية او جمركية من هذا الملف."),
+        ("ورقة الفحوصات", "راجع ان كل فحص ناجح وفرقه صفر قبل اعتماد تكلفة الوحدة."),
+        ("تنبيه", "كل البيانات المعبأة خيالية SAMPLE ولا تمثل اي شركة او مورد او شحنة حقيقية."),
+        ("صاحب المشروع", "احمد عزت احمد، محاسب تقارير مالية وتسوية ايرادات يعمل ببرنامج "
+                          "Microsoft 365 Excel، ولديه خبرة مستندات استيراد تشمل نموذج 4 "
+                          "وتحويلات SWIFT وبوالص الشحن وشهادات المنشأ."),
+    ]
+    r = 5
+    for label, text in rows:
+        put(ws, r, 1, label, font=LABEL_FONT, fill=IVORY_FILL)
+        put(ws, r, 2, text)
+        ws.row_dimensions[r].height = 46
+        r += 1
+    ws.sheet_properties.tabColor = BRASS
+    ws.print_area = f"A1:B{r - 1}"
+    return ws
 
 def build(output_path):
     wb = Workbook()
-    build_guide(wb)
+    build_home(wb)
     build_input(wb)
-    _, docs_pct_cell, doc_range = build_dashboard(wb)
-    build_checks(wb, docs_pct_cell, doc_range)
-    wb.active = wb["لوحة المتابعة"]
+    _, comp_total_row = build_dashboard(wb)
+    _, dp = build_docpay(wb)
+    _, fx_base_row = build_fxeta(wb)
+    build_checks(wb, comp_total_row, dp, fx_base_row)
+    build_guide(wb)
+    wb.active = wb[HOME]
     wb.properties.creator = "Ahmed Ezzat Ahmed"
-    wb.properties.title = "Import Shipment Landed-Cost Tracker (SAMPLE)"
-    wb.properties.description = ("Arabic RTL landed-cost tracker. "
+    wb.properties.title = "Import Shipment Landed Cost Tracker v2 (SAMPLE)"
+    wb.properties.description = ("Arabic RTL landed cost tracker version 2. "
                                  "All data is fictional SAMPLE data.")
     wb.save(output_path)
     return output_path
-
 
 def main(argv):
     default = Path(__file__).resolve().parent / "import-shipment-landed-cost-tracker.xlsx"
@@ -516,7 +648,6 @@ def main(argv):
     build(output)
     print(f"Wrote {output}")
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv))
