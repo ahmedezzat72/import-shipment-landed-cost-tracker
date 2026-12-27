@@ -142,13 +142,18 @@ img,svg{max-width:100%;height:auto}
 <div class="grid2">
 <section class="card" aria-labelledby="shipTitle">
 <h2 id="shipTitle">بيانات الشحنة والمصروفات</h2>
-<p class="hint">المصروفات الاضافية بالجنيه المصري. سعر الصرف يحول اسعار الاصناف ودفعات المورد من عملة المورد الى الجنيه.</p>
+<p class="hint">المصروفات الاضافية بالجنيه المصري. سعر الصرف يحول اسعار الاصناف ودفعات المورد من عملة المورد الى الجنيه. راجع شرط التسليم حتى لا تحسب الشحن او التأمين مرتين ان كانا داخل سعر المورد، وسجل مرحلة الشحنة والوصول المتوقع والفعلي ومرجع ACID ان وجد كمتابعة داخلية فقط.</p>
 <div class="grid3">
 <div class="field"><label for="fReference">رقم او مرجع الشحنة</label><input id="fReference" autocomplete="off"></div>
 <div class="field"><label for="fSupplier">المورد</label><input id="fSupplier" autocomplete="off"></div>
 <div class="field"><label for="fMonth">شهر الشحنة</label><input id="fMonth" type="month"></div>
 <div class="field"><label for="fCurrency">عملة المورد</label><select id="fCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>CNY</option><option>AED</option><option>SAR</option></select></div>
 <div class="field"><label for="fFx">سعر الصرف الى الجنيه</label><input id="fFx" type="number" min="0" step="0.0001" inputmode="decimal"></div>
+<div class="field"><label for="fIncoterm">شرط التسليم</label><select id="fIncoterm"><option value="">غير محدد</option><option>EXW</option><option>FOB</option><option>CFR</option><option>CIF</option><option value="other">شرط اخر</option></select></div>
+<div class="field"><label for="fStage">مرحلة الشحنة</label><select id="fStage"><option value="proforma">عرض سعر مبدئي</option><option value="order">امر شراء</option><option value="loading">تحميل</option><option value="bl">بوليصة شحن صادرة</option><option value="arrival">وصول</option><option value="customs">تخليص جمركي</option><option value="received">استلام مخزن</option></select></div>
+<div class="field"><label for="fExpectedArrival">الوصول المتوقع</label><input id="fExpectedArrival" type="date"></div>
+<div class="field"><label for="fActualArrival">الوصول الفعلي</label><input id="fActualArrival" type="date"></div>
+<div class="field"><label for="fAcidRef">مرجع التسجيل المسبق ACID ان وجد</label><input id="fAcidRef" autocomplete="off"></div>
 </div>
 <div class="grid3" id="costFields" style="margin-top:12px"></div>
 <div class="check-line" id="extraTotalLine"></div>
@@ -191,11 +196,16 @@ img,svg{max-width:100%;height:auto}
 <th scope="col" class="num">المتبقي</th><th scope="col" class="num">قيمة الصنف جنيه</th>
 <th scope="col" class="num">نسبة التوزيع</th><th scope="col" class="num">الموزع جنيه</th>
 <th scope="col" class="num">الاجمالي النهائي</th><th scope="col" class="num">تكلفة الوحدة النهائية</th>
-<th scope="col" class="num">قيمة المتبقي النهائية</th><th scope="col" class="no-print">اجراء</th>
+<th scope="col" class="num">قيمة المتبقي النهائية</th><th scope="col">كود HS ان وجد</th><th scope="col" class="num">سعر البيع جنيه</th><th scope="col" class="num">هامش البيع</th><th scope="col" class="no-print">اجراء</th>
 </tr></thead>
 <tbody id="itemsBody"></tbody><tfoot id="itemsFoot"></tfoot>
 </table></div>
 <p class="note" id="receiptNote"></p>
+<h3>مقارنة اسس التوزيع جنب بعض</h3>
+<p class="hint">تكلفة الوحدة النهائية لكل صنف تحت كل اساس، لترى اثر الاختيار قبل الاعتماد. الشحن يرتبط غالبا بالوزن او الحجم، والتأمين والرسوم المرتبطة بالقيمة ترتبط غالبا بالقيمة، والاساس المعتمد هو المختار في الاعلى فقط.</p>
+<div class="table-wrap"><table class="narrow"><caption>مقارنة تكلفة الوحدة بالجنيه تحت اسس التوزيع الاربعة</caption>
+<thead><tr><th scope="col">الكود</th><th scope="col" class="num">بالقيمة</th><th scope="col" class="num">بالكمية</th><th scope="col" class="num">بالوزن</th><th scope="col" class="num">بالحجم</th><th scope="col">المعتمد</th></tr></thead>
+<tbody id="compareBody"></tbody></table></div>
 </section>
 
 <div class="grid2">
@@ -274,7 +284,8 @@ img,svg{max-width:100%;height:auto}
 <ol class="guide">
 <li>ابدأ فارغا وادخل بيانات الشحنة والمصروفات والاصناف، او استورد ملف Excel او CSV. الاستيراد يعرض معاينة واخطاء مرقمة بالصف قبل التطبيق، والصفوف الخاطئة تتخطى والتكرار يرفض.</li>
 <li>عناوين الاستيراد تقبل العربي او الانجليزي. للاصناف مثلا كود الصنف او code، والكمية او qty، وسعر الوحدة او unitPrice، ووزن الوحدة او weightKg، وحجم الوحدة او volumeCbm، والمستلم او receivedQty. للمستندات المستند او doc والحالة او status والمسؤول او owner والاستحقاق او dueDate. للدفعات البيان او label وشرط الدفع او term والمبلغ او amountFC والاستحقاق والمدفوع او paidFC.</li>
-<li>اختر اساس التوزيع المناسب، قيمة او كمية او وزن او حجم، وراجع فحص الفرق الصفري قبل اعتماد تكلفة الوحدة.</li>
+<li>اختر اساس التوزيع المناسب، قيمة او كمية او وزن او حجم، وراجع فحص الفرق الصفري قبل اعتماد تكلفة الوحدة. جدول المقارنة يريك تكلفة الوحدة تحت الاسس الاربعة جنب بعض.</li>
+<li>سجل شرط التسليم ومرحلة الشحنة والوصول المتوقع والفعلي ومرجع ACID ان وجد، وكود HS وسعر البيع لكل صنف لترى هامش البيع. هذه متابعة داخلية ولا تحدد معاملة جمركية او ضريبية.</li>
 <li>تابع المستندات الستة بالمسؤول وتاريخ الاستحقاق، وعالج المتاخر اولا. وسجل دفعات المورد بشروطها لترى المتبقي واعماره.</li>
 <li>سجل الكمية المستلمة لكل صنف عند الاستلام الجزئي، فيظهر المتبقي بالكمية والقيمة النهائية.</li>
 <li>جرب حساسية سعر الصرف قبل تثبيت سعر البيع، وتذكر ان المصروفات بالجنيه ثابتة في السيناريو الافتراضي.</li>
@@ -314,6 +325,10 @@ var PAY_TERMS = ["advance","shipment","arrival","other"];
 var PAY_TERM_AR = {advance:"مقدم", shipment:"عند الشحن", arrival:"عند الوصول", other:"شرط اخر"};
 var ETA_INVOICE_STATUSES = ["not_started","prepared","uploaded","accepted","rejected","na"];
 var ETA_VAT_STATUSES = ["not_started","prepared","handed_over","na"];
+var INCOTERMS = ["", "EXW", "FOB", "CFR", "CIF", "other"];
+var SHIPMENT_STAGES = ["proforma","order","loading","bl","arrival","customs","received"];
+var STAGE_AR = {proforma:"عرض سعر مبدئي", order:"امر شراء", loading:"تحميل", bl:"بوليصة شحن صادرة",
+  arrival:"وصول", customs:"تخليص جمركي", received:"استلام مخزن"};
 
 function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
 function str(v){ return v == null ? "" : String(v).trim(); }
@@ -335,7 +350,12 @@ function todayDefault(){ return new Date().toISOString().slice(0,10); }
 function normalizeHeader(raw){
   raw = raw || {};
   var h = {reference:str(raw.reference), supplier:str(raw.supplier), month:str(raw.month),
-    currency:(str(raw.currency) || "USD").toUpperCase(), fxRate:num(raw.fxRate)};
+    currency:(str(raw.currency) || "USD").toUpperCase(), fxRate:num(raw.fxRate),
+    incoterm:INCOTERMS.indexOf(str(raw.incoterm).toUpperCase()) >= 0 ? str(raw.incoterm).toUpperCase()
+      : (str(raw.incoterm) === "other" ? "other" : ""),
+    stage:SHIPMENT_STAGES.indexOf(raw.stage) >= 0 ? raw.stage : "proforma",
+    expectedArrival:str(raw.expectedArrival), actualArrival:str(raw.actualArrival),
+    acidRef:str(raw.acidRef)};
   COST_DEFS.forEach(function(c){ h[c.key] = num(raw[c.key]); });
   return h;
 }
@@ -344,7 +364,8 @@ function normalizeItem(raw){
   var qty = num(raw.qty);
   var received = (raw.receivedQty === "" || raw.receivedQty == null) ? qty : num(raw.receivedQty);
   return {code:str(raw.code), name:str(raw.name), qty:qty, unitPrice:num(raw.unitPrice),
-    weightKg:num(raw.weightKg), volumeCbm:num(raw.volumeCbm), receivedQty:received};
+    weightKg:num(raw.weightKg), volumeCbm:num(raw.volumeCbm), receivedQty:received,
+    hsCode:str(raw.hsCode), sellPriceEGP:num(raw.sellPriceEGP)};
 }
 function normalizeDoc(raw){
   raw = raw || {};
@@ -371,14 +392,14 @@ function emptyState(){
 function sampleState(){
   var st = emptyState();
   st.header = normalizeHeader({reference:"IMP-SAMPLE-001", supplier:"SAMPLE Supplier Co.", month:"2026-12",
-    currency:"USD", fxRate:48.50, freight:185000, insurance:12500, customs:142000,
+    currency:"USD", fxRate:48.50, incoterm:"FOB", stage:"customs", expectedArrival:"2026-12-28", actualArrival:"", acidRef:"ACID-SAMPLE-001", freight:185000, insurance:12500, customs:142000,
     clearance:18000, localTransport:9500, otherCosts:12000});
   st.items = [
-    {code:"SKU-1001", name:"محرك كهربائي 5 حصان (SAMPLE)", qty:40, unitPrice:210, weightKg:28, volumeCbm:0.18, receivedQty:40},
-    {code:"SKU-1002", name:"لوحة تحكم كهربائية (SAMPLE)", qty:40, unitPrice:95, weightKg:6.5, volumeCbm:0.06, receivedQty:30},
-    {code:"SKU-2001", name:"حساس حرارة صناعي (SAMPLE)", qty:300, unitPrice:18.50, weightKg:0.4, volumeCbm:0.005, receivedQty:300},
-    {code:"SKU-3001", name:"كابل توصيل معزول (SAMPLE)", qty:500, unitPrice:7.20, weightKg:0.9, volumeCbm:0.012, receivedQty:400},
-    {code:"SKU-4001", name:"هيكل معدني مجلفن (SAMPLE)", qty:25, unitPrice:340, weightKg:55, volumeCbm:0.65, receivedQty:20}
+    {code:"SKU-1001", name:"محرك كهربائي 5 حصان (SAMPLE)", qty:40, unitPrice:210, weightKg:28, volumeCbm:0.18, receivedQty:40, hsCode:"8501.52 (SAMPLE)", sellPriceEGP:14500},
+    {code:"SKU-1002", name:"لوحة تحكم كهربائية (SAMPLE)", qty:40, unitPrice:95, weightKg:6.5, volumeCbm:0.06, receivedQty:30, hsCode:"8537.10 (SAMPLE)", sellPriceEGP:6200},
+    {code:"SKU-2001", name:"حساس حرارة صناعي (SAMPLE)", qty:300, unitPrice:18.50, weightKg:0.4, volumeCbm:0.005, receivedQty:300, hsCode:"9025.19 (SAMPLE)", sellPriceEGP:1350},
+    {code:"SKU-3001", name:"كابل توصيل معزول (SAMPLE)", qty:500, unitPrice:7.20, weightKg:0.9, volumeCbm:0.012, receivedQty:400, hsCode:"8544.42 (SAMPLE)", sellPriceEGP:620},
+    {code:"SKU-4001", name:"هيكل معدني مجلفن (SAMPLE)", qty:25, unitPrice:340, weightKg:55, volumeCbm:0.65, receivedQty:20, hsCode:"7326.90 (SAMPLE)", sellPriceEGP:23500}
   ].map(normalizeItem);
   var owners = {form4:"محاسب الاستيراد (SAMPLE)", swift:"الخزينة (SAMPLE)", bl:"المخلص (SAMPLE)",
     coo:"المورد (SAMPLE)", invoice:"محاسب الاستيراد (SAMPLE)", packing:"المورد (SAMPLE)"};
@@ -453,6 +474,7 @@ function validateItem(raw, existingCodes, selfCode){
   if (!it.code) errors.push("كود الصنف مطلوب");
   if (!it.name) errors.push("اسم الصنف مطلوب");
   numericErrors(raw, ["qty","unitPrice","weightKg","volumeCbm"], errors);
+  if (raw.sellPriceEGP !== "" && raw.sellPriceEGP != null && (!isFinite(Number(raw.sellPriceEGP)) || Number(raw.sellPriceEGP) < 0)) errors.push("سعر البيع غير صالح");
   if (isFinite(Number(raw.qty)) && Number(raw.qty) <= 0) errors.push("الكمية يجب ان تكون اكبر من صفر");
   if (raw.receivedQty !== "" && raw.receivedQty != null){
     if (!isFinite(Number(raw.receivedQty)) || Number(raw.receivedQty) < 0) errors.push("الكمية المستلمة غير صالحة");
@@ -485,6 +507,10 @@ function validateHeader(raw){
   if (!/^[A-Z]{3}$/.test(h.currency)) errors.push("عملة المورد يجب ان تكون ثلاثة احرف");
   if (h.month && !isValidMonth(h.month)) errors.push("شهر الشحنة غير صالح");
   if (!isFinite(Number(raw.fxRate)) || Number(raw.fxRate) < 0) errors.push("سعر الصرف غير صالح");
+  if (raw.incoterm && INCOTERMS.indexOf(str(raw.incoterm).toUpperCase()) < 0 && str(raw.incoterm) !== "other") errors.push("شرط تسليم غير معروف");
+  if (raw.stage && SHIPMENT_STAGES.indexOf(raw.stage) < 0) errors.push("مرحلة شحنة غير معروفة");
+  if (h.expectedArrival && !isValidDateStr(h.expectedArrival)) errors.push("تاريخ الوصول المتوقع غير صالح");
+  if (h.actualArrival && !isValidDateStr(h.actualArrival)) errors.push("تاريخ الوصول الفعلي غير صالح");
   COST_DEFS.forEach(function(c){
     if (raw[c.key] != null && raw[c.key] !== "" && (!isFinite(Number(raw[c.key])) || Number(raw[c.key]) < 0))
       errors.push("مصروف غير صالح في " + c.key);
@@ -586,7 +612,9 @@ function computeShipment(header, items, method){
       landedTotal:landed, landedUnit:landedUnit,
       receivedLanded:round2(landedUnit * it.receivedQty),
       remainingValueEGP:round2(remainingQty * it.unitPrice * fx),
-      remainingLanded:round2(landedUnit * remainingQty)};
+      remainingLanded:round2(landedUnit * remainingQty),
+      hsCode:it.hsCode, sellPriceEGP:it.sellPriceEGP,
+      marginPct:it.sellPriceEGP > 0 ? round2((it.sellPriceEGP - landedUnit) / it.sellPriceEGP * 10000) / 100 : null};
   });
   function sum(f){ return round2(lines.reduce(function(s,l){ return s + l[f]; }, 0)); }
   var goodsEGP = sum("valueEGP"), allocatedSum = sum("allocated");
@@ -599,6 +627,22 @@ function computeShipment(header, items, method){
     remainingLanded:sum("remainingLanded"), receivedLanded:sum("receivedLanded"),
     totalWeightKg:sum("totalWeightKg"), totalVolumeCbm:round2(lines.reduce(function(s,l){ return s + l.totalVolumeCbm; },0) * 1000) / 1000,
     lines:lines};
+}
+function allocationComparison(header, items){
+  var byMethod = {};
+  METHODS.forEach(function(m){ byMethod[m] = computeShipment(header, items, m); });
+  return (items || []).map(function(it, i){
+    var row = {code:normalizeItem(it).code};
+    METHODS.forEach(function(m){ row[m] = byMethod[m].lines[i] ? byMethod[m].lines[i].landedUnit : 0; });
+    return row;
+  });
+}
+function stageDelayDays(header, todayStr){
+  var h = normalizeHeader(header || {});
+  var today = isValidDateStr(todayStr) ? todayStr : todayDefault();
+  if (!h.expectedArrival) return null;
+  var end = h.actualArrival || today;
+  return daysBetween(h.expectedArrival, end);
 }
 function docsCompletion(docs, todayStr){
   var today = isValidDateStr(todayStr) ? todayStr : todayDefault();
@@ -679,7 +723,7 @@ function csvEscape(v){
   v = String(v == null ? "" : v);
   return /[",\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v;
 }
-var ITEM_CSV_FIELDS = ["code","name","qty","unitPrice","weightKg","volumeCbm","receivedQty"];
+var ITEM_CSV_FIELDS = ["code","name","qty","unitPrice","weightKg","volumeCbm","receivedQty","hsCode","sellPriceEGP"];
 function itemsToCSV(items){
   var rows = [ITEM_CSV_FIELDS.join(",")];
   (items || []).map(normalizeItem).forEach(function(it){
@@ -720,6 +764,8 @@ var HEADER_MAPS = {
  ["items","weightKg",["weightkg","kgunit","weight","وزن الوحدة","وزن الوحدة كجم","الوزن"]],
  ["items","volumeCbm",["volumecbm","cbmunit","volume","حجم الوحدة","حجم الوحدة متر مكعب","الحجم"]],
  ["items","receivedQty",["receivedqty","received","المستلم","الكمية المستلمة","استلم"]],
+ ["items","hsCode",["hscode","hs","كود HS","البند الجمركي","كود البند"]],
+ ["items","sellPriceEGP",["sellpriceegp","sellprice","سعر البيع","سعر البيع جنيه"]],
  ["docs","key",["key","doc","document","المستند","كود المستند","اسم المستند"]],
  ["docs","status",["status","الحالة","الحاله"]],
  ["docs","owner",["owner","المسؤول","المسئول"]],
@@ -779,8 +825,8 @@ function importPreview(rows, entity, existing){
   for (var i = 1; i < rows.length; i++){
     var r = rows[i], rowNo = i + 1, errors = [], raw = {}, obj = null;
     if (entity === "items"){
-      raw = {code:cell(r,"code"), name:cell(r,"name")};
-      ["qty","unitPrice","weightKg","volumeCbm","receivedQty"].forEach(function(f){
+      raw = {code:cell(r,"code"), name:cell(r,"name"), hsCode:cell(r,"hsCode")};
+      ["qty","unitPrice","weightKg","volumeCbm","receivedQty","sellPriceEGP"].forEach(function(f){
         var t = cell(r,f);
         if (t === ""){ if (f === "qty" || f === "unitPrice") errors.push("رقم مطلوب في " + f); raw[f] = f === "receivedQty" ? "" : 0; }
         else { var n = parseImportNumber(t); if (n === null || isNaN(n)) errors.push("رقم غير صالح في " + f); else raw[f] = n; }
@@ -887,6 +933,7 @@ var LandedCost = {APP_ID:APP_ID, APP_VERSION:APP_VERSION, DOC_DEFS:DOC_DEFS, COS
   validateDoc:validateDoc, validateHeader:validateHeader, validateEta:validateEta,
   extraCostsTotal:extraCostsTotal, allocate:allocate, computeShipment:computeShipment,
   docsCompletion:docsCompletion, paymentSummary:paymentSummary, fxSensitivity:fxSensitivity,
+  allocationComparison:allocationComparison, stageDelayDays:stageDelayDays, STAGE_AR:STAGE_AR,
   etaSummary:etaSummary, itemsToCSV:itemsToCSV, parseCSV:parseCSV, parseCsvRows:parseCsvRows,
   normHeader:normHeader, importPreview:importPreview, buildExcelXml:buildExcelXml,
   isValidDateStr:isValidDateStr, isValidMonth:isValidMonth, round2:round2};
@@ -939,6 +986,11 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     $("fMonth").value = state.header.month;
     $("fCurrency").value = state.header.currency;
     $("fFx").value = state.header.fxRate || "";
+    $("fIncoterm").value = state.header.incoterm;
+    $("fStage").value = state.header.stage;
+    $("fExpectedArrival").value = state.header.expectedArrival;
+    $("fActualArrival").value = state.header.actualArrival;
+    $("fAcidRef").value = state.header.acidRef;
     COST_DEFS.forEach(function(c){ $("cost-" + c.key).value = state.header[c.key] || ""; });
     document.querySelectorAll("[data-method]").forEach(function(b){
       b.setAttribute("aria-pressed", String(b.dataset.method === state.method));
@@ -955,7 +1007,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
   }
   function applyLockUi(){
     var dis = !!locked();
-    ["fReference","fSupplier","fMonth","fCurrency","fFx","addItemBtn","addPayBtn",
+    ["fReference","fSupplier","fMonth","fCurrency","fFx","fIncoterm","fStage","fExpectedArrival","fActualArrival","fAcidRef","addItemBtn","addPayBtn",
      "etaInvoiceStatus","etaRef","etaVatStatus","etaVatPeriod","etaOwner","etaDue","etaNotes"]
       .forEach(function(id){ $(id).disabled = dis; });
     document.querySelectorAll("[data-cost],[data-method]").forEach(function(el){ el.disabled = dis; });
@@ -972,6 +1024,11 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
       "<span>الشهر: <b>" + esc(state.header.month || "غير محدد") + "</b></span>" +
       "<span>العملة: <b>" + esc(cur) + "</b> وسعر الصرف <b>" + fmt(state.header.fxRate, 4) + "</b> جنيه</span>" +
       "<span>" + METHOD_AR[state.method] + "</span>" +
+      "<span>المرحلة: <b>" + esc(STAGE_AR[state.header.stage]) + "</b></span>" +
+      (state.header.incoterm ? "<span>شرط التسليم: <b>" + esc(state.header.incoterm) + "</b></span>" : "") +
+      (state.header.acidRef ? "<span>ACID: <b>" + esc(state.header.acidRef) + "</b></span>" : "") +
+      (stageDelayDays(state.header, todayStr()) !== null && stageDelayDays(state.header, todayStr()) > 0
+        ? "<span>تاخير وصول: <b>" + stageDelayDays(state.header, todayStr()) + " يوم</b></span>" : "") +
       (locked() ? "<span><b>الشهر مقفول</b></span>" : "");
     $("kpiLanded").textContent = fmt(r.landedTotal) + " جنيه";
     $("kpiGoods").textContent = "قيمة البضاعة: " + fmt(r.goodsEGP) + " جنيه (" + fmt(r.goodsFC) + " " + cur + ")";
@@ -1052,9 +1109,12 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
         '<td class="num"><b>' + fmt(l.landedTotal) + "</b></td>" +
         '<td class="num"><b>' + fmt(l.landedUnit) + "</b></td>" +
         '<td class="num">' + fmt(l.remainingLanded) + "</td>" +
+        "<td>" + itemInput(i,"hsCode",it.hsCode,"text","كود HS") + "</td>" +
+        '<td class="num">' + itemInput(i,"sellPriceEGP",it.sellPriceEGP || "","number","سعر البيع") + "</td>" +
+        '<td class="num">' + (l.marginPct === null ? "غير مسعر" : fmt(l.marginPct,1) + "%") + "</td>" +
         '<td class="no-print"><button type="button" class="danger small" data-del-item="' + i + '"' +
         (locked() ? " disabled" : "") + ">حذف</button></td></tr>";
-    }).join("") : '<tr><td colspan="15">لا اصناف في العرض الحالي. اضف صنفا او استورد ملفا، او حمل بيانات SAMPLE التجريبية للتعلم.</td></tr>';
+    }).join("") : '<tr><td colspan="18">لا اصناف في العرض الحالي. اضف صنفا او استورد ملفا، او حمل بيانات SAMPLE التجريبية للتعلم.</td></tr>';
     $("itemsFoot").innerHTML = "<tr><td colspan='2'>الاجمالي، " + r.itemsCount + " صنف</td>" +
       '<td class="num">' + fmt(r.unitsCount, 0) + "</td><td></td>" +
       '<td class="num">' + fmt(r.totalWeightKg) + " كجم</td>" +
@@ -1064,10 +1124,16 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
       '<td class="num">' + fmt(r.goodsEGP) + "</td><td class='num'>100%</td>" +
       '<td class="num">' + fmt(r.allocatedSum) + "</td>" +
       '<td class="num">' + fmt(r.landedTotal) + "</td><td></td>" +
-      '<td class="num">' + fmt(r.remainingLanded) + "</td><td class='no-print'></td></tr>";
+      '<td class="num">' + fmt(r.remainingLanded) + "</td><td colspan='3'></td><td class='no-print'></td></tr>";
     $("receiptNote").textContent = "الاستلام: مستلم " + fmt(r.receivedUnits,0) + " من " + fmt(r.unitsCount,0) +
       " وحدة، متبقي " + fmt(r.remainingUnits,0) + " وحدة بقيمة نهائية " + fmt(r.remainingLanded) +
       " جنيه. الوزن الكلي " + fmt(r.totalWeightKg) + " كجم والحجم الكلي " + fmt(r.totalVolumeCbm,3) + " متر مكعب.";
+    var compare = allocationComparison(state.header, state.items);
+    $("compareBody").innerHTML = compare.length ? compare.map(function(row){
+      return "<tr><td><b>" + esc(row.code) + '</b></td><td class="num">' + fmt(row.value) +
+        '</td><td class="num">' + fmt(row.qty) + '</td><td class="num">' + fmt(row.weight) +
+        '</td><td class="num">' + fmt(row.volume) + "</td><td>" + METHOD_AR[state.method] + "</td></tr>";
+    }).join("") : '<tr><td colspan="6">لا اصناف للمقارنة بعد.</td></tr>';
     document.querySelectorAll("[data-item]").forEach(function(inp){
       inp.addEventListener("change", function(){
         if (guardOrStatus()){ render(); return; }
@@ -1203,13 +1269,17 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     }).join("") : "<li>لا احداث مسجلة بعد.</li>";
   }
 
-  ["fReference","fSupplier","fMonth","fCurrency","fFx"].forEach(function(id){
+  ["fReference","fSupplier","fMonth","fCurrency","fFx","fIncoterm","fStage","fExpectedArrival","fActualArrival","fAcidRef"].forEach(function(id){
     $(id).addEventListener("change", function(){
       if (guardOrStatus() && id !== "fMonth"){ syncHeader(); render(); return; }
       var candidate = clone(state.header);
       candidate.reference = $("fReference").value; candidate.supplier = $("fSupplier").value;
       candidate.month = $("fMonth").value; candidate.currency = $("fCurrency").value;
       candidate.fxRate = $("fFx").value === "" ? 0 : $("fFx").value;
+      candidate.incoterm = $("fIncoterm").value; candidate.stage = $("fStage").value;
+      candidate.expectedArrival = $("fExpectedArrival").value;
+      candidate.actualArrival = $("fActualArrival").value;
+      candidate.acidRef = $("fAcidRef").value;
       var errs = validateHeader(candidate);
       if (errs.length){ setStatus("لم تحفظ بيانات الشحنة: " + errs.join("؛ ")); syncHeader(); render(); return; }
       state.header = normalizeHeader(candidate);
@@ -1300,7 +1370,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     var sheets = [
       {name:"ملخص الشحنة", headers:["البند","القيمة"], rows:[
         ["مرجع الشحنة", state.header.reference], ["المورد", state.header.supplier],
-        ["شهر الشحنة", state.header.month], ["العملة", state.header.currency],
+        ["شهر الشحنة", state.header.month], ["شرط التسليم", state.header.incoterm],
+        ["مرحلة الشحنة", STAGE_AR[state.header.stage]], ["الوصول المتوقع", state.header.expectedArrival],
+        ["الوصول الفعلي", state.header.actualArrival], ["مرجع ACID", state.header.acidRef],
+        ["العملة", state.header.currency],
         ["سعر الصرف", state.header.fxRate], ["اساس التوزيع", METHOD_AR[state.method]],
         ["قيمة البضاعة بالعملة", r.goodsFC], ["قيمة البضاعة جنيه", r.goodsEGP],
         ["المصروفات الاضافية جنيه", r.extraCosts], ["الموزع جنيه", r.allocatedSum],
@@ -1309,9 +1382,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
         ["اكتمال المستندات بالمئة", round2(d.pct)], ["مستندات متاخرة", d.overdue],
         ["متبقي دفعات المورد بالعملة", pay.remainingFC], ["متبقي الدفعات جنيه", pay.remainingEGP]
       ]},
-      {name:"الاصناف", headers:["الكود","اسم الصنف","الكمية","سعر الوحدة بالعملة","وزن الوحدة كجم","حجم الوحدة متر مكعب","المستلم","المتبقي","قيمة الصنف جنيه","نسبة التوزيع بالمئة","الموزع جنيه","الاجمالي النهائي","تكلفة الوحدة النهائية","قيمة المتبقي النهائية"],
-       rows:r.lines.map(function(l){ return [l.code,l.name,l.qty,l.unitPrice,l.weightKg,l.volumeCbm,l.receivedQty,l.remainingQty,l.valueEGP,round2(l.share*100),l.allocated,l.landedTotal,l.landedUnit,l.remainingLanded]; })
-         .concat([["الاجمالي","",r.unitsCount,"",r.totalWeightKg,r.totalVolumeCbm,r.receivedUnits,r.remainingUnits,r.goodsEGP,100,r.allocatedSum,r.landedTotal,"",r.remainingLanded]]),
+      {name:"الاصناف", headers:["الكود","اسم الصنف","الكمية","سعر الوحدة بالعملة","وزن الوحدة كجم","حجم الوحدة متر مكعب","المستلم","المتبقي","قيمة الصنف جنيه","نسبة التوزيع بالمئة","الموزع جنيه","الاجمالي النهائي","تكلفة الوحدة النهائية","قيمة المتبقي النهائية","كود HS","سعر البيع جنيه","هامش البيع بالمئة"],
+       rows:r.lines.map(function(l){ return [l.code,l.name,l.qty,l.unitPrice,l.weightKg,l.volumeCbm,l.receivedQty,l.remainingQty,l.valueEGP,round2(l.share*100),l.allocated,l.landedTotal,l.landedUnit,l.remainingLanded,l.hsCode,l.sellPriceEGP,l.marginPct === null ? "" : l.marginPct]; })
+         .concat([["الاجمالي","",r.unitsCount,"",r.totalWeightKg,r.totalVolumeCbm,r.receivedUnits,r.remainingUnits,r.goodsEGP,100,r.allocatedSum,r.landedTotal,"",r.remainingLanded,"","",""]]),
        totalRow:r.lines.length},
       {name:"المستندات", headers:["المستند","Document","الحالة","المسؤول","الاستحقاق","المرجع او ملاحظة"],
        rows:DOC_DEFS.map(function(def){

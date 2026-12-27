@@ -1,6 +1,6 @@
-code,name,qty,unitPrice,weightKg,volumeCbm,receivedQty
-SKU-1001,محرك كهربائي 5 حصان (SAMPLE),40,210,28,0.18,40
-SKU-1002,لوحة تحكم كهربائية (SAMPLE),40,95,6.5,0.06,30
-SKU-2001,حساس حرارة صناعي (SAMPLE),300,18.5,0.4,0.005,300
-SKU-3001,كابل توصيل معزول (SAMPLE),500,7.2,0.9,0.012,400
-SKU-4001,هيكل معدني مجلفن (SAMPLE),25,340,55,0.65,20
+code,name,qty,unitPrice,weightKg,volumeCbm,receivedQty,hsCode,sellPriceEGP
+SKU-1001,محرك كهربائي 5 حصان (SAMPLE),40,210,28,0.18,40,8501.52 (SAMPLE),14500
+SKU-1002,لوحة تحكم كهربائية (SAMPLE),40,95,6.5,0.06,30,8537.10 (SAMPLE),6200
+SKU-2001,حساس حرارة صناعي (SAMPLE),300,18.5,0.4,0.005,300,9025.19 (SAMPLE),1350
+SKU-3001,كابل توصيل معزول (SAMPLE),500,7.2,0.9,0.012,400,8544.42 (SAMPLE),620
+SKU-4001,هيكل معدني مجلفن (SAMPLE),25,340,55,0.65,20,7326.90 (SAMPLE),23500

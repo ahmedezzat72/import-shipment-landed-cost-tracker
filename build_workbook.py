@@ -49,16 +49,16 @@ MONEY = "#,##0.00"; MONEY0 = "#,##0"; PCT = "0.00%"; QTY = "#,##0.##"; DATE_FMT 
 HOME = "الرئيسية"; INPUT = "إدخال"; DASH = "لوحة المتابعة"
 DOCPAY = "المستندات والدفعات"; FXETA = "حساسية وتجهيز"; CHECKS = "فحوصات"; GUIDE = "شرح"
 SHEETS = [HOME, INPUT, DASH, DOCPAY, FXETA, CHECKS, GUIDE]
-ITEM_FIRST = 21; ITEM_LAST = 32; ITEM_TOTAL = 33
-FX_CELL = "$B$8"; METHOD_CELL = "$B$9"; EXTRA_CELL = "$B$18"
+ITEM_FIRST = 26; ITEM_LAST = 37; ITEM_TOTAL = 38
+FX_CELL = "$B$8"; METHOD_CELL = "$B$9"; EXTRA_CELL = "$B$23"
 COSTS = [("الشحن الدولي", 185000), ("التأمين", 12500), ("الجمارك والرسوم", 142000),
          ("التخليص الجمركي", 18000), ("النقل المحلي", 9500), ("مصروفات اخرى", 12000)]
 ITEMS = [
-    ("SKU-1001", "محرك كهربائي 5 حصان (SAMPLE)", 40, 210, 28, 0.18, 40),
-    ("SKU-1002", "لوحة تحكم كهربائية (SAMPLE)", 40, 95, 6.5, 0.06, 30),
-    ("SKU-2001", "حساس حرارة صناعي (SAMPLE)", 300, 18.5, 0.4, 0.005, 300),
-    ("SKU-3001", "كابل توصيل معزول (SAMPLE)", 500, 7.2, 0.9, 0.012, 400),
-    ("SKU-4001", "هيكل معدني مجلفن (SAMPLE)", 25, 340, 55, 0.65, 20),
+    ("SKU-1001", "محرك كهربائي 5 حصان (SAMPLE)", 40, 210, 28, 0.18, 40, "8501.52 (SAMPLE)", 14500),
+    ("SKU-1002", "لوحة تحكم كهربائية (SAMPLE)", 40, 95, 6.5, 0.06, 30, "8537.10 (SAMPLE)", 6200),
+    ("SKU-2001", "حساس حرارة صناعي (SAMPLE)", 300, 18.5, 0.4, 0.005, 300, "9025.19 (SAMPLE)", 1350),
+    ("SKU-3001", "كابل توصيل معزول (SAMPLE)", 500, 7.2, 0.9, 0.012, 400, "8544.42 (SAMPLE)", 620),
+    ("SKU-4001", "هيكل معدني مجلفن (SAMPLE)", 25, 340, 55, 0.65, 20, "7326.90 (SAMPLE)", 23500),
 ]
 DOCS = [
     ("نموذج 4", "Form 4", "مستلم", "محاسب الاستيراد (SAMPLE)", date(2026, 12, 15), "REF-SAMPLE-FORM4"),
@@ -160,10 +160,10 @@ def build_home(wb):
     section(ws, r + 1, "ملخص سريع من بيانات SAMPLE", 2)
     summary = [
         ("قيمة البضاعة بالجنيه", f"='{INPUT}'!I{ITEM_TOTAL}", MONEY),
-        ("المصروفات الاضافية بالجنيه", f"='{INPUT}'!B18", MONEY),
+        ("المصروفات الاضافية بالجنيه", f"='{INPUT}'!B23", MONEY),
         ("التكلفة النهائية بالجنيه", f"='{INPUT}'!M{ITEM_TOTAL}", MONEY),
         ("متبقي الاستلام بالوحدات", f"='{INPUT}'!H{ITEM_TOTAL}", QTY),
-        ("فرق فحص التوزيع", f"='{INPUT}'!L{ITEM_TOTAL}-'{INPUT}'!B18", MONEY),
+        ("فرق فحص التوزيع", f"='{INPUT}'!L{ITEM_TOTAL}-'{INPUT}'!B23", MONEY),
     ]
     r += 2
     for label, formula, fmt in summary:
@@ -179,11 +179,11 @@ def build_home(wb):
 
 def build_input(wb):
     ws = wb.create_sheet(INPUT)
-    setup(ws, [30, 30, 13, 16, 14, 16, 13, 13, 17, 15, 12, 17, 17, 17, 17])
+    setup(ws, [30, 30, 13, 16, 14, 16, 13, 13, 17, 15, 12, 17, 17, 17, 17, 18, 16, 14])
     title_block(ws, "ادخال بيانات الشحنة والاصناف",
-                "الاصدار 2، الخلايا الصفراء ادخال والزرقاء معادلات، بيانات SAMPLE", 15)
+                "الاصدار 2، الخلايا الصفراء ادخال والزرقاء معادلات، بيانات SAMPLE", 18)
     back_link(ws)
-    section(ws, 4, "بيانات الشحنة", 15)
+    section(ws, 4, "بيانات الشحنة", 18)
     header = [
         (5, "رقم او مرجع الشحنة", "IMP-SAMPLE-001", None, "مرجع داخلي للشحنة"),
         (6, "المورد", "SAMPLE Supplier Co.", None, "اسم المورد كما في الفاتورة التجارية"),
@@ -191,39 +191,46 @@ def build_input(wb):
         (8, "سعر الصرف الى الجنيه", 48.50, "#,##0.0000", "جنيه لكل وحدة من عملة المورد"),
         (9, "اساس التوزيع", "قيمة", None, "اختر قيمة او كمية او وزن او حجم"),
         (10, "عملة المورد", "USD", None, "عملة اسعار الاصناف ودفعات المورد"),
+        (11, "شرط التسليم", "FOB", None, "راجعه حتى لا يحسب الشحن او التأمين مرتين"),
+        (12, "مرحلة الشحنة", "تخليص جمركي", None, "من عرض السعر حتى استلام المخزن"),
+        (13, "الوصول المتوقع", date(2026, 12, 28), DATE_FMT, "تاريخ متوقع لوصول الشحنة"),
+        (14, "الوصول الفعلي", None, DATE_FMT, "يملأ عند الوصول الفعلي"),
+        (15, "مرجع التسجيل المسبق ACID", "ACID-SAMPLE-001", None, "متابعة داخلية ان وجد"),
     ]
     for row, label, value, fmt, note in header:
         put(ws, row, 1, label, font=LABEL_FONT, fill=IVORY_FILL)
         put(ws, row, 2, value, fill=INPUT_FILL, alignment=CENTER, number_format=fmt)
-        ws.merge_cells(start_row=row, start_column=3, end_row=row, end_column=15)
+        ws.merge_cells(start_row=row, start_column=3, end_row=row, end_column=18)
         put(ws, row, 3, note, font=SMALL_FONT, border=Border())
     add_validation(ws, '"قيمة,كمية,وزن,حجم"', "B9", "اختر اساس توزيع المصروفات")
     add_validation(ws, '"USD,EUR,GBP,CNY,AED,SAR"', "B10", "اختر عملة المورد")
-    section(ws, 11, "المصروفات الاضافية بالجنيه المصري", 15)
+    add_validation(ws, '"EXW,FOB,CFR,CIF,شرط اخر"', "B11", "اختر شرط التسليم")
+    add_validation(ws, '"عرض سعر مبدئي,امر شراء,تحميل,بوليصة شحن صادرة,وصول,تخليص جمركي,استلام مخزن"', "B12", "اختر مرحلة الشحنة")
+    section(ws, 16, "المصروفات الاضافية بالجنيه المصري", 18)
     for i, (label, value) in enumerate(COSTS):
-        row = 12 + i
+        row = 17 + i
         put(ws, row, 1, label, font=LABEL_FONT, fill=IVORY_FILL)
         put(ws, row, 2, value, fill=INPUT_FILL, alignment=LEFT_NUM, number_format=MONEY)
-    put(ws, 18, 1, "اجمالي المصروفات الاضافية",
+    put(ws, 23, 1, "اجمالي المصروفات الاضافية",
         font=Font(name="Calibri", size=12, bold=True, color=WHITE), fill=NAVY2_FILL)
-    put(ws, 18, 2, "=SUM(B12:B17)", font=GOLD_FONT, fill=NAVY2_FILL,
+    put(ws, 23, 2, "=SUM(B17:B22)", font=GOLD_FONT, fill=NAVY2_FILL,
         alignment=LEFT_NUM, number_format=MONEY)
-    ws.merge_cells("C18:O18")
-    put(ws, 18, 3, "هذا المبلغ يوزع على الاصناف بالكامل ومجموع الموزع يساويه بالضبط.",
+    ws.merge_cells("C23:R23")
+    put(ws, 23, 3, "هذا المبلغ يوزع على الاصناف بالكامل ومجموع الموزع يساويه بالضبط.",
         font=SMALL_FONT, border=Border())
-    section(ws, 19, "اصناف الشحنة والاستلام الجزئي والتكلفة النهائية", 15)
-    heads(ws, 20, ["الكود", "اسم الصنف", "الكمية", "سعر الوحدة بالعملة",
+    section(ws, 24, "اصناف الشحنة والاستلام الجزئي والتكلفة النهائية", 18)
+    heads(ws, 25, ["الكود", "اسم الصنف", "الكمية", "سعر الوحدة بالعملة",
                    "وزن الوحدة كجم", "حجم الوحدة متر مكعب", "المستلم", "المتبقي",
                    "قيمة الصنف جنيه", "اساس التوزيع", "النسبة", "الموزع جنيه",
-                   "الاجمالي النهائي", "تكلفة الوحدة النهائية", "قيمة المتبقي النهائية"])
+                   "الاجمالي النهائي", "تكلفة الوحدة النهائية", "قيمة المتبقي النهائية", "كود HS ان وجد", "سعر البيع جنيه", "هامش البيع"])
     base_range = f"$J${ITEM_FIRST}:$J${ITEM_LAST}"
     for i in range(ITEM_LAST - ITEM_FIRST + 1):
         row = ITEM_FIRST + i
-        item = ITEMS[i] if i < len(ITEMS) else (None,) * 7
-        for col in range(1, 8):
-            fmt = MONEY if col == 4 else (QTY if col in (3, 5, 6, 7) else None)
+        item = ITEMS[i] if i < len(ITEMS) else (None,) * 9
+        for col, idx in [(1,0),(2,1),(3,2),(4,3),(5,4),(6,5),(7,6),(16,7),(17,8)]:
+            fmt = MONEY if col in (4, 17) else (QTY if col in (3, 5, 6, 7) else None)
             align = CENTER if col != 2 else RIGHT
-            put(ws, row, col, item[col - 1], fill=INPUT_FILL, alignment=align, number_format=fmt)
+            put(ws, row, col, item[idx], fill=INPUT_FILL, alignment=align, number_format=fmt)
         formulas = {
             8: f'=IF(C{row}="","",C{row}-G{row})',
             9: f'=IF(C{row}="","",ROUND(C{row}*D{row}*{FX_CELL},2))',
@@ -237,9 +244,10 @@ def build_input(wb):
             13: f'=IF(I{row}="","",I{row}+L{row})',
             14: f'=IF(OR(C{row}="",C{row}=0),"",ROUND(M{row}/C{row},2))',
             15: f'=IF(H{row}="","",ROUND(N{row}*H{row},2))',
+            18: f'=IF(OR(Q{row}="",Q{row}=0),"",(Q{row}-N{row})/Q{row})',
         }
         for col, formula in formulas.items():
-            fmt = PCT if col == 11 else (QTY if col in (8, 10) else MONEY)
+            fmt = PCT if col in (11, 18) else (QTY if col in (8, 10) else MONEY)
             bold = col in (13, 14)
             put(ws, row, col, formula,
                 font=Font(name="Calibri", size=11, bold=bold, color=NAVY if bold else "17233A"),
@@ -260,19 +268,19 @@ def build_input(wb):
         13: (f"=SUM(M{ITEM_FIRST}:M{ITEM_LAST})", MONEY),
         15: (f"=SUM(O{ITEM_FIRST}:O{ITEM_LAST})", MONEY),
     }
-    for col in range(3, 16):
+    for col in range(3, 19):
         formula, fmt = totals.get(col, (None, None))
         put(ws, ITEM_TOTAL, col, formula,
             font=Font(name="Calibri", size=11, bold=True, color="E6C98A"),
             fill=NAVY2_FILL, alignment=LEFT_NUM, number_format=fmt)
-    ws.merge_cells(start_row=ITEM_TOTAL + 2, start_column=1, end_row=ITEM_TOTAL + 2, end_column=15)
+    ws.merge_cells(start_row=ITEM_TOTAL + 2, start_column=1, end_row=ITEM_TOTAL + 2, end_column=18)
     put(ws, ITEM_TOTAL + 2, 1,
         "صف الاجمالي في عمودي الوزن والحجم يعني الوزن الكلي والحجم الكلي للشحنة. "
         "المستلم لا يتجاوز الكمية، والمتبقي وقيمته النهائية يحسبان تلقائيا.",
         font=SMALL_FONT, border=Border())
-    ws.freeze_panes = "A21"
-    ws.auto_filter.ref = f"A20:O{ITEM_LAST}"
-    ws.print_area = f"A1:O{ITEM_TOTAL + 2}"
+    ws.freeze_panes = "A26"
+    ws.auto_filter.ref = f"A25:R{ITEM_LAST}"
+    ws.print_area = f"A1:R{ITEM_TOTAL + 2}"
     ws.sheet_properties.tabColor = NAVY2
     return ws
 
@@ -282,7 +290,7 @@ def build_dashboard(wb):
     title_block(ws, "لوحة متابعة الشحنة", "مؤشرات رئيسية وتركيب التكلفة، بيانات SAMPLE", 4)
     back_link(ws)
     inp = f"'{INPUT}'"
-    goods = f"{inp}!I{ITEM_TOTAL}"; extra = f"{inp}!B18"; landed = f"{inp}!M{ITEM_TOTAL}"
+    goods = f"{inp}!I{ITEM_TOTAL}"; extra = f"{inp}!B23"; landed = f"{inp}!M{ITEM_TOTAL}"
     section(ws, 4, "المؤشرات الرئيسية", 4)
     kpis = [
         ("التكلفة النهائية بالجنيه", f"={landed}", MONEY),
@@ -311,7 +319,7 @@ def build_dashboard(wb):
     comp_head = r + 1
     section(ws, comp_head, "تركيب التكلفة النهائية", 4)
     heads(ws, comp_head + 1, ["البند", "القيمة بالجنيه", "النسبة من الاجمالي", "ملاحظة"])
-    comp = [("قيمة البضاعة", f"={goods}")] + [(label, f"={inp}!B{12 + i}") for i, (label, _) in enumerate(COSTS)]
+    comp = [("قيمة البضاعة", f"={goods}")] + [(label, f"={inp}!B{17 + i}") for i, (label, _) in enumerate(COSTS)]
     r = comp_head + 2
     comp_first = r
     for label, formula in comp:
@@ -466,7 +474,7 @@ def build_fxeta(wb):
         put(ws, r, 2, fx_formula, fill=FORMULA_FILL, alignment=LEFT_NUM, number_format="#,##0.0000")
         put(ws, r, 3, f"=ROUND(({goods_fc})*B{r},2)", fill=FORMULA_FILL,
             alignment=LEFT_NUM, number_format=MONEY)
-        put(ws, r, 4, f"={inp}!$B$18", fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
+        put(ws, r, 4, f"={inp}!$B$23", fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
         put(ws, r, 5, f"=C{r}+D{r}", fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
         put(ws, r, 6, f"=E{r}-$E$8", fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
         r += 1
@@ -531,9 +539,9 @@ def build_checks(wb, comp_total_row, dp, fx_base_row):
     section(ws, 4, "فحوصات الحساب", 5)
     heads(ws, 5, ["الفحص", "القيمة المحسوبة", "المتوقع", "الفرق", "الحالة"])
     checks = [
-        ("مجموع الموزع يساوي المصروفات الاضافية", f"={inp}!L{ITEM_TOTAL}", f"={inp}!B18", MONEY),
+        ("مجموع الموزع يساوي المصروفات الاضافية", f"={inp}!L{ITEM_TOTAL}", f"={inp}!B23", MONEY),
         ("الاجمالي النهائي يساوي البضاعة زائد المصروفات",
-         f"={inp}!M{ITEM_TOTAL}", f"={inp}!I{ITEM_TOTAL}+{inp}!B18", MONEY),
+         f"={inp}!M{ITEM_TOTAL}", f"={inp}!I{ITEM_TOTAL}+{inp}!B23", MONEY),
         ("مجموع نسب التوزيع يساوي مئة بالمئة", f"={inp}!K{ITEM_TOTAL}", "=1", PCT),
         ("الكمية تساوي المستلم زائد المتبقي",
          f"={inp}!C{ITEM_TOTAL}", f"={inp}!G{ITEM_TOTAL}+{inp}!H{ITEM_TOTAL}", QTY),
@@ -599,6 +607,7 @@ def build_guide(wb):
         ("الخلايا الزرقاء", "خلايا معادلات لا تكتب فوقها لانها تحسب تلقائيا."),
         ("اساس التوزيع", "في ورقة ادخال اختر قيمة او كمية او وزن او حجم حسب طبيعة الشحنة. "
                           "التقريب التراكمي يجعل مجموع الموزع يساوي المصروفات بالضبط."),
+        ("مرحلة الشحنة وشرط التسليم", "سجل شرط التسليم ومرحلة الشحنة والوصول المتوقع والفعلي ومرجع ACID ان وجد وكود HS وسعر البيع لكل صنف لترى هامش البيع. متابعة داخلية ولا تحدد معاملة جمركية او ضريبية."),
         ("الاستلام الجزئي", "سجل المستلم لكل صنف فيظهر المتبقي بالكمية وقيمته النهائية "
                              "بنفس تكلفة الوحدة النهائية."),
         ("المستندات", "لكل مستند من الستة حالة ومسؤول وتاريخ استحقاق ومرجع. المنتظر الذي "

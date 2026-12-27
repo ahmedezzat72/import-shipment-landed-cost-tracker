@@ -75,7 +75,7 @@ check("builder v2 date, Home first, guide last wording",
 check("no shadda in html readme builder",
       "\u0651" not in html and "\u0651" not in readme and "\u0651" not in builder)
 check("sample CSV header v2",
-      csv_text.splitlines()[0] == "code,name,qty,unitPrice,weightKg,volumeCbm,receivedQty")
+      csv_text.splitlines()[0] == "code,name,qty,unitPrice,weightKg,volumeCbm,receivedQty,hsCode,sellPriceEGP")
 check("sample CSV 5 items", len([l for l in csv_text.splitlines() if l.strip()]) == 6)
 
 print("== JavaScript logic via node ==")
@@ -182,6 +182,12 @@ for (const m of L.METHODS) {
      {code:"C",name:"c",qty:1,unitPrice:10,weightKg:1,volumeCbm:1,receivedQty:0}], m);
   out.odd[m] = r.allocatedSum;
 }
+out.compare = L.allocationComparison(s.header, s.items);
+out.stage = {stage:s.header.stage, incoterm:s.header.incoterm, acid:s.header.acidRef,
+  delay:L.stageDelayDays(s.header, "2026-12-27"),
+  late:L.stageDelayDays({expectedArrival:"2026-12-20"}, "2026-12-27"),
+  margin:L.computeShipment(s.header, s.items, "value").lines[0].marginPct,
+  hs:s.items[0].hsCode};
 console.log(JSON.stringify(out));
 """, encoding="utf-8")
         proc = subprocess.run([node, str(harness), str(paths[0])],
@@ -261,6 +267,13 @@ console.log(JSON.stringify(out));
                   and not d["unlockNoReason"]["ok"] and d["unlockReason"]["ok"]
                   and len(d["auditActions"]) == 2)
             check("local Excel XML formatted RTL v2", all(d["xml"].values()))
+            check("inside-inspection fields stage incoterm acid hs margin",
+                  d["stage"]["stage"] == "customs" and d["stage"]["incoterm"] == "FOB"
+                  and d["stage"]["acid"] == "ACID-SAMPLE-001" and d["stage"]["late"] == 7
+                  and d["stage"]["margin"] is not None and "SAMPLE" in d["stage"]["hs"])
+            check("allocation comparison four bases",
+                  len(d["compare"]) == 5 and all(
+                      d["compare"][0][m] > 0 for m in ("value","qty","weight","volume")))
 
 print("== Excel workbook builder ==")
 try:
@@ -294,26 +307,27 @@ if openpyxl:
                       c.value == "العودة الى الرئيسية" and c.hyperlink is not None
                       and "الرئيسية" in c.hyperlink.location)
             ws = wb["إدخال"]
-            check("extra total formula", ws["B18"].value == "=SUM(B12:B17)")
+            check("extra total formula", ws["B23"].value == "=SUM(B17:B22)")
             check("method and fx inputs", ws["B9"].value == "قيمة" and ws["B8"].value == 48.5)
             check("sample item with volume and received",
-                  ws["A21"].value == "SKU-1001" and ws["F21"].value == 0.18
-                  and ws["G21"].value == 40)
-            check("remaining formula", "C21-G21" in str(ws["H21"].value))
+                  ws["A26"].value == "SKU-1001" and ws["F26"].value == 0.18
+                  and ws["G26"].value == 40 and "SAMPLE" in str(ws["P26"].value)
+                  and ws["B11"].value == "FOB" and ws["B15"].value == "ACID-SAMPLE-001")
+            check("remaining formula", "C26-G26" in str(ws["H26"].value))
             check("base formula switches value qty weight volume",
-                  all(w in str(ws["J21"].value) for w in ("كمية", "وزن", "حجم")))
+                  all(w in str(ws["J26"].value) for w in ("كمية", "وزن", "حجم")))
             check("allocation cumulative rounding",
-                  "SUM($J$21:J21)" in str(ws["L21"].value) and "ROUND" in str(ws["L21"].value))
+                  "SUM($J$26:J26)" in str(ws["L26"].value) and "ROUND" in str(ws["L26"].value))
             check("totals formulas",
-                  ws["L33"].value == "=SUM(L21:L32)" and ws["M33"].value == "=SUM(M21:M32)"
-                  and ws["H33"].value == "=SUM(H21:H32)")
+                  ws["L38"].value == "=SUM(L26:L37)" and ws["M38"].value == "=SUM(M26:M37)"
+                  and ws["H38"].value == "=SUM(H26:H37)")
             check("freeze filter print",
-                  ws.freeze_panes == "A21" and bool(ws.auto_filter.ref)
+                  ws.freeze_panes == "A26" and bool(ws.auto_filter.ref)
                   and ws.page_setup.orientation == "landscape"
                   and ws.page_setup.fitToWidth == 1)
             check("input yellow formula blue",
-                  ws["B12"].fill.fgColor.rgb.endswith("FFF2CC")
-                  and ws["L21"].fill.fgColor.rgb.endswith("DDEBF7"))
+                  ws["B17"].fill.fgColor.rgb.endswith("FFF2CC")
+                  and ws["L26"].fill.fgColor.rgb.endswith("DDEBF7"))
             check("validations present", len(ws.data_validations.dataValidation) >= 2)
             dp = wb["المستندات والدفعات"]
             check("docs owner due overdue formula",
@@ -350,12 +364,12 @@ if openpyxl:
                     check("LibreOffice zero checks all zero",
                           all(v is not None and abs(v) < 0.01 for v in diffs), str(diffs))
                     check("LibreOffice landed total 1826725",
-                          approx(wb2["إدخال"]["M33"].value, 1826725),
-                          str(wb2["إدخال"]["M33"].value))
+                          approx(wb2["إدخال"]["M38"].value, 1826725),
+                          str(wb2["إدخال"]["M38"].value))
                     check("LibreOffice allocated 379000",
-                          approx(wb2["إدخال"]["L33"].value, 379000))
+                          approx(wb2["إدخال"]["L38"].value, 379000))
                     check("LibreOffice remaining units 115",
-                          approx(wb2["إدخال"]["H33"].value, 115))
+                          approx(wb2["إدخال"]["H38"].value, 115))
             else:
                 print("  SKIP  LibreOffice not available")
 
