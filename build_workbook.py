@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Import Shipment Landed Cost Tracker workbook, version 2.
+"""Build the Import Shipment Landed Cost Tracker workbook, version 3.
 
 Arabic RTL workbook with a Home sheet first, a back link on every other
 sheet and the guide last. All seeded data is fictional SAMPLE data.
@@ -47,8 +47,9 @@ LEFT_NUM = Alignment(horizontal="left", vertical="center")
 MONEY = "#,##0.00"; MONEY0 = "#,##0"; PCT = "0.00%"; QTY = "#,##0.##"; DATE_FMT = "yyyy-mm-dd"
 
 HOME = "الرئيسية"; INPUT = "إدخال"; DASH = "لوحة المتابعة"
-DOCPAY = "المستندات والدفعات"; FXETA = "حساسية وتجهيز"; CHECKS = "فحوصات"; GUIDE = "شرح"
-SHEETS = [HOME, INPUT, DASH, DOCPAY, FXETA, CHECKS, GUIDE]
+DOCPAY = "المستندات والدفعات"; FXETA = "حساسية وتجهيز"; VAR = "تقديري وارضيات"
+CHECKS = "فحوصات"; GUIDE = "شرح"
+SHEETS = [HOME, INPUT, DASH, DOCPAY, FXETA, VAR, CHECKS, GUIDE]
 ITEM_FIRST = 26; ITEM_LAST = 37; ITEM_TOTAL = 38
 FX_CELL = "$B$8"; METHOD_CELL = "$B$9"; EXTRA_CELL = "$B$23"
 COSTS = [("الشحن الدولي", 185000), ("التأمين", 12500), ("الجمارك والرسوم", 142000),
@@ -140,13 +141,14 @@ def build_home(wb):
     ws.title = HOME
     setup(ws, [34, 78], landscape=False)
     title_block(ws, "متتبع تكلفة الشحنة المستوردة",
-                "الاصدار 2 بتاريخ 2026-12-27، بيانات تجريبية SAMPLE", 2)
+                "الاصدار 3 بتاريخ 2026-12-28، بيانات تجريبية SAMPLE", 2)
     section(ws, 4, "ابدأ من هنا", 2)
     rows = [
         (INPUT, "بيانات الشحنة والمصروفات والاصناف والاستلام الجزئي واساس التوزيع"),
         (DASH, "المؤشرات الرئيسية وتركيب التكلفة النهائية"),
         (DOCPAY, "مستندات الاستيراد بالمسؤول والاستحقاق، ودفعات المورد واعمار المتبقي"),
         (FXETA, "حساسية سعر الصرف ومتابعة تجهيز الفاتورة الالكترونية والضريبة"),
+        (VAR, "تقديري مقابل فعلي وارضيات منفصلة وهامش مستهدف وسعر مقترح"),
         (CHECKS, "فحوصات مطابقة بفرق صفر"),
         (GUIDE, "دليل الاستخدام، وهو اخر ورقة في الملف"),
     ]
@@ -181,7 +183,7 @@ def build_input(wb):
     ws = wb.create_sheet(INPUT)
     setup(ws, [30, 30, 13, 16, 14, 16, 13, 13, 17, 15, 12, 17, 17, 17, 17, 18, 16, 14])
     title_block(ws, "ادخال بيانات الشحنة والاصناف",
-                "الاصدار 2، الخلايا الصفراء ادخال والزرقاء معادلات، بيانات SAMPLE", 18)
+                "الاصدار 3، الخلايا الصفراء ادخال والزرقاء معادلات، بيانات SAMPLE", 18)
     back_link(ws)
     section(ws, 4, "بيانات الشحنة", 18)
     header = [
@@ -530,6 +532,51 @@ def build_fxeta(wb):
     ws.sheet_properties.tabColor = "8A5A2B"
     return ws, 8
 
+def build_variance(wb):
+    ws = wb.create_sheet(VAR)
+    setup(ws, [34, 22, 22, 22, 30], landscape=False)
+    title_block(ws, "تقديري مقابل فعلي والارضيات والهامش", "الاصدار 3 بتاريخ 2026-12-28، بيانات SAMPLE، الارضيات منفصلة عن تكلفة المخزون", 5)
+    back_link(ws)
+    section(ws, 4, "مدخلات صفراء وحسابات زرقاء", 5)
+    rows = [
+        (5, "مصروفات اضافية تقديرية جنيه", 350000, MONEY, True),
+        (6, "مصروفات اضافية فعلية جنيه", f"='{INPUT}'!B23", MONEY, False),
+        (7, "فرق التقدير جنيه", "=B6-B5", MONEY, False),
+        (8, "فرق التقدير بالمئة", '=IF(B5=0,"",B7/B5)', PCT, False),
+        (9, "قيمة ما بيع بالتكلفة النهائية جنيه", None, MONEY, False),
+        (10, "نصيب ما بيع من الفرق جنيه", f"=IF('{INPUT}'!M{ITEM_TOTAL}=0,0,ROUND(B7*B9/'{INPUT}'!M{ITEM_TOTAL},2))", MONEY, False),
+        (11, "نصيب الباقي من الفرق جنيه", "=B7-B10", MONEY, False),
+        (12, "فحص تقسيم الفرق صفر", "=B10+B11-B7", MONEY, False),
+        (13, "هامش ربح مستهدف", 0.25, PCT, True),
+        (14, "ايام سماح الارضيات", 7, QTY, True),
+        (15, "ارضية او غرامة اليوم جنيه", 4500, MONEY, True),
+        (16, "تاريخ الوصول الفعلي", None, DATE_FMT, True),
+        (17, "تاريخ الخروج او اعادة الحاوية", None, DATE_FMT, True),
+        (18, "ايام مرت من الوصول", '=IF(OR(B16="",B17=""),0,MAX(0,B17-B16))', QTY, False),
+        (19, "ايام ارضيات محسوبة", "=MAX(0,B18-B14)", QTY, False),
+        (20, "مبلغ الارضيات جنيه منفصل", "=B19*B15", MONEY, False),
+    ]
+    for row, label, value, fmt, is_input in rows:
+        put(ws, row, 1, label, font=LABEL_FONT, fill=IVORY_FILL)
+        put(ws, row, 2, value, fill=INPUT_FILL if is_input else FORMULA_FILL,
+            alignment=LEFT_NUM, number_format=fmt)
+    section(ws, 22, "المباع والهامش لكل صنف", 5)
+    heads(ws, 23, ["الكود", "المباع من المستلم", "قيمة المباع النهائية", "هامش البيع", "سعر مقترح للهدف"])
+    sold = [10, 5, 120, 150, 2]
+    for i in range(5):
+        r = 24 + i; src = ITEM_FIRST + i
+        put(ws, r, 1, f"='{INPUT}'!A{src}", fill=FORMULA_FILL, alignment=CENTER)
+        put(ws, r, 2, sold[i], fill=INPUT_FILL, alignment=LEFT_NUM, number_format=QTY)
+        put(ws, r, 3, f"=ROUND(B{r}*{INPUT}!N{src},2)".replace(INPUT, f"'{INPUT}'"), fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
+        put(ws, r, 4, f"='{INPUT}'!R{src}", fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=PCT)
+        put(ws, r, 5, f'=IF(OR($B$13<=0,$B$13>=1),"",ROUND(\'{INPUT}\'!N{src}/(1-$B$13),2))', fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
+    put(ws, 9, 2, "=SUM(C24:C28)", fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
+    ws.merge_cells("A30:E30")
+    put(ws, 30, 1, "الارضيات لا تدخل في التكلفة النهائية في ورقة ادخال، راجع معالجتها مع محاسبك. السعر المقترح لا يغير سعر البيع وحده.", font=SMALL_FONT, border=Border())
+    ws.freeze_panes = "A5"; ws.print_area = "A1:E30"
+    return ws
+
+
 def build_checks(wb, comp_total_row, dp, fx_base_row):
     ws = wb.create_sheet(CHECKS)
     setup(ws, [56, 24, 24, 18, 22], landscape=False)
@@ -595,7 +642,7 @@ def build_guide(wb):
     ws = wb.create_sheet(GUIDE)
     setup(ws, [30, 92], landscape=False)
     title_block(ws, "دليل استخدام متتبع تكلفة الشحنة المستوردة",
-                "الاصدار 2 بتاريخ 2026-12-27، بيانات تجريبية SAMPLE", 2)
+                "الاصدار 3 بتاريخ 2026-12-28، بيانات تجريبية SAMPLE", 2)
     back_link(ws)
     section(ws, 4, "دليل الاستخدام", 2)
     rows = [
@@ -618,6 +665,7 @@ def build_guide(wb):
                                "بالجنيه. استخدمه قبل تثبيت سعر البيع."),
         ("تجهيز الفاتورة والضريبة", "متابعة داخلية لحالة التجهيز فقط. لا ارسال ولا تقديم ولا "
                                       "استشارة ضريبية او جمركية من هذا الملف."),
+        ("تقديري وارضيات وهامش", "سجل التقديري والمباع وايام السماح وقيمة اليوم والهامش المستهدف. الارضيات منفصلة عن تكلفة المخزون والسعر المقترح لا يطبق وحده."),
         ("ورقة الفحوصات", "راجع ان كل فحص ناجح وفرقه صفر قبل اعتماد تكلفة الوحدة."),
         ("تنبيه", "كل البيانات المعبأة خيالية SAMPLE ولا تمثل اي شركة او مورد او شحنة حقيقية."),
         ("صاحب المشروع", "احمد عزت احمد، محاسب تقارير مالية وتسوية ايرادات يعمل ببرنامج "
@@ -641,12 +689,13 @@ def build(output_path):
     _, comp_total_row = build_dashboard(wb)
     _, dp = build_docpay(wb)
     _, fx_base_row = build_fxeta(wb)
+    build_variance(wb)
     build_checks(wb, comp_total_row, dp, fx_base_row)
     build_guide(wb)
     wb.active = wb[HOME]
     wb.properties.creator = "Ahmed Ezzat Ahmed"
-    wb.properties.title = "Import Shipment Landed Cost Tracker v2 (SAMPLE)"
-    wb.properties.description = ("Arabic RTL landed cost tracker version 2. "
+    wb.properties.title = "Import Shipment Landed Cost Tracker v3 (SAMPLE)"
+    wb.properties.description = ("Arabic RTL landed cost tracker version 3. "
                                  "All data is fictional SAMPLE data.")
     wb.save(output_path)
     return output_path

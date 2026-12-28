@@ -2,13 +2,21 @@
 
 ![معاينة لوحة المتابعة](preview.svg)
 
-**الاصدار 2 بتاريخ 2026-12-27 للاستخدام الحقيقي.**
+**الاصدار 3 بتاريخ 2026-12-28 للاستخدام الحقيقي.**
 
 > SAMPLE: كل البيانات التجريبية في هذا المشروع خيالية بالكامل، ولا تمثل اي شركة او مورد او شحنة حقيقية. البداية فارغة لبياناتك الحقيقية، وبيانات SAMPLE لا تحمل الا بضغطة زر للتعلم.
 
 اداة عربية لحساب التكلفة النهائية للشحنة المستوردة من سعر المورد حتى تكلفة الوحدة بالجنيه المصري، مع توزيع المصروفات الاضافية، وهي الشحن الدولي والتأمين والجمارك والرسوم والتخليص الجمركي والنقل المحلي ومصروفات اخرى، على الاصناف باربعة اسس: بالقيمة او الكمية او الوزن او الحجم.
 
-## ما الجديد في الاصدار 2
+## ما الجديد في الاصدار 3
+
+- تقديري مقابل فعلي للمصروفات الاضافية، مع كمية مباعة من المستلم لكل صنف وتقسيم فرق التقدير بين نصيب ما بيع ونصيب الباقي بفحص صفر.
+- متابعة ارضيات وغرامات تأخير بايام سماح وقيمة يوم وتاريخ خروج وسبب، معروضة منفصلة ولا تدخل في التكلفة النهائية للمخزون في الاداة، ومراجعة معالجتها مع المحاسب.
+- هامش ربح مستهدف وتنبيه اصناف تحت الهدف وسعر مقترح يعيدها للهدف، من غير تغيير سعر البيع وحده ابدا.
+- ترحيل بيانات الاصدارين الاول والثاني، واستيراد وتصدير الكمية المباعة، وشيت Excel جديد تقديري وارضيات.
+- بحث 2026-12-28 من صفحات مجانية من الداخل عن تقدير التكلفة الواصلة وتسويتها عند وصول الفواتير، وفصل الارضيات غير العادية، وتنبيه الهامش، افكار فقط وتنفيذ اصلي من غير نسخ او ادعاء خبرة باي منتج.
+
+## ما كان في الاصدار 2
 
 - بداية فارغة للاستخدام الحقيقي، مع ترحيل بيانات الاصدار الاول وحفظها كما هي ان وجدت في المتصفح.
 - بيانات SAMPLE اختيارية ومكتوب عليها بوضوح، ومسح الكل بتاكيد مزدوج وكتابة كلمة مسح.
@@ -31,7 +39,7 @@
 
 ## ملف Excel
 
-يبني `build_workbook.py` مصنفا عربيا من سبع اوراق. ورقة الرئيسية اولا وفيها روابط لكل الاوراق، وكل ورقة اخرى فيها رابط عودة الى الرئيسية، وورقة شرح هي الاخيرة.
+يبني `build_workbook.py` مصنفا عربيا من ثماني اوراق. ورقة الرئيسية اولا وفيها روابط لكل الاوراق، وكل ورقة اخرى فيها رابط عودة الى الرئيسية، وورقة شرح هي الاخيرة.
 
 | الورقة | المحتوى |
 |---|---|
@@ -40,6 +48,7 @@
 | لوحة المتابعة | مؤشرات رئيسية وتركيب التكلفة |
 | المستندات والدفعات | مستندات بالمسؤول والاستحقاق والتاخير، ودفعات واعمار متبقي |
 | حساسية وتجهيز | سيناريوهات سعر الصرف ومتابعة تجهيز الفاتورة والضريبة |
+| تقديري وارضيات | تقديري مقابل فعلي وتقسيم الفرق وارضيات منفصلة وهامش مستهدف وسعر مقترح |
 | فحوصات | فحوصات مطابقة بفرق صفر |
 | شرح | دليل الاستخدام |
 
@@ -63,7 +72,7 @@ python tests/run_tests.py
 
 ## English summary
 
-Version 2, dated 2026-12-27. A single file Arabic RTL web app plus an Excel workbook builder for import shipment landed cost in EGP. Extra costs are allocated by value, quantity, weight or volume with exact zero difference rounding. It adds an empty real use start with v1 data migration, optional labelled SAMPLE data, double confirm wipe, Excel and CSV import with Arabic or English headers and numbered row errors, local formatted Excel export with no external library, CSV export, validated JSON backup and restore, a six document checklist with owner and due date and overdue flags, FX sensitivity scenarios, partial receipts, a supplier payment schedule with aging, internal ETA e invoice and VAT preparation tracking only with a clear no submission and no advice disclaimer, month lock with documented unlock and audit log, print and an Arabic guide. All sample data is fictional.
+Version 3, dated 2026-12-28. It adds estimated versus actual extra costs with sold quantity and variance split between sold and remaining with a zero check, demurrage tracking kept separate from inventory landed cost, and a target margin alert with suggested price that never changes prices automatically. A single file Arabic RTL web app plus an Excel workbook builder for import shipment landed cost in EGP. Extra costs are allocated by value, quantity, weight or volume with exact zero difference rounding. It adds an empty real use start with v1 data migration, optional labelled SAMPLE data, double confirm wipe, Excel and CSV import with Arabic or English headers and numbered row errors, local formatted Excel export with no external library, CSV export, validated JSON backup and restore, a six document checklist with owner and due date and overdue flags, FX sensitivity scenarios, partial receipts, a supplier payment schedule with aging, internal ETA e invoice and VAT preparation tracking only with a clear no submission and no advice disclaimer, month lock with documented unlock and audit log, print and an Arabic guide. All sample data is fictional.
 
 ## الترخيص
 

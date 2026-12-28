@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for Import Shipment Landed Cost Tracker v2.
+"""Tests for Import Shipment Landed Cost Tracker v3.
 
 Run: python tests/run_tests.py
 Checks files, JS logic via node, workbook structure and formulas, CSV,
@@ -37,13 +37,13 @@ readme = (ROOT / "README.md").read_text(encoding="utf-8")
 builder = (ROOT / "build_workbook.py").read_text(encoding="utf-8")
 csv_text = (ROOT / "sample-data.csv").read_text(encoding="utf-8")
 
-print("== HTML v2 structure ==")
+print("== HTML v3 structure ==")
 for token, label in [
     ('lang="ar"', "Arabic lang"), ('dir="rtl"', "RTL"),
-    ("الاصدار 2", "version 2 header"), ("2026-12-27", "version date"),
+    ("الاصدار 3", "version 3 header"), ("2026-12-28", "version date"), ("تقديري مقابل فعلي", "estimate variance"), ("الارضيات منفصلة", "demurrage separate"), ("الهامش المستهدف", "target margin"),
     ("SAMPLE", "SAMPLE labelling"), ("localStorage", "localStorage"),
     ("import-shipment-landed-cost-tracker-v1", "v1 migration key"),
-    ("import-shipment-landed-cost-tracker-v2", "v2 storage key"),
+    ("import-shipment-landed-cost-tracker-v3", "v3 storage key"), ("import-shipment-landed-cost-tracker-v2", "v2 migration key"),
     ("مسح", "wipe typing word"), ("@media print", "print styles"),
     ("prefers-reduced-motion", "reduced motion"),
     (":focus-visible", "focus visible"), ("tabular-nums", "tabular nums"),
@@ -68,14 +68,14 @@ small = re.findall(r"font-size:(\.\d+rem|\d+px)", html)
 def px(v):
     return float(v[:-3]) * 16 if v.endswith("rem") else float(v[:-2])
 check("all CSS font sizes at least 13px", all(px(v) >= 13 for v in small), str(small))
-check("README v2 date and disclaimer",
-      "2026-12-27" in readme and "لا ترسل ولا تقدم" in readme and "English summary" in readme)
-check("builder v2 date, Home first, guide last wording",
-      "2026-12-27" in builder and "الرئيسية" in builder and "العودة الى الرئيسية" in builder)
+check("README v3 date and disclaimer",
+      "2026-12-28" in readme and "لا ترسل ولا تقدم" in readme and "English summary" in readme)
+check("builder v3 date, Home first, guide last wording",
+      "2026-12-28" in builder and "الرئيسية" in builder and "العودة الى الرئيسية" in builder)
 check("no shadda in html readme builder",
       "\u0651" not in html and "\u0651" not in readme and "\u0651" not in builder)
-check("sample CSV header v2",
-      csv_text.splitlines()[0] == "code,name,qty,unitPrice,weightKg,volumeCbm,receivedQty,hsCode,sellPriceEGP")
+check("sample CSV header v3",
+      csv_text.splitlines()[0] == "code,name,qty,unitPrice,weightKg,volumeCbm,receivedQty,soldQty,hsCode,sellPriceEGP")
 check("sample CSV 5 items", len([l for l in csv_text.splitlines() if l.strip()]) == 6)
 
 print("== JavaScript logic via node ==")
@@ -188,6 +188,11 @@ out.stage = {stage:s.header.stage, incoterm:s.header.incoterm, acid:s.header.aci
   late:L.stageDelayDays({expectedArrival:"2026-12-20"}, "2026-12-27"),
   margin:L.computeShipment(s.header, s.items, "value").lines[0].marginPct,
   hs:s.items[0].hsCode};
+out.v3 = {ev:L.estimateVariance(s.header, s.items, "value"),
+  dm:L.demurrageSummary({actualArrival:"2026-12-20", freeDays:7, demurragePerDayEGP:4500, demurrageEndDate:"2026-12-30"}, "2026-12-28"),
+  dmFree:L.demurrageSummary({actualArrival:"2026-12-25", freeDays:7, demurragePerDayEGP:4500}, "2026-12-28"),
+  ma:L.marginAlerts(s.header, s.items, "value"),
+  soldBad:L.validateItem({code:"X",name:"x",qty:10,unitPrice:1,weightKg:1,volumeCbm:1,receivedQty:5,soldQty:6}, [])};
 console.log(JSON.stringify(out));
 """, encoding="utf-8")
         proc = subprocess.run([node, str(harness), str(paths[0])],
@@ -195,9 +200,9 @@ console.log(JSON.stringify(out));
         check("node harness runs", proc.returncode == 0, proc.stderr.strip()[:400])
         if proc.returncode == 0:
             d = json.loads(proc.stdout)
-            check("empty start, version 2, six pending docs",
+            check("empty start, version 3, six pending docs",
                   d["empty"] == {"items": 0, "payments": 0, "docs": 6,
-                                 "docsPending": True, "version": 2}, str(d["empty"]))
+                                 "docsPending": True, "version": 3}, str(d["empty"]))
             for m in ("value", "qty", "weight", "volume"):
                 r = d["methods"][m]
                 check(f"[{m}] SAMPLE goods 1447725 extra 379000 landed 1826725",
@@ -271,6 +276,18 @@ console.log(JSON.stringify(out));
                   d["stage"]["stage"] == "customs" and d["stage"]["incoterm"] == "FOB"
                   and d["stage"]["acid"] == "ACID-SAMPLE-001" and d["stage"]["late"] == 7
                   and d["stage"]["margin"] is not None and "SAMPLE" in d["stage"]["hs"])
+            v3 = d["v3"]
+            check("v3 estimate variance 29000 split zero check",
+                  approx(v3["ev"]["estimatedExtra"], 350000) and approx(v3["ev"]["actualExtra"], 379000)
+                  and approx(v3["ev"]["variance"], 29000) and approx(v3["ev"]["splitCheck"], 0)
+                  and v3["ev"]["soldUnits"] == 287 and v3["ev"]["varianceToCogs"] > 0)
+            check("v3 demurrage separate 3 days 13500 and free countdown",
+                  v3["dm"]["chargeableDays"] == 3 and approx(v3["dm"]["amountEGP"], 13500)
+                  and v3["dm"]["includedInLanded"] is False and v3["dmFree"]["freeDaysLeft"] == 4)
+            check("v3 margin alerts target 25 suggested price",
+                  v3["ma"]["targetMarginPct"] == 25 and len(v3["ma"]["lines"]) == 5
+                  and all(x["suggestedPriceEGP"] > x["landedUnit"] for x in v3["ma"]["lines"]))
+            check("v3 sold greater than received rejected", len(v3["soldBad"]) >= 1)
             check("allocation comparison four bases",
                   len(d["compare"]) == 5 and all(
                       d["compare"][0][m] > 0 for m in ("value","qty","weight","volume")))
@@ -283,7 +300,7 @@ except ImportError:
     check("openpyxl available", False, "pip install openpyxl")
 
 EXPECTED_SHEETS = ["الرئيسية", "إدخال", "لوحة المتابعة", "المستندات والدفعات",
-                   "حساسية وتجهيز", "فحوصات", "شرح"]
+                   "حساسية وتجهيز", "تقديري وارضيات", "فحوصات", "شرح"]
 if openpyxl:
     with tempfile.TemporaryDirectory() as td:
         out_xlsx = Path(td) / "wb.xlsx"
@@ -293,14 +310,14 @@ if openpyxl:
               proc.stderr.strip()[-300:])
         if out_xlsx.is_file():
             wb = openpyxl.load_workbook(out_xlsx)
-            check("seven sheets, Home first, guide last", wb.sheetnames == EXPECTED_SHEETS,
+            check("eight sheets, Home first, guide last", wb.sheetnames == EXPECTED_SHEETS,
                   str(wb.sheetnames))
             for name in wb.sheetnames:
                 check(f"sheet RTL: {name}", wb[name].sheet_view.rightToLeft is True)
             home = wb["الرئيسية"]
             links = [home.cell(row=r, column=1).hyperlink.location
-                     for r in range(5, 11) if home.cell(row=r, column=1).hyperlink]
-            check("Home links to every other sheet", len(links) == 6, str(links))
+                     for r in range(5, 12) if home.cell(row=r, column=1).hyperlink]
+            check("Home links to every other sheet", len(links) == 7, str(links))
             for name in EXPECTED_SHEETS[1:]:
                 c = wb[name]["A3"]
                 check(f"back link: {name}",
