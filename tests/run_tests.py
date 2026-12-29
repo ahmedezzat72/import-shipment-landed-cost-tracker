@@ -40,9 +40,9 @@ csv_text = (ROOT / "sample-data.csv").read_text(encoding="utf-8")
 print("== HTML v4 structure ==")
 for token, label in [
     ('lang="ar"', "Arabic lang"), ('dir="rtl"', "RTL"),
-    ("الاصدار 4", "version 4 header"), ("29/12/2026", "version date DMY"), ("المتوقع مقابل الفعلي", "estimate variance plain"), ("رسوم تأخير الحاوية", "demurrage plain"), ("هامش الربح الذي تريده", "target margin plain"),
+    ("الإصدار 4", "version 4 header"), ("29/12/2026", "version date DMY"), ("المتوقع مقابل الفعلي", "estimate variance plain"), ("رسوم تأخير الحاوية", "demurrage plain"), ("هامش الربح الذي تريده", "target margin plain"),
     ("يوم/شهر/سنة", "dates DMY note"), ("مدة التأخير", "doc aging plain"), ("فرق التكلفة بند بند", "component variance"),
-    ("في صالحك", "favorable"), ("لا نسب جمركية او ضريبية جاهزة", "no invented rates"),
+    ("في صالحك", "favorable"), ("لا نسب جمركية أو ضريبية جاهزة", "no invented rates"),
     ("SAMPLE", "SAMPLE labelling"), ("localStorage", "localStorage"),
     ("import-shipment-landed-cost-tracker-v1", "v1 migration key"),
     ("import-shipment-landed-cost-tracker-v4", "v4 storage key"), ("import-shipment-landed-cost-tracker-v3", "v3 migration key"), ("import-shipment-landed-cost-tracker-v2", "v2 migration key"),
@@ -54,11 +54,11 @@ for token, label in [
     ("Certificate of Origin", "COO"), ("Commercial Invoice", "invoice doc"),
     ("Packing List", "packing doc"),
     ("تأثير تغير سعر الصرف", "FX plain"), ("الاستلام الجزئي", "partial receipts"),
-    ("اقساط المورد", "payment schedule"), ("مدة التأخير", "aging plain"), ("اضافة مستند", "add doc"),
+    ("أقساط المورد", "payment schedule"), ("مدة التأخير", "aging plain"), ("إضافة مستند", "add doc"),
     ("تصفية المستندات", "doc filter"), ("تاريخ الاستلام", "received date"), ("تاريخ الدفع", "paid date"),
     ("لا ترسل ولا تقدم", "ETA no submission disclaimer"),
     ("ولا تقدم استشارة ضريبية", "ETA no advice disclaimer"),
-    ("قفل شهر الشحنة", "month lock"), ("سجل الاحداث", "audit log"),
+    ("قفل شهر الشحنة", "month lock"), ("سجل الأحداث", "audit log"),
     ("دليل الاستخدام", "Arabic guide"),
     ("بالحجم", "volume basis"), ("تصدير تقرير Excel", "Excel export"),
     ("نسخة JSON", "JSON backup"),
@@ -76,7 +76,7 @@ check("README v4 date DMY and disclaimer",
       and "يوم/شهر/سنة" in readme)
 check("builder v4 date DMY, Home first, guide last wording",
       "29/12/2026" in builder and "dd/mm/yyyy" in builder and "الرئيسية" in builder
-      and "العودة الى الرئيسية" in builder)
+      and "العودة إلى الرئيسية" in builder)
 check("no unclear old wording in html builder readme",
       all(w not in html + builder + readme for w in
           ["حساسية سعر الصرف", "اعمار المتبقي", "نصيب ما بيع", "تجهيز الفاتورة"]))
@@ -235,7 +235,7 @@ const rtSheets = L.buildExportSheets(rtState, "2026-12-29");
 const rtXml = L.buildExcelXml(rtSheets, L.fmtDateDMY("2026-12-29"));
 out.v4.rt = {sheetNames:rtSheets.map(x=>x.name), isoDate:/20\d\d-\d\d-\d\d/.test(rtXml),
   dmy:rtXml.includes("20/12/2026") && rtXml.includes("01/02/2027")};
-for (const [sheet,entity] of [["الاصناف","items"],["المستندات ومدة التأخير","docs"],["جدول اقساط المورد","payments"]]) {
+for (const [sheet,entity] of [["الأصناف","items"],["المستندات ومدة التأخير","docs"],["جدول أقساط المورد","payments"]]) {
   const rows = L.rowsFromExcelXml(rtXml, sheet);
   const prev = L.importPreview(rows.slice(2), entity, []);
   out.v4.rt[entity] = {rows:rows.length, accepted:prev.accepted.length, rejected:prev.rejected,
@@ -292,7 +292,7 @@ console.log(JSON.stringify(out));
                   and approx(d["fx"]["up"]["landedTotal"], 1899111.25)
                   and approx(d["fx"]["up"]["diffFromBase"], 72386.25))
             check("eta readiness sample 100 with disclaimer",
-                  approx(d["eta"]["pct"], 100) and "لا ارسال" in d["eta"]["disclaimer"])
+                  approx(d["eta"]["pct"], 100) and "لا إرسال" in d["eta"]["disclaimer"])
             check("v1 migration preserved",
                   d["mig"]["ref"] == "OLD-1" and d["mig"]["method"] == "weight"
                   and d["mig"]["received"] == 2 and d["mig"]["docs"] == 6
@@ -379,7 +379,7 @@ console.log(JSON.stringify(out));
             rt = v4["rt"]
             check("round trip export sheets, no ISO dates, DMY present",
                   "المستندات ومدة التأخير" in rt["sheetNames"]
-                  and "جدول اقساط المورد" in rt["sheetNames"]
+                  and "جدول أقساط المورد" in rt["sheetNames"]
                   and "فرق التكلفة بند بند" in rt["sheetNames"]
                   and rt["isoDate"] is False and rt["dmy"] is True, str(rt["sheetNames"]))
             check("round trip items reimport totals preserved",
@@ -413,7 +413,7 @@ except ImportError:
     openpyxl = None
     check("openpyxl available", False, "pip install openpyxl")
 
-EXPECTED_SHEETS = ["الرئيسية", "إدخال", "لوحة المتابعة", "المستندات والاقساط",
+EXPECTED_SHEETS = ["الرئيسية", "إدخال", "لوحة المتابعة", "المستندات والأقساط",
                    "سعر الصرف والمتابعة", "المتوقع والفعلي", "فحوصات", "شرح"]
 if openpyxl:
     with tempfile.TemporaryDirectory() as td:
@@ -435,7 +435,7 @@ if openpyxl:
             for name in EXPECTED_SHEETS[1:]:
                 c = wb[name]["A3"]
                 check(f"back link: {name}",
-                      c.value == "العودة الى الرئيسية" and c.hyperlink is not None
+                      c.value == "العودة إلى الرئيسية" and c.hyperlink is not None
                       and "الرئيسية" in c.hyperlink.location)
             ws = wb["إدخال"]
             check("extra total formula", ws["B23"].value == "=SUM(B17:B22)")
@@ -460,10 +460,10 @@ if openpyxl:
                   ws["B17"].fill.fgColor.rgb.endswith("FFF2CC")
                   and ws["L26"].fill.fgColor.rgb.endswith("DDEBF7"))
             check("validations present", len(ws.data_validations.dataValidation) >= 2)
-            dp = wb["المستندات والاقساط"]
+            dp = wb["المستندات والأقساط"]
             check("docs owner expected received overdue aging formulas DMY",
                   dp["D9"].value == "المورد (SAMPLE)" and "TODAY()" in str(dp["H9"].value)
-                  and "متاخر 0 الى 7 ايام" in str(dp["I9"].value)
+                  and "متأخر 0 إلى 7 أيام" in str(dp["I9"].value)
                   and dp["B6"].value == "Form 4"
                   and dp["E6"].number_format == "dd/mm/yyyy"
                   and dp["F6"].number_format == "dd/mm/yyyy")
@@ -472,7 +472,7 @@ if openpyxl:
                   dp["C23"].value == "USD" and dp["E23"].number_format == "dd/mm/yyyy"
                   and dp["G23"].number_format == "dd/mm/yyyy"
                   and "ROUND(D23-F23" in str(dp["H23"].value)
-                  and "عملة اخرى" in str(dp["I23"].value), str(dp["H23"].value))
+                  and "عملة أخرى" in str(dp["I23"].value), str(dp["H23"].value))
             var = wb["المتوقع والفعلي"]
             check("component variance formulas and direction",
                   var["B5"].value == "=SUM(B35:B40)" and var["B34"].value == 1400000

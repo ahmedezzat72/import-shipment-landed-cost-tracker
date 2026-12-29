@@ -47,13 +47,13 @@ LEFT_NUM = Alignment(horizontal="left", vertical="center")
 MONEY = "#,##0.00"; MONEY0 = "#,##0"; PCT = "0.00%"; QTY = "#,##0.##"; DATE_FMT = "dd/mm/yyyy"
 
 HOME = "الرئيسية"; INPUT = "إدخال"; DASH = "لوحة المتابعة"
-DOCPAY = "المستندات والاقساط"; FXETA = "سعر الصرف والمتابعة"; VAR = "المتوقع والفعلي"
+DOCPAY = "المستندات والأقساط"; FXETA = "سعر الصرف والمتابعة"; VAR = "المتوقع والفعلي"
 CHECKS = "فحوصات"; GUIDE = "شرح"
 SHEETS = [HOME, INPUT, DASH, DOCPAY, FXETA, VAR, CHECKS, GUIDE]
 ITEM_FIRST = 26; ITEM_LAST = 37; ITEM_TOTAL = 38
 FX_CELL = "$B$8"; METHOD_CELL = "$B$9"; EXTRA_CELL = "$B$23"
 COSTS = [("الشحن الدولي", 185000), ("التأمين", 12500), ("الجمارك والرسوم", 142000),
-         ("التخليص الجمركي", 18000), ("النقل المحلي", 9500), ("مصروفات اخرى", 12000)]
+         ("التخليص الجمركي", 18000), ("النقل المحلي", 9500), ("مصروفات أخرى", 12000)]
 ITEMS = [
     ("SKU-1001", "محرك كهربائي 5 حصان (SAMPLE)", 40, 210, 28, 0.18, 40, "8501.52 (SAMPLE)", 14500),
     ("SKU-1002", "لوحة تحكم كهربائية (SAMPLE)", 40, 95, 6.5, 0.06, 30, "8537.10 (SAMPLE)", 6200),
@@ -86,7 +86,7 @@ def setup(ws, widths, landscape=True):
     ws.page_setup.fitToHeight = 0
     ws.page_margins.left = ws.page_margins.right = 0.4
     ws.page_margins.top = ws.page_margins.bottom = 0.5
-    ws.oddHeader.center.text = "متتبع تكلفة الشحنة المستوردة، SAMPLE"
+    ws.oddHeader.center.text = "متابعة تكلفة الشحنة المستوردة، SAMPLE"
     ws.oddFooter.center.text = "صفحة &P من &N"
     ws.print_title_rows = "1:2"
     for i, w in enumerate(widths, start=1):
@@ -114,8 +114,8 @@ def title_block(ws, title, subtitle, last_col):
     ws.row_dimensions[2].height = 24
 
 def back_link(ws):
-    c = put(ws, 3, 1, "العودة الى الرئيسية", font=LINK_FONT, fill=IVORY_FILL, alignment=CENTER)
-    c.hyperlink = Hyperlink(ref="A3", location=f"'{HOME}'!A1", display="العودة الى الرئيسية")
+    c = put(ws, 3, 1, "العودة إلى الرئيسية", font=LINK_FONT, fill=IVORY_FILL, alignment=CENTER)
+    c.hyperlink = Hyperlink(ref="A3", location=f"'{HOME}'!A1", display="العودة إلى الرئيسية")
     ws.row_dimensions[3].height = 26
 
 def section(ws, row, text, last_col):
@@ -142,16 +142,16 @@ def build_home(wb):
     ws = wb.active
     ws.title = HOME
     setup(ws, [34, 78], landscape=False)
-    title_block(ws, "متتبع تكلفة الشحنة المستوردة",
-                "الاصدار 4 بتاريخ 29/12/2026، بيانات تجريبية SAMPLE", 2)
+    title_block(ws, "متابعة تكلفة الشحنة المستوردة",
+                "الإصدار 4 بتاريخ 29/12/2026، بيانات تجريبية SAMPLE", 2)
     section(ws, 4, "ابدأ من هنا", 2)
     rows = [
-        (INPUT, "بيانات الشحنة والمصروفات والاصناف والاستلام الجزئي واساس التوزيع"),
+        (INPUT, "بيانات الشحنة والمصروفات والأصناف والاستلام الجزئي وأساس التوزيع"),
         (DASH, "المؤشرات الرئيسية ومكونات التكلفة الكلية"),
-        (DOCPAY, "قائمة مستندات قابلة للتعديل والاضافة مع مدة التأخير، وجدول اقساط مورد لكل عملة"),
-        (FXETA, "تأثير تغير سعر الصرف ومتابعة الفاتورة الالكترونية والضريبة"),
+        (DOCPAY, "قائمة مستندات قابلة للتعديل والإضافة مع مدة التأخير، وجدول أقساط مورد لكل عملة"),
+        (FXETA, "تأثير تغير سعر الصرف ومتابعة الفاتورة الإلكترونية والضريبة"),
         (VAR, "فرق التكلفة بند بند، المتوقع يدخل يدويا مقابل الفعلي، ورسوم تأخير الحاوية وحدها"),
-        (CHECKS, "فحوصات مطابقة بفرق صفر"),
+        (CHECKS, "فحوصات مطابقة والفرق صفر"),
         (GUIDE, "دليل الاستخدام، وهو اخر ورقة في الملف"),
     ]
     r = 5
@@ -164,7 +164,7 @@ def build_home(wb):
     section(ws, r + 1, "ملخص سريع من بيانات SAMPLE", 2)
     summary = [
         ("قيمة البضاعة بالجنيه", f"='{INPUT}'!I{ITEM_TOTAL}", MONEY),
-        ("المصروفات الاضافية بالجنيه", f"='{INPUT}'!B23", MONEY),
+        ("المصروفات الإضافية بالجنيه", f"='{INPUT}'!B23", MONEY),
         ("التكلفة الكلية للشحنة بالجنيه", f"='{INPUT}'!M{ITEM_TOTAL}", MONEY),
         ("متبقي الاستلام بالوحدات", f"='{INPUT}'!H{ITEM_TOTAL}", QTY),
         ("فرق فحص التوزيع", f"='{INPUT}'!L{ITEM_TOTAL}-'{INPUT}'!B23", MONEY),
@@ -184,49 +184,49 @@ def build_home(wb):
 def build_input(wb):
     ws = wb.create_sheet(INPUT)
     setup(ws, [30, 30, 13, 16, 14, 16, 13, 13, 17, 15, 12, 17, 17, 17, 17, 18, 16, 14])
-    title_block(ws, "ادخال بيانات الشحنة والاصناف",
-                "الاصدار 4، الخلايا الصفراء ادخال والزرقاء معادلات، بيانات SAMPLE", 18)
+    title_block(ws, "ادخال بيانات الشحنة والأصناف",
+                "الإصدار 4، الخلايا الصفراء ادخال والزرقاء معادلات، بيانات SAMPLE", 18)
     back_link(ws)
     section(ws, 4, "بيانات الشحنة", 18)
     header = [
-        (5, "رقم او مرجع الشحنة", "IMP-SAMPLE-001", None, "مرجع داخلي للشحنة"),
+        (5, "رقم أو مرجع الشحنة", "IMP-SAMPLE-001", None, "مرجع داخلي للشحنة"),
         (6, "المورد", "SAMPLE Supplier Co.", None, "اسم المورد كما في الفاتورة التجارية"),
         (7, "شهر الشحنة", "2026-12", None, "بصيغة سنة ثم شهر"),
-        (8, "سعر الصرف الى الجنيه", 48.50, "#,##0.0000", "جنيه لكل وحدة من عملة المورد"),
-        (9, "اساس التوزيع", "قيمة", None, "اختر قيمة او كمية او وزن او حجم"),
-        (10, "عملة المورد", "USD", None, "عملة اسعار الاصناف واقساط المورد"),
-        (11, "شرط التسليم", "FOB", None, "راجعه حتى لا يحسب الشحن او التأمين مرتين"),
+        (8, "سعر الصرف إلى الجنيه", 48.50, "#,##0.0000", "جنيه لكل وحدة من عملة المورد"),
+        (9, "أساس التوزيع", "قيمة", None, "اختر قيمة أو كمية أو وزن أو حجم"),
+        (10, "عملة المورد", "USD", None, "عملة اسعار الأصناف وأقساط المورد"),
+        (11, "شرط التسليم", "FOB", None, "راجعه حتى لا يحسب الشحن أو التأمين مرتين"),
         (12, "مرحلة الشحنة", "تخليص جمركي", None, "من عرض السعر حتى استلام المخزن"),
         (13, "الوصول المتوقع", date(2026, 12, 28), DATE_FMT, "تاريخ متوقع لوصول الشحنة"),
         (14, "الوصول الفعلي", None, DATE_FMT, "يملأ عند الوصول الفعلي"),
-        (15, "مرجع التسجيل المسبق ACID", "ACID-SAMPLE-001", None, "متابعة داخلية ان وجد"),
+        (15, "مرجع التسجيل المسبق ACID", "ACID-SAMPLE-001", None, "متابعة داخلية إن وجد"),
     ]
     for row, label, value, fmt, note in header:
         put(ws, row, 1, label, font=LABEL_FONT, fill=IVORY_FILL)
         put(ws, row, 2, value, fill=INPUT_FILL, alignment=CENTER, number_format=fmt)
         ws.merge_cells(start_row=row, start_column=3, end_row=row, end_column=18)
         put(ws, row, 3, note, font=SMALL_FONT, border=Border())
-    add_validation(ws, '"قيمة,كمية,وزن,حجم"', "B9", "اختر اساس توزيع المصروفات")
+    add_validation(ws, '"قيمة,كمية,وزن,حجم"', "B9", "اختر أساس توزيع المصروفات")
     add_validation(ws, '"USD,EUR,GBP,CNY,AED,SAR"', "B10", "اختر عملة المورد")
-    add_validation(ws, '"EXW,FOB,CFR,CIF,شرط اخر"', "B11", "اختر شرط التسليم")
-    add_validation(ws, '"عرض سعر مبدئي,امر شراء,تحميل,بوليصة شحن صادرة,وصول,تخليص جمركي,استلام مخزن"', "B12", "اختر مرحلة الشحنة")
-    section(ws, 16, "المصروفات الاضافية بالجنيه المصري", 18)
+    add_validation(ws, '"EXW,FOB,CFR,CIF,شرط آخر"', "B11", "اختر شرط التسليم")
+    add_validation(ws, '"عرض سعر مبدئي,أمر شراء,تحميل,بوليصة شحن صادرة,وصول,تخليص جمركي,استلام مخزن"', "B12", "اختر مرحلة الشحنة")
+    section(ws, 16, "المصروفات الإضافية بالجنيه المصري", 18)
     for i, (label, value) in enumerate(COSTS):
         row = 17 + i
         put(ws, row, 1, label, font=LABEL_FONT, fill=IVORY_FILL)
         put(ws, row, 2, value, fill=INPUT_FILL, alignment=LEFT_NUM, number_format=MONEY)
-    put(ws, 23, 1, "اجمالي المصروفات الاضافية",
+    put(ws, 23, 1, "إجمالي المصروفات الإضافية",
         font=Font(name="Calibri", size=12, bold=True, color=WHITE), fill=NAVY2_FILL)
     put(ws, 23, 2, "=SUM(B17:B22)", font=GOLD_FONT, fill=NAVY2_FILL,
         alignment=LEFT_NUM, number_format=MONEY)
     ws.merge_cells("C23:R23")
-    put(ws, 23, 3, "هذا المبلغ يوزع على الاصناف بالكامل ومجموع الموزع يساويه بالضبط.",
+    put(ws, 23, 3, "هذا المبلغ يوزع على الأصناف بالكامل ومجموع الموزع يساويه بالضبط.",
         font=SMALL_FONT, border=Border())
-    section(ws, 24, "اصناف الشحنة والاستلام الجزئي والتكلفة النهائية", 18)
+    section(ws, 24, "أصناف الشحنة والاستلام الجزئي والتكلفة النهائية", 18)
     heads(ws, 25, ["الكود", "اسم الصنف", "الكمية", "سعر الوحدة بالعملة",
                    "وزن الوحدة كجم", "حجم الوحدة متر مكعب", "المستلم", "المتبقي",
-                   "قيمة الصنف جنيه", "اساس التوزيع", "النسبة", "الموزع جنيه",
-                   "اجمالي تكلفة الصنف", "تكلفة الوحدة بعد كل المصروفات", "قيمة الكمية التي لم تستلم بعد", "كود HS ان وجد", "سعر البيع جنيه", "هامش البيع"])
+                   "قيمة الصنف جنيه", "أساس التوزيع", "النسبة", "الموزع جنيه",
+                   "إجمالي تكلفة الصنف", "تكلفة الوحدة بعد كل المصروفات", "قيمة الكمية التي لم تستلم بعد", "كود HS إن وجد", "سعر البيع جنيه", "هامش البيع"])
     base_range = f"$J${ITEM_FIRST}:$J${ITEM_LAST}"
     for i in range(ITEM_LAST - ITEM_FIRST + 1):
         row = ITEM_FIRST + i
@@ -256,7 +256,7 @@ def build_input(wb):
             put(ws, row, col, formula,
                 font=Font(name="Calibri", size=11, bold=bold, color=NAVY if bold else "17233A"),
                 fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=fmt)
-    put(ws, ITEM_TOTAL, 1, "الاجمالي",
+    put(ws, ITEM_TOTAL, 1, "الإجمالي",
         font=Font(name="Calibri", size=12, bold=True, color=WHITE), fill=NAVY2_FILL, alignment=CENTER)
     put(ws, ITEM_TOTAL, 2, f'=COUNTA(A{ITEM_FIRST}:A{ITEM_LAST})&" صنف"',
         font=Font(name="Calibri", size=11, bold=True, color=WHITE), fill=NAVY2_FILL, alignment=CENTER)
@@ -279,7 +279,7 @@ def build_input(wb):
             fill=NAVY2_FILL, alignment=LEFT_NUM, number_format=fmt)
     ws.merge_cells(start_row=ITEM_TOTAL + 2, start_column=1, end_row=ITEM_TOTAL + 2, end_column=18)
     put(ws, ITEM_TOTAL + 2, 1,
-        "صف الاجمالي في عمودي الوزن والحجم يعني الوزن الكلي والحجم الكلي للشحنة. "
+        "صف الإجمالي في عمودي الوزن والحجم يعني الوزن الكلي والحجم الكلي للشحنة. "
         "المستلم لا يتجاوز الكمية، والمتبقي وقيمته النهائية يحسبان تلقائيا.",
         font=SMALL_FONT, border=Border())
     ws.freeze_panes = "A26"
@@ -300,10 +300,10 @@ def build_dashboard(wb):
         ("التكلفة الكلية للشحنة بالجنيه", f"={landed}", MONEY),
         ("قيمة البضاعة بالجنيه", f"={goods}", MONEY),
         ("قيمة البضاعة بالعملة", f"=SUMPRODUCT({inp}!C{ITEM_FIRST}:C{ITEM_LAST},{inp}!D{ITEM_FIRST}:D{ITEM_LAST})", MONEY),
-        ("المصروفات الاضافية بالجنيه", f"={extra}", MONEY),
+        ("المصروفات الإضافية بالجنيه", f"={extra}", MONEY),
         ("المصروفات نسبة من قيمة البضاعة", f"=IF({goods}=0,0,{extra}/{goods})", PCT),
-        ("اساس التوزيع الحالي", f"={inp}!B9", None),
-        ("عدد الاصناف", f"=COUNTA({inp}!A{ITEM_FIRST}:A{ITEM_LAST})", MONEY0),
+        ("أساس التوزيع الحالي", f"={inp}!B9", None),
+        ("عدد الأصناف", f"=COUNTA({inp}!A{ITEM_FIRST}:A{ITEM_LAST})", MONEY0),
         ("عدد الوحدات", f"={inp}!C{ITEM_TOTAL}", QTY),
         ("المستلم بالوحدات", f"={inp}!G{ITEM_TOTAL}", QTY),
         ("متبقي الاستلام بالوحدات", f"={inp}!H{ITEM_TOTAL}", QTY),
@@ -322,7 +322,7 @@ def build_dashboard(wb):
         r += 2
     comp_head = r + 1
     section(ws, comp_head, "مكونات التكلفة الكلية", 4)
-    heads(ws, comp_head + 1, ["البند", "القيمة بالجنيه", "النسبة من الاجمالي", "ملاحظة"])
+    heads(ws, comp_head + 1, ["البند", "القيمة بالجنيه", "النسبة من الإجمالي", "ملاحظة"])
     comp = [("قيمة البضاعة", f"={goods}")] + [(label, f"={inp}!B{17 + i}") for i, (label, _) in enumerate(COSTS)]
     r = comp_head + 2
     comp_first = r
@@ -332,7 +332,7 @@ def build_dashboard(wb):
         put(ws, r, 3, f"=IF({landed}=0,0,B{r}/{landed})", fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=PCT)
         put(ws, r, 4, "", fill=WHITE_FILL)
         r += 1
-    put(ws, r, 1, "اجمالي تكلفة الصنف",
+    put(ws, r, 1, "إجمالي تكلفة الصنف",
         font=Font(name="Calibri", size=12, bold=True, color=WHITE), fill=NAVY2_FILL)
     put(ws, r, 2, f"=SUM(B{comp_first}:B{r - 1})", font=GOLD_FONT, fill=NAVY2_FILL,
         alignment=LEFT_NUM, number_format=MONEY)
@@ -347,12 +347,12 @@ def build_dashboard(wb):
 def build_docpay(wb):
     ws = wb.create_sheet(DOCPAY)
     setup(ws, [30, 24, 15, 26, 16, 16, 26, 15, 22, 20])
-    title_block(ws, "المستندات واقساط المورد",
-                "قائمة مستندات قابلة للتعديل والاضافة مع مدة التأخير، وجدول اقساط لكل عملة، التواريخ يوم/شهر/سنة، بيانات SAMPLE", 10)
+    title_block(ws, "المستندات وأقساط المورد",
+                "قائمة مستندات قابلة للتعديل والإضافة مع مدة التأخير، وجدول أقساط لكل عملة، التواريخ يوم/شهر/سنة، بيانات SAMPLE", 10)
     back_link(ws)
-    section(ws, 4, "قائمة مستندات الشحنة، الاسماء عناوين متابعة فقط وعدلها او اضف صفوفك في الصفوف الفارغة", 10)
+    section(ws, 4, "قائمة مستندات الشحنة، الأسماء عناوين متابعة فقط وعدلها أو أضف صفوفك في الصفوف الفارغة", 10)
     heads(ws, 5, ["المستند", "English", "الحالة", "المسؤول", "التاريخ المتوقع يوم/شهر/سنة",
-                  "تاريخ الاستلام يوم/شهر/سنة", "المرجع او ملاحظة", "ايام التأخير", "فئة مدة التأخير", "تنبيه"])
+                  "تاريخ الاستلام يوم/شهر/سنة", "المرجع أو ملاحظة", "أيام التأخير", "فئة مدة التأخير", "تنبيه"])
     doc_first = 6
     doc_last = doc_first + 11
     for i in range(doc_last - doc_first + 1):
@@ -368,14 +368,14 @@ def build_docpay(wb):
         put(ws, row, 8, f'=IF(AND(A{row}<>"",C{row}="منتظر",E{row}<>"",E{row}<TODAY()),TODAY()-E{row},0)',
             fill=FORMULA_FILL, alignment=CENTER, number_format=MONEY0)
         put(ws, row, 9,
-            f'=IF(H{row}=0,"",IF(H{row}<=7,"متاخر 0 الى 7 ايام",IF(H{row}<=30,"متاخر 8 الى 30 يوم","متاخر اكثر من 30 يوم")))',
+            f'=IF(H{row}=0,"",IF(H{row}<=7,"متأخر 0 إلى 7 أيام",IF(H{row}<=30,"متأخر 8 إلى 30 يوم","متأخر أكثر من 30 يوم")))',
             fill=FORMULA_FILL, alignment=CENTER)
         put(ws, row, 10,
-            f'=IF(A{row}="","",IF(H{row}>0,"متاخر",IF(AND(C{row}="منتظر",E{row}<>"",E{row}>=TODAY(),E{row}<=TODAY()+7),"يستحق خلال 7 ايام","")))',
+            f'=IF(A{row}="","",IF(H{row}>0,"متأخر",IF(AND(C{row}="منتظر",E{row}<>"",E{row}>=TODAY(),E{row}<=TODAY()+7),"يستحق خلال 7 أيام","")))',
             fill=FORMULA_FILL, alignment=CENTER)
     add_validation(ws, '"منتظر,مستلم,غير مطلوب"', f"C{doc_first}:C{doc_last}", "اختر حالة المستند")
     ws.conditional_formatting.add(f"J{doc_first}:J{doc_last}",
-        CellIsRule(operator="equal", formula=['"متاخر"'], fill=RED_FILL,
+        CellIsRule(operator="equal", formula=['"متأخر"'], fill=RED_FILL,
                    font=Font(color="A52F2F", bold=True)))
     r = doc_last + 1
     put(ws, r, 1, "نسبة اكتمال المستندات",
@@ -388,11 +388,11 @@ def build_docpay(wb):
         fill=NAVY2_FILL, alignment=CENTER, number_format=PCT)
     docs_pct_row = r
     aging_labels = [
-        ("متاخر 0 الى 7 ايام", f'=COUNTIF(I{doc_first}:I{doc_last},"متاخر 0 الى 7 ايام")'),
-        ("متاخر 8 الى 30 يوم", f'=COUNTIF(I{doc_first}:I{doc_last},"متاخر 8 الى 30 يوم")'),
-        ("متاخر اكثر من 30 يوم", f'=COUNTIF(I{doc_first}:I{doc_last},"متاخر اكثر من 30 يوم")'),
-        ("اجمالي المتاخر", f'=COUNTIF(J{doc_first}:J{doc_last},"متاخر")'),
-        ("يستحق خلال 7 ايام", f'=COUNTIF(J{doc_first}:J{doc_last},"يستحق خلال 7 ايام")'),
+        ("متأخر 0 إلى 7 أيام", f'=COUNTIF(I{doc_first}:I{doc_last},"متأخر 0 إلى 7 أيام")'),
+        ("متأخر 8 إلى 30 يوم", f'=COUNTIF(I{doc_first}:I{doc_last},"متأخر 8 إلى 30 يوم")'),
+        ("متأخر أكثر من 30 يوم", f'=COUNTIF(I{doc_first}:I{doc_last},"متأخر أكثر من 30 يوم")'),
+        ("إجمالي المتأخر", f'=COUNTIF(J{doc_first}:J{doc_last},"متأخر")'),
+        ("يستحق خلال 7 أيام", f'=COUNTIF(J{doc_first}:J{doc_last},"يستحق خلال 7 أيام")'),
     ]
     col = 4
     bucket_cells = []
@@ -413,10 +413,10 @@ def build_docpay(wb):
     doc_aging_check = f"J{r + 1}"
 
     pay_head = r + 3
-    section(ws, pay_head, "جدول اقساط المورد، كل عملة كما ادخلت ولا تخلط العملات، التواريخ يوم/شهر/سنة", 10)
+    section(ws, pay_head, "جدول أقساط المورد، كل عملة كما أدخلت ولا تخلط العملات، التواريخ يوم/شهر/سنة", 10)
     heads(ws, pay_head + 1, ["بيان القسط", "شرط الدفع", "العملة", "المبلغ المجدول",
                              "الاستحقاق يوم/شهر/سنة", "المدفوع", "تاريخ الدفع يوم/شهر/سنة", "المتبقي",
-                             "المتبقي بالجنيه ان امكن", "الحالة وايام التأخير"])
+                             "المتبقي بالجنيه إن أمكن", "الحالة وأيام التأخير"])
     pay_first = pay_head + 2
     pay_last = pay_first + 7
     for i in range(pay_last - pay_first + 1):
@@ -432,17 +432,17 @@ def build_docpay(wb):
         put(ws, row, 8, f'=IF(D{row}="","",ROUND(D{row}-F{row},2))',
             fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
         put(ws, row, 9,
-            f'=IF(H{row}="","",IF(OR(C{row}="",C{row}=\'{INPUT}\'!$B$10),ROUND(H{row}*\'{INPUT}\'!$B$8,2),"عملة اخرى، لا تحويل"))',
+            f'=IF(H{row}="","",IF(OR(C{row}="",C{row}=\'{INPUT}\'!$B$10),ROUND(H{row}*\'{INPUT}\'!$B$8,2),"عملة أخرى، لا تحويل"))',
             fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
         put(ws, row, 10,
-            f'=IF(H{row}="","",IF(H{row}<=0,"مسدد",IF(F{row}>0,IF(E{row}<TODAY(),"مدفوع جزئيا ومتاخر "&(TODAY()-E{row})&" يوم","مدفوع جزئيا وقادم"),IF(E{row}<TODAY(),"متاخر "&(TODAY()-E{row})&" يوم","قادم"))))',
+            f'=IF(H{row}="","",IF(H{row}<=0,"مسدد",IF(F{row}>0,IF(E{row}<TODAY(),"مدفوع جزئيا ومتأخر "&(TODAY()-E{row})&" يوم","مدفوع جزئيا وقادم"),IF(E{row}<TODAY(),"متأخر "&(TODAY()-E{row})&" يوم","قادم"))))',
             fill=FORMULA_FILL, alignment=CENTER)
-    add_validation(ws, '"مقدم,عند الشحن,عند الوصول,شرط اخر"', f"B{pay_first}:B{pay_last}",
+    add_validation(ws, '"مقدم,عند الشحن,عند الوصول,شرط آخر"', f"B{pay_first}:B{pay_last}",
                    "اختر شرط الدفع")
     add_validation(ws, '"USD,EUR,GBP,CNY,AED,SAR,EGP"', f"C{pay_first}:C{pay_last}",
-                   "عملة القسط كما ادخلتها، الترجمة للجنيه لعملة المورد فقط")
+                   "عملة القسط كما أدخلتها، التحويل إلى الجنيه لعملة المورد فقط")
     total_row = pay_last + 1
-    put(ws, total_row, 1, "الاجمالي كما ادخل",
+    put(ws, total_row, 1, "الإجمالي كما أدخل",
         font=Font(name="Calibri", size=12, bold=True, color=WHITE), fill=NAVY2_FILL)
     for col in (2, 3, 5, 7):
         put(ws, total_row, col, "", fill=NAVY2_FILL)
@@ -453,10 +453,10 @@ def build_docpay(wb):
         font=GOLD_FONT, fill=NAVY2_FILL, alignment=CENTER)
 
     cur_head = total_row + 2
-    section(ws, cur_head, "مجاميع الاقساط لكل عملة وفحص صفر", 10)
-    heads(ws, cur_head + 1, ["العملة", "عدد الاقساط", "المجدول", "المدفوع", "المتبقي",
-                             "متاخر", "قادم", "فحص مجدول ناقص مدفوع ومتبقي",
-                             "فحص متاخر وقادم ناقص متبقي", ""])
+    section(ws, cur_head, "مجاميع الأقساط لكل عملة وفحص توازن (الفرق صفر)", 10)
+    heads(ws, cur_head + 1, ["العملة", "عدد الأقساط", "المجدول", "المدفوع", "المتبقي",
+                             "متأخر", "قادم", "فحص مجدول ناقص مدفوع ومتبقي",
+                             "فحص متأخر وقادم ناقص متبقي", ""])
     currencies = ["USD", "EUR", "GBP", "CNY", "AED", "SAR", "EGP"]
     cur_first = cur_head + 2
     for i, cur in enumerate(currencies):
@@ -481,13 +481,13 @@ def build_docpay(wb):
     cur_last = cur_first + len(currencies) - 1
 
     aging_head = cur_last + 2
-    section(ws, aging_head, "المبلغ المتبقي حسب مدة التأخير كما ادخلت العملات", 10)
+    section(ws, aging_head, "المبلغ المتبقي حسب مدة التأخير كما أدخلت العملات", 10)
     buckets = [
         ("غير مستحق بعد", f'=SUMIFS(H{pay_first}:H{pay_last},H{pay_first}:H{pay_last},">0",E{pay_first}:E{pay_last},">="&TODAY())'),
-        ("متاخر من 1 الى 30 يوم", f'=SUMIFS(H{pay_first}:H{pay_last},H{pay_first}:H{pay_last},">0",E{pay_first}:E{pay_last},"<"&TODAY(),E{pay_first}:E{pay_last},">="&TODAY()-30)'),
-        ("متاخر من 31 الى 60 يوم", f'=SUMIFS(H{pay_first}:H{pay_last},H{pay_first}:H{pay_last},">0",E{pay_first}:E{pay_last},"<"&TODAY()-30,E{pay_first}:E{pay_last},">="&TODAY()-60)'),
-        ("متاخر من 61 الى 90 يوم", f'=SUMIFS(H{pay_first}:H{pay_last},H{pay_first}:H{pay_last},">0",E{pay_first}:E{pay_last},"<"&TODAY()-60,E{pay_first}:E{pay_last},">="&TODAY()-90)'),
-        ("متاخر اكثر من 90 يوم", f'=SUMIFS(H{pay_first}:H{pay_last},H{pay_first}:H{pay_last},">0",E{pay_first}:E{pay_last},"<"&TODAY()-90)'),
+        ("متأخر من 1 إلى 30 يوم", f'=SUMIFS(H{pay_first}:H{pay_last},H{pay_first}:H{pay_last},">0",E{pay_first}:E{pay_last},"<"&TODAY(),E{pay_first}:E{pay_last},">="&TODAY()-30)'),
+        ("متأخر من 31 إلى 60 يوم", f'=SUMIFS(H{pay_first}:H{pay_last},H{pay_first}:H{pay_last},">0",E{pay_first}:E{pay_last},"<"&TODAY()-30,E{pay_first}:E{pay_last},">="&TODAY()-60)'),
+        ("متأخر من 61 إلى 90 يوم", f'=SUMIFS(H{pay_first}:H{pay_last},H{pay_first}:H{pay_last},">0",E{pay_first}:E{pay_last},"<"&TODAY()-60,E{pay_first}:E{pay_last},">="&TODAY()-90)'),
+        ("متأخر أكثر من 90 يوم", f'=SUMIFS(H{pay_first}:H{pay_last},H{pay_first}:H{pay_last},">0",E{pay_first}:E{pay_last},"<"&TODAY()-90)'),
     ]
     r = aging_head + 1
     bucket_first = r
@@ -499,7 +499,7 @@ def build_docpay(wb):
             put(ws, r, col, "", fill=WHITE_FILL)
         r += 1
     ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=2)
-    put(ws, r, 1, "اجمالي مدد التأخير",
+    put(ws, r, 1, "إجمالي مدد التأخير",
         font=Font(name="Calibri", size=12, bold=True, color=WHITE), fill=NAVY2_FILL)
     put(ws, r, 3, f"=SUM(C{bucket_first}:C{r - 1})", font=GOLD_FONT,
         fill=NAVY2_FILL, alignment=LEFT_NUM, number_format=MONEY)
@@ -544,19 +544,19 @@ def build_fxeta(wb):
         put(ws, r, 6, f"=E{r}-$E$8", fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
         r += 1
     eta_head = 11
-    section(ws, eta_head, "متابعة الفاتورة الالكترونية وضريبة القيمة المضافة", 6)
+    section(ws, eta_head, "متابعة الفاتورة الإلكترونية وضريبة القيمة المضافة", 6)
     ws.merge_cells(start_row=eta_head + 1, start_column=1, end_row=eta_head + 1, end_column=6)
     put(ws, eta_head + 1, 1,
-        "تنبيه: متابعة داخلية فقط. هذه الورقة لا ترسل ولا تقدم اي اقرار او فاتورة "
-        "الى اي جهة، ولا تقدم استشارة ضريبية او جمركية. المراجعة والتقديم الفعلي "
+        "تنبيه: متابعة داخلية فقط. هذه الورقة لا ترسل ولا تقدم أي إقرار أو فاتورة "
+        "إلى أي جهة، ولا تقدم استشارة ضريبية أو جمركية. المراجعة والتقديم الفعلي "
         "مسؤولية الشركة ومستشارها.",
         font=Font(name="Calibri", size=11, bold=True, color="A52F2F"),
         fill=PatternFill("solid", fgColor="FFF8E6"))
     ws.row_dimensions[eta_head + 1].height = 44
     eta_rows = [
-        ("حالة الفاتورة الالكترونية", "مجهزة للمراجعة", None,
+        ("حالة الفاتورة الإلكترونية", "مجهزة للمراجعة", None,
          '"لم تبدأ,مجهزة للمراجعة,مرفوعة,مقبولة,مرفوضة وتحتاج تصحيح,غير مطلوبة"'),
-        ("مرجع الفاتورة الالكترونية", "ETA-REF-SAMPLE", None, None),
+        ("مرجع الفاتورة الإلكترونية", "ETA-REF-SAMPLE", None, None),
         ("حالة بيانات الضريبة", "مجهزة للمراجعة", None,
          '"لم تبدأ,مجهزة للمراجعة,سلمت للمراجع,غير مطلوبة"'),
         ("فترة الضريبة", "2026-12", None, None),
@@ -598,12 +598,12 @@ def build_fxeta(wb):
 def build_variance(wb):
     ws = wb.create_sheet(VAR)
     setup(ws, [34, 22, 22, 22, 18, 20], landscape=False)
-    title_block(ws, "المتوقع والفعلي ورسوم تأخير الحاوية والهامش", "الاصدار 4 بتاريخ 29/12/2026، بيانات SAMPLE، كل متوقع مبلغ يدخله المستخدم ولا نسب جاهزة، والتواريخ يوم/شهر/سنة", 5)
+    title_block(ws, "المتوقع والفعلي ورسوم تأخير الحاوية والهامش", "الإصدار 4 بتاريخ 29/12/2026، بيانات SAMPLE، كل متوقع مبلغ يدخله المستخدم ولا نسب جاهزة، والتواريخ يوم/شهر/سنة", 5)
     back_link(ws)
     section(ws, 4, "مدخلات صفراء وحسابات زرقاء، التواريخ يوم/شهر/سنة", 6)
     rows = [
-        (5, "مصروفات اضافية متوقعة بالجنيه من بنود اسفله", "=SUM(B35:B40)", MONEY, False),
-        (6, "مصروفات اضافية فعلية جنيه", f"='{INPUT}'!B23", MONEY, False),
+        (5, "مصروفات إضافية متوقعة بالجنيه من بنود أسفله", "=SUM(B35:B40)", MONEY, False),
+        (6, "مصروفات إضافية فعلية جنيه", f"='{INPUT}'!B23", MONEY, False),
         (7, "فرق التوقع جنيه", "=B6-B5", MONEY, False),
         (8, "فرق التوقع بالمئة", '=IF(B5=0,"",B7/B5)', PCT, False),
         (9, "قيمة ما بيع بالتكلفة النهائية جنيه", None, MONEY, False),
@@ -611,12 +611,12 @@ def build_variance(wb):
         (11, "الجزء الخاص بالباقي في المخزن من الفرق جنيه", "=B7-B10", MONEY, False),
         (12, "فحص تقسيم الفرق صفر", "=B10+B11-B7", MONEY, False),
         (13, "هامش ربح مستهدف", 0.25, PCT, True),
-        (14, "ايام السماح قبل رسوم التأخير", 7, QTY, True),
+        (14, "أيام السماح قبل رسوم التأخير", 7, QTY, True),
         (15, "رسوم تأخير الحاوية عن اليوم بالجنيه", 4500, MONEY, True),
         (16, "تاريخ الوصول الفعلي", None, DATE_FMT, True),
-        (17, "تاريخ الخروج او اعادة الحاوية", None, DATE_FMT, True),
-        (18, "ايام مرت من الوصول", '=IF(OR(B16="",B17=""),0,MAX(0,B17-B16))', QTY, False),
-        (19, "ايام رسوم التأخير المحسوبة", "=MAX(0,B18-B14)", QTY, False),
+        (17, "تاريخ الخروج أو إعادة الحاوية", None, DATE_FMT, True),
+        (18, "أيام مرت من الوصول", '=IF(OR(B16="",B17=""),0,MAX(0,B17-B16))', QTY, False),
+        (19, "أيام رسوم التأخير المحسوبة", "=MAX(0,B18-B14)", QTY, False),
         (20, "مبلغ رسوم تأخير الحاوية جنيه وحده", "=B19*B15", MONEY, False),
     ]
     for row, label, value, fmt, is_input in rows:
@@ -624,7 +624,7 @@ def build_variance(wb):
         put(ws, row, 2, value, fill=INPUT_FILL if is_input else FORMULA_FILL,
             alignment=LEFT_NUM, number_format=fmt)
     section(ws, 22, "المباع والهامش لكل صنف", 5)
-    heads(ws, 23, ["الكود", "المباع من المستلم", "قيمة المباع النهائية", "هامش البيع", "سعر مقترح للهدف"])
+    heads(ws, 23, ["الكود", "المباع من المستلم", "قيمة المباع النهائية", "هامش البيع", "سعر مقترح للوصول إلى الهدف"])
     sold = [10, 5, 120, 150, 2]
     for i in range(5):
         r = 24 + i; src = ITEM_FIRST + i
@@ -669,7 +669,7 @@ def build_variance(wb):
         CellIsRule(operator="equal", formula=['"ضدك"'], fill=RED_FILL,
                    font=Font(color="A52F2F", bold=True)))
     chk_rows = [
-        ("فحص مجموع فروق البنود ناقص فرق الاجمالي صفر", f"=ROUND(SUM(D{comp_first}:D{comp_last})-D{tot},2)"),
+        ("فحص مجموع فروق البنود ناقص فرق الإجمالي صفر", f"=ROUND(SUM(D{comp_first}:D{comp_last})-D{tot},2)"),
         ("فحص فعلي البنود ناقص البضاعة والمصروفات صفر", f"=ROUND(C{tot}-('{INPUT}'!I{ITEM_TOTAL}+'{INPUT}'!B23),2)"),
         ("فحص التكلفة الكلية ناقص فعلي البنود صفر", f"=ROUND('{INPUT}'!M{ITEM_TOTAL}-C{tot},2)"),
     ]
@@ -682,7 +682,7 @@ def build_variance(wb):
         var_checks.append(f"D{r}")
         r += 1
     ws.merge_cells(start_row=r + 1, start_column=1, end_row=r + 1, end_column=6)
-    put(ws, r + 1, 1, "لا توجد في هذا الملف اي نسب جمركية او ضريبية جاهزة، وكل متوقع او مبلغ فعلي من ادخال المستخدم. التواريخ يوم/شهر/سنة.",
+    put(ws, r + 1, 1, "لا توجد في هذا الملف أي نسب جمركية أو ضريبية جاهزة، وكل متوقع أو مبلغ فعلي من ادخال المستخدم. التواريخ يوم/شهر/سنة.",
         font=SMALL_FONT, border=Border())
     ws.freeze_panes = "A5"; ws.print_area = f"A1:F{r + 1}"
     return ws, {"comp_first": comp_first, "comp_last": comp_last, "comp_total": tot,
@@ -693,13 +693,13 @@ def build_variance(wb):
 def build_checks(wb, comp_total_row, dp, fx_base_row, var=None):
     ws = wb.create_sheet(CHECKS)
     setup(ws, [56, 24, 24, 18, 22], landscape=False)
-    title_block(ws, "فحوصات المطابقة بفرق صفر", "كل فحص يجب ان يظهر ناجح، بيانات SAMPLE", 5)
+    title_block(ws, "فحوصات المطابقة والفرق صفر", "كل فحص يجب ان يظهر ناجح، بيانات SAMPLE", 5)
     back_link(ws)
     inp, dash, docpay, fxeta = f"'{INPUT}'", f"'{DASH}'", f"'{DOCPAY}'", f"'{FXETA}'"
     section(ws, 4, "فحوصات الحساب", 5)
     heads(ws, 5, ["الفحص", "القيمة المحسوبة", "المتوقع", "الفرق", "الحالة"])
     checks = [
-        ("مجموع الموزع يساوي المصروفات الاضافية", f"={inp}!L{ITEM_TOTAL}", f"={inp}!B23", MONEY),
+        ("مجموع الموزع يساوي المصروفات الإضافية", f"={inp}!L{ITEM_TOTAL}", f"={inp}!B23", MONEY),
         ("التكلفة الكلية للشحنة تساوي البضاعة زائد المصروفات",
          f"={inp}!M{ITEM_TOTAL}", f"={inp}!I{ITEM_TOTAL}+{inp}!B23", MONEY),
         ("مجموع نسب التوزيع يساوي مئة بالمئة", f"={inp}!K{ITEM_TOTAL}", "=1", PCT),
@@ -712,14 +712,14 @@ def build_checks(wb, comp_total_row, dp, fx_base_row, var=None):
          f'+COUNTIF({docpay}!C{dp["doc_first"]}:C{dp["doc_last"]},"منتظر")'
          f'+COUNTIF({docpay}!C{dp["doc_first"]}:C{dp["doc_last"]},"غير مطلوب")',
          f'=COUNTA({docpay}!A{dp["doc_first"]}:A{dp["doc_last"]})', MONEY0),
-        ("فئات مدة تأخير المستندات تساوي اجمالي المتاخر",
+        ("فئات مدة تأخير المستندات تساوي إجمالي المتأخر",
          f"={docpay}!{dp['doc_aging_check']}", "=0", MONEY0),
         ("نسبة اكتمال المستندات كما هي بين صفر ومئة بالمئة",
          f"={docpay}!B{dp['docs_pct_row']}", f"={docpay}!B{dp['docs_pct_row']}", PCT),
-        ("اجمالي الاقساط يساوي المدفوع زائد المتبقي",
+        ("إجمالي الأقساط يساوي المدفوع زائد المتبقي",
          f"={docpay}!D{dp['pay_total']}",
          f"={docpay}!F{dp['pay_total']}+{docpay}!H{dp['pay_total']}", MONEY),
-        ("اجمالي مدد تأخير المتبقي يساوي متبقي الاقساط",
+        ("إجمالي مدد تأخير المتبقي يساوي متبقي الأقساط",
          f"={docpay}!C{dp['bucket_total']}", f"={docpay}!H{dp['pay_total']}", MONEY),
         ("فحوصات مجاميع العملات كلها صفر",
          f"=SUMPRODUCT(ABS({docpay}!H{dp['cur_first']}:H{dp['cur_last']}))+SUMPRODUCT(ABS({docpay}!I{dp['cur_first']}:I{dp['cur_last']}))",
@@ -752,8 +752,8 @@ def build_checks(wb, comp_total_row, dp, fx_base_row, var=None):
                    font=Font(color="A52F2F", bold=True)))
     ws.merge_cells(start_row=r + 1, start_column=1, end_row=r + 1, end_column=5)
     put(ws, r + 1, 1,
-        "اذا ظهر يحتاج مراجعة راجع سعر الصرف والكميات والاوزان والاحجام واساس التوزيع. "
-        "اساس التوزيع المختار لا يجب ان يكون صفرا.",
+        "اذا ظهر يحتاج مراجعة راجع سعر الصرف والكميات والأوزان والأحجام وأساس التوزيع. "
+        "أساس التوزيع المختار لا يجب ان يكون صفرا.",
         font=SMALL_FONT, border=Border())
     ws.freeze_panes = "A6"
     ws.print_area = f"A1:E{r + 1}"
@@ -763,35 +763,35 @@ def build_checks(wb, comp_total_row, dp, fx_base_row, var=None):
 def build_guide(wb):
     ws = wb.create_sheet(GUIDE)
     setup(ws, [30, 92], landscape=False)
-    title_block(ws, "دليل استخدام متتبع تكلفة الشحنة المستوردة",
-                "الاصدار 4 بتاريخ 29/12/2026، بيانات تجريبية SAMPLE", 2)
+    title_block(ws, "دليل استخدام متابعة تكلفة الشحنة المستوردة",
+                "الإصدار 4 بتاريخ 29/12/2026، بيانات تجريبية SAMPLE", 2)
     back_link(ws)
     section(ws, 4, "دليل الاستخدام", 2)
     rows = [
         ("الهدف", "حساب تكلفة كل صنف بعد كل المصروفات في شحنة مستوردة بالجنيه بعد توزيع الشحن "
-                   "والتأمين والجمارك والتخليص والنقل المحلي والمصروفات الاخرى."),
-        ("من اين تبدأ", "من ورقة الرئيسية اختر القسم الذي تريده. كل ورقة فيها رابط عودة الى الرئيسية، "
+                   "والتأمين والجمارك والتخليص والنقل المحلي والمصروفات الأخرى."),
+        ("من أين تبدأ", "من ورقة الرئيسية اختر القسم الذي تريده. كل ورقة فيها رابط عودة إلى الرئيسية، "
                         "وهذا الدليل هو اخر ورقة."),
         ("الخلايا الصفراء", "خلايا ادخال عدلها بحرية."),
         ("الخلايا الزرقاء", "خلايا معادلات لا تكتب فوقها لانها تحسب تلقائيا."),
-        ("اساس التوزيع", "في ورقة ادخال اختر قيمة او كمية او وزن او حجم حسب طبيعة الشحنة. "
+        ("أساس التوزيع", "في ورقة ادخال اختر قيمة أو كمية أو وزن أو حجم حسب طبيعة الشحنة. "
                           "التقريب التراكمي يجعل مجموع الموزع يساوي المصروفات بالضبط."),
-        ("مرحلة الشحنة وشرط التسليم", "سجل شرط التسليم ومرحلة الشحنة والوصول المتوقع والفعلي ومرجع ACID ان وجد وكود HS وسعر البيع لكل صنف لترى هامش البيع. متابعة داخلية ولا تحدد معاملة جمركية او ضريبية."),
+        ("مرحلة الشحنة وشرط التسليم", "سجل شرط التسليم ومرحلة الشحنة والوصول المتوقع والفعلي ومرجع ACID إن وجد وكود HS وسعر البيع لكل صنف لترى هامش البيع. متابعة داخلية ولا تحدد معاملة جمركية أو ضريبية."),
         ("الاستلام الجزئي", "سجل المستلم لكل صنف فيظهر المتبقي بالكمية وقيمته "
                              "بنفس تكلفة الوحدة بعد كل المصروفات."),
-        ("المستندات ومدة التأخير", "الاسماء الجاهزة عناوين متابعة فقط، عدلها او اضف مستنداتك في الصفوف الفارغة. لكل مستند حالة ومسؤول وتاريخ متوقع وتاريخ استلام ومرجع، ومدة التأخير 0 الى 7 و8 الى 30 واكثر من 30 يوم تحسب تلقائيا وفحصها صفر. التواريخ يوم/شهر/سنة."),
-        ("اقساط المورد", "اكتب كل قسط بمبلغه وعملته كما هي واستحقاقه والمدفوع وتاريخ الدفع. "
-                          "المجاميع لكل عملة وحدها والمجدول يساوي المدفوع زائد المتبقي بفحص صفر، "
-                          "والترجمة للجنيه لعملة المورد فقط بسعر الصرف الذي كتبته."),
+        ("المستندات ومدة التأخير", "الأسماء الجاهزة عناوين متابعة فقط، عدلها أو أضف مستنداتك في الصفوف الفارغة. لكل مستند حالة ومسؤول وتاريخ متوقع وتاريخ استلام ومرجع، ومدة التأخير 0 إلى 7 و8 إلى 30 وأكثر من 30 يوم تحسب تلقائيا وفحصها صفر. التواريخ يوم/شهر/سنة."),
+        ("أقساط المورد", "اكتب كل قسط بمبلغه وعملته كما هي واستحقاقه والمدفوع وتاريخ الدفع. "
+                          "المجاميع لكل عملة وحدها والمجدول يساوي المدفوع زائد المتبقي بفحص توازن (الفرق صفر)، "
+                          "والتحويل إلى الجنيه لعملة المورد فقط بسعر الصرف الذي كتبته."),
         ("التواريخ", "كل التواريخ في هذا الملف بصيغة يوم/شهر/سنة، مثل 29/12/2026."),
-        ("تأثير تغير سعر الصرف", "ماذا لو تغير سعر الصرف صعودا او هبوطا بنفس النسبة مع ثبات المصروفات "
+        ("تأثير تغير سعر الصرف", "ماذا لو تغير سعر الصرف صعودا أو هبوطا بنفس النسبة مع ثبات المصروفات "
                                "بالجنيه. استخدمه قبل تثبيت سعر البيع."),
-        ("متابعة الفاتورة والضريبة", "متابعة داخلية فقط. لا ارسال ولا تقديم ولا "
-                                      "استشارة ضريبية او جمركية من هذا الملف."),
-        ("المتوقع والفعلي ورسوم التأخير", "اكتب المتوقع لكل بند والمباع وايام السماح ورسوم تأخير الحاوية عن اليوم والهامش الذي تريده. رسوم التأخير وحدها بعيدا عن تكلفة المخزون والسعر المقترح لا يطبق وحده. لا نسب جمركية او ضريبية جاهزة."),
+        ("متابعة الفاتورة والضريبة", "متابعة داخلية فقط. لا إرسال ولا تقديم ولا "
+                                      "استشارة ضريبية أو جمركية من هذا الملف."),
+        ("المتوقع والفعلي ورسوم التأخير", "اكتب المتوقع لكل بند والمباع وأيام السماح ورسوم تأخير الحاوية عن اليوم والهامش الذي تريده. رسوم التأخير وحدها بعيدا عن تكلفة المخزون والسعر المقترح لا يطبق وحده. لا نسب جمركية أو ضريبية جاهزة."),
         ("ورقة الفحوصات", "راجع ان كل فحص ناجح وفرقه صفر قبل اعتماد تكلفة الوحدة."),
-        ("تنبيه", "كل البيانات المعبأة خيالية SAMPLE ولا تمثل اي شركة او مورد او شحنة حقيقية."),
-        ("صاحب المشروع", "احمد عزت احمد، محاسب تقارير مالية وتسوية ايرادات يعمل ببرنامج "
+        ("تنبيه", "كل البيانات المعبأة خيالية SAMPLE ولا تمثل أي شركة أو مورد أو شحنة حقيقية."),
+        ("صاحب المشروع", "أحمد عزت أحمد، محاسب تقارير مالية وتسوية إيرادات يعمل ببرنامج "
                           "Microsoft 365 Excel، ولديه خبرة مستندات استيراد تشمل نموذج 4 "
                           "وتحويلات SWIFT وبوالص الشحن وشهادات المنشأ."),
     ]

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#081426">
 <meta name="mobile-web-app-capable" content="yes">
-<title>متتبع تكلفة الشحنة المستوردة، الاصدار 4</title>
-<meta name="description" content="اداة عربية لحساب التكلفة النهائية للشحنات المستوردة وتوزيع المصروفات على الاصناف ومتابعة المستندات والدفعات والاستلام الجزئي.">
+<title>متابعة تكلفة الشحنة المستوردة، الإصدار 4</title>
+<meta name="description" content="أداة عربية لحساب التكلفة النهائية للشحنات المستوردة وتوزيع المصروفات على الأصناف ومتابعة المستندات والدفعات والاستلام الجزئي.">
 <style>
 :root{--navy:#081426;--navy2:#0e2242;--navy3:#16305c;--brass:#c9a45c;--brass2:#e6c98a;--ivory:#f7f2e7;--paper:#fffdf7;--ink:#17233a;--muted:#55627c;--line:#e4dcc8;--line2:#cbd6e8;--teal:#14685c;--red:#a52f2f;--amber:#8a5c00;--green:#17663c;--radius:16px;--shadow:0 8px 24px rgba(8,20,38,.11)}
 *{box-sizing:border-box}
@@ -100,34 +100,64 @@ img,svg{max-width:100%;height:auto}
 @media(pointer:coarse){input,select,textarea{font-size:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 @media print{@page{size:A4 landscape;margin:10mm}body{background:#fff}.hero{background:#fff;color:#000;border-bottom:2px solid #000}.hero p{color:#333}.no-print{display:none!important}.card,.kpi{box-shadow:none;break-inside:avoid}.table-wrap{overflow:visible}table{min-width:0!important;width:100%;font-size:10pt}th{background:#eee;color:#000}td,th{padding:4px;white-space:normal}td input,td select{border:0;min-height:0;padding:2px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* wording/visual polish 29/12/2026: readable sizes, 44px touch, no page overflow */
+body{font-size:16px;line-height:1.7}
+button,input,select,textarea{min-height:44px}
+input[type="checkbox"],input[type="radio"]{min-height:auto;width:20px;height:20px}
+.btn.small,button.small{min-height:44px;padding-block:8px}
+.badge,.pill{font-size:13px;padding-block:3px;line-height:1.5}
+.field label,label{font-size:14px}
+.kpi .label,.kpi .hint,.kpi .sub,.hint,.sub,small{font-size:13.5px}
+table{font-size:14.5px}
+td{white-space:normal;overflow-wrap:anywhere}
+th{white-space:nowrap}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.table-wrap,.table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.bar-row>*{min-width:0;overflow-wrap:anywhere}
+h1,h2,h3{overflow-wrap:break-word}
+img,svg{max-width:100%}
+@media (max-width:640px){
+ .wrap{padding-inline:12px}
+ header.hero,.hero{padding-inline:16px}
+ h1{font-size:clamp(24px,7.5vw,32px);line-height:1.35}
+ .kpi{padding:14px}
+ .panel,.card,form.crud{padding:16px}
+}
+@media (max-width:390px){
+ .wrap{padding-inline:10px}
+ button,input,select,textarea{font-size:16px}
+}
+.segmented button small{font-size:13.5px}
+.chart-flex svg{height:auto}
 </style>
 </head>
 <body>
 <header class="hero"><div class="hero-in">
-<span class="badge">الاصدار 4، 2026-12-29 للاستخدام الحقيقي</span>
+<span class="badge">الإصدار 4، 29/12/2026 للاستخدام الحقيقي</span>
 <span class="badge soft">بياناتك تحفظ في متصفحك فقط</span>
-<h1>متتبع تكلفة الشحنة المستوردة<br><span class="gold">Import Shipment Landed Cost Tracker</span></h1>
-<p>من سعر المورد حتى تكلفة الوحدة بعد كل المصروفات بالجنيه، مع توزيع المصروفات الاضافية بالقيمة او الكمية او الوزن او الحجم، ومتابعة المستندات والدفعات والاستلام الجزئي. البداية فارغة لبياناتك الحقيقية، وزر بيانات SAMPLE التجريبية موجود للتعلم فقط ولا يحمل تلقائيا.</p>
+<h1>متابعة تكلفة الشحنة المستوردة<br><span class="gold">Import Shipment Landed Cost Tracker</span></h1>
+<p>من سعر المورد حتى تكلفة الوحدة بعد كل المصروفات بالجنيه، مع توزيع المصروفات الإضافية بالقيمة أو الكمية أو الوزن أو الحجم، ومتابعة المستندات والدفعات والاستلام الجزئي. البداية فارغة لبياناتك الحقيقية، وزر بيانات SAMPLE التجريبية موجود للتعلم فقط ولا يتم تحميلها تلقائيا.</p>
 <div class="hero-meta" id="heroMeta" aria-live="polite"></div>
 </div></header>
 <main class="wrap" id="app">
 <section class="kpis" aria-label="مؤشرات رئيسية">
 <div class="kpi"><div class="label">التكلفة الكلية للشحنة</div><div class="value" id="kpiLanded">0</div><div class="sub" id="kpiGoods">قيمة البضاعة: 0</div></div>
-<div class="kpi"><div class="label">المصروفات الاضافية</div><div class="value" id="kpiExtra">0</div><div class="sub" id="kpiExtraPct">0% من قيمة البضاعة</div></div>
+<div class="kpi"><div class="label">المصروفات الإضافية</div><div class="value" id="kpiExtra">0</div><div class="sub" id="kpiExtraPct">0% من قيمة البضاعة</div></div>
 <div class="kpi"><div class="label">اكتمال المستندات</div><div class="value" id="kpiDocs">0%</div><div class="sub" id="kpiDocsSub">لا مستندات مستلمة بعد</div></div>
-<div class="kpi"><div class="label">متبقي اقساط المورد</div><div class="value" id="kpiPay">0</div><div class="sub" id="kpiReceipt">متبقي الاستلام: 0 وحدة</div></div>
+<div class="kpi"><div class="label">متبقي أقساط المورد</div><div class="value" id="kpiPay">0</div><div class="sub" id="kpiReceipt">متبقي الاستلام: 0 وحدة</div></div>
 </section>
 
 <section class="card no-print" aria-labelledby="dataTitle">
 <h2 id="dataTitle">البيانات والاستيراد والتصدير</h2>
-<p class="hint">استورد اصنافا او مستندات او دفعات من Excel بصيغة xlsx او xls او من CSV، بعناوين عربي او انجليزي. تظهر معاينة واخطاء مرقمة بالصف قبل اي تطبيق، والصفوف الخاطئة تتخطى. ملف xlsx يقرأ اول شيت فيه، وملف xls المقصود به صيغة Excel النصية المنسقة التي يصدرها هذا التطبيق. كل التواريخ تعرض وتصدر بصيغة يوم/شهر/سنة، مثل 29/12/2026، والاستيراد يقبل هذه الصيغة ايضا.</p>
+<p class="hint">استورد أصنافا أو مستندات أو دفعات من Excel بصيغة xlsx أو xls أو من CSV، بعناوين عربي أو إنجليزي. تظهر معاينة وأخطاء مرقمة بالصف قبل أي تطبيق، والصفوف الخاطئة تتخطى. ملف xlsx يقرأ أول شيت فيه، وملف xls المقصود به صيغة Excel النصية المنسقة التي يصدرها هذا التطبيق. كل التواريخ تعرض وتصدر بصيغة يوم/شهر/سنة، مثل 29/12/2026، والاستيراد يقبل هذه الصيغة أيضا.</p>
 <div class="row">
 <div class="field"><label for="importEntity">نوع الاستيراد</label>
-<select id="importEntity"><option value="items">اصناف الشحنة</option><option value="docs">حالات المستندات</option><option value="payments">اقساط المورد</option></select></div>
+<select id="importEntity"><option value="items">أصناف الشحنة</option><option value="docs">حالات المستندات</option><option value="payments">أقساط المورد</option></select></div>
 <label class="btn ghost" for="importFile">استيراد Excel / CSV</label>
 <input class="sr-only" id="importFile" type="file" accept=".csv,.xlsx,.xls,text/csv">
 <button type="button" class="ghost" id="excelBtn">تصدير تقرير Excel</button>
-<button type="button" class="ghost" id="csvBtn">تصدير اصناف CSV</button>
+<button type="button" class="ghost" id="csvBtn">تصدير أصناف CSV</button>
 <button type="button" class="ghost" id="backupBtn">نسخة JSON احتياطية</button>
 <label class="btn ghost" for="restoreFile">استعادة JSON</label>
 <input class="sr-only" id="restoreFile" type="file" accept=".json,application/json">
@@ -142,24 +172,24 @@ img,svg{max-width:100%;height:auto}
 <div class="grid2">
 <section class="card" aria-labelledby="shipTitle">
 <h2 id="shipTitle">بيانات الشحنة والمصروفات</h2>
-<p class="hint">المصروفات الاضافية بالجنيه المصري. سعر الصرف يحول اسعار الاصناف واقساط المورد من عملة المورد الى الجنيه. راجع شرط التسليم حتى لا تحسب الشحن او التأمين مرتين ان كانا داخل سعر المورد، وسجل مرحلة الشحنة والوصول المتوقع والفعلي ومرجع ACID ان وجد كمتابعة داخلية فقط.</p>
+<p class="hint">المصروفات الإضافية بالجنيه المصري. سعر الصرف يحول اسعار الأصناف وأقساط المورد من عملة المورد إلى الجنيه. راجع شرط التسليم حتى لا تحسب الشحن أو التأمين مرتين إن كانا داخل سعر المورد، وسجل مرحلة الشحنة والوصول المتوقع والفعلي ومرجع ACID إن وجد كمتابعة داخلية فقط.</p>
 <div class="grid3">
-<div class="field"><label for="fReference">رقم او مرجع الشحنة</label><input id="fReference" autocomplete="off"></div>
+<div class="field"><label for="fReference">رقم أو مرجع الشحنة</label><input id="fReference" autocomplete="off"></div>
 <div class="field"><label for="fSupplier">المورد</label><input id="fSupplier" autocomplete="off"></div>
 <div class="field"><label for="fMonth">شهر الشحنة</label><input id="fMonth" type="month"></div>
 <div class="field"><label for="fCurrency">عملة المورد</label><select id="fCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>CNY</option><option>AED</option><option>SAR</option></select></div>
-<div class="field"><label for="fFx">سعر الصرف الى الجنيه</label><input id="fFx" type="number" min="0" step="0.0001" inputmode="decimal"></div>
-<div class="field"><label for="fIncoterm">شرط التسليم</label><select id="fIncoterm"><option value="">غير محدد</option><option>EXW</option><option>FOB</option><option>CFR</option><option>CIF</option><option value="other">شرط اخر</option></select></div>
-<div class="field"><label for="fStage">مرحلة الشحنة</label><select id="fStage"><option value="proforma">عرض سعر مبدئي</option><option value="order">امر شراء</option><option value="loading">تحميل</option><option value="bl">بوليصة شحن صادرة</option><option value="arrival">وصول</option><option value="customs">تخليص جمركي</option><option value="received">استلام مخزن</option></select></div>
+<div class="field"><label for="fFx">سعر الصرف إلى الجنيه</label><input id="fFx" type="number" min="0" step="0.0001" inputmode="decimal"></div>
+<div class="field"><label for="fIncoterm">شرط التسليم</label><select id="fIncoterm"><option value="">غير محدد</option><option>EXW</option><option>FOB</option><option>CFR</option><option>CIF</option><option value="other">شرط آخر</option></select></div>
+<div class="field"><label for="fStage">مرحلة الشحنة</label><select id="fStage"><option value="proforma">عرض سعر مبدئي</option><option value="order">أمر شراء</option><option value="loading">تحميل</option><option value="bl">بوليصة شحن صادرة</option><option value="arrival">وصول</option><option value="customs">تخليص جمركي</option><option value="received">استلام مخزن</option></select></div>
 <div class="field"><label for="fExpectedArrival">الوصول المتوقع</label><input id="fExpectedArrival" type="date"></div>
 <div class="field"><label for="fActualArrival">الوصول الفعلي</label><input id="fActualArrival" type="date"></div>
-<div class="field"><label for="fAcidRef">مرجع التسجيل المسبق ACID ان وجد</label><input id="fAcidRef" autocomplete="off"></div>
+<div class="field"><label for="fAcidRef">مرجع التسجيل المسبق ACID إن وجد</label><input id="fAcidRef" autocomplete="off"></div>
 </div>
 <div class="grid3" id="costFields" style="margin-top:12px"></div>
 <div class="check-line" id="extraTotalLine"></div>
-<h3>اساس توزيع المصروفات الاضافية</h3>
-<p class="hint">اختر الاساس المناسب لطبيعة الشحنة. التوزيع يقرب لاقرب قرش مع توزيع فروق التقريب، فيساوي مجموع الموزع اجمالي المصروفات بالضبط وفرق الفحص صفر.</p>
-<div class="segmented" role="group" aria-label="اساس التوزيع">
+<h3>أساس توزيع المصروفات الإضافية</h3>
+<p class="hint">اختر الأساس المناسب لطبيعة الشحنة. التوزيع يقرب لاقرب قرش مع توزيع فروق التقريب، فيساوي مجموع الموزع إجمالي المصروفات بالضبط وفرق الفحص توازن (الفرق صفر).</p>
+<div class="segmented" role="group" aria-label="أساس التوزيع">
 <button type="button" data-method="value" aria-pressed="true">بالقيمة<small>حسب قيمة كل صنف بالجنيه</small></button>
 <button type="button" data-method="qty" aria-pressed="false">بالكمية<small>حسب عدد الوحدات</small></button>
 <button type="button" data-method="weight" aria-pressed="false">بالوزن<small>حسب الوزن الكلي بالكيلو</small></button>
@@ -169,7 +199,7 @@ img,svg{max-width:100%;height:auto}
 
 <section class="card" aria-labelledby="chartTitle">
 <h2 id="chartTitle">مكونات التكلفة الكلية</h2>
-<p class="hint">قيمة البضاعة مقابل كل بند مصروفات اضافية.</p>
+<p class="hint">قيمة البضاعة مقابل كل بند مصروفات إضافية.</p>
 <div class="chart-flex">
 <svg id="donut" width="190" height="190" viewBox="0 0 190 190" role="img" aria-label="رسم دائري لمكونات التكلفة الكلية"></svg>
 <div class="legend" id="legend"></div>
@@ -181,79 +211,79 @@ img,svg{max-width:100%;height:auto}
 </div>
 
 <section class="card" aria-labelledby="itemsTitle">
-<h2 id="itemsTitle">اصناف الشحنة والاستلام الجزئي</h2>
-<p class="hint">عدل اي خلية في الجدول مباشرة. الكمية المستلمة لا تتجاوز كمية الشحنة، والمتبقي يحسب بالكمية والقيمة والتكلفة النهائية بنفس تكلفة الوحدة.</p>
+<h2 id="itemsTitle">أصناف الشحنة والاستلام الجزئي</h2>
+<p class="hint">عدل أي خلية في الجدول مباشرة. الكمية المستلمة لا تتجاوز كمية الشحنة، والمتبقي يحسب بالكمية والقيمة والتكلفة النهائية بنفس تكلفة الوحدة.</p>
 <div class="row no-print">
-<button type="button" class="gold" id="addItemBtn">اضافة صنف</button>
-<div class="field"><label for="itemSearch">بحث بالكود او الاسم</label><input id="itemSearch" type="search" placeholder="ابحث هنا"></div>
+<button type="button" class="gold" id="addItemBtn">إضافة صنف</button>
+<div class="field"><label for="itemSearch">بحث بالكود أو الاسم</label><input id="itemSearch" type="search" placeholder="ابحث هنا"></div>
 </div>
 <div class="table-wrap"><table>
-<caption>توزيع المصروفات على الاصناف، <span id="methodCaption"></span></caption>
+<caption>توزيع المصروفات على الأصناف، <span id="methodCaption"></span></caption>
 <thead><tr>
 <th scope="col">الكود</th><th scope="col">اسم الصنف</th><th scope="col" class="num">الكمية</th>
 <th scope="col" class="num">سعر الوحدة بالعملة</th><th scope="col" class="num">وزن الوحدة كجم</th>
 <th scope="col" class="num">حجم الوحدة متر مكعب</th><th scope="col" class="num">المستلم</th><th scope="col" class="num">المباع من المستلم</th>
 <th scope="col" class="num">المتبقي</th><th scope="col" class="num">قيمة الصنف جنيه</th>
 <th scope="col" class="num">نسبة التوزيع</th><th scope="col" class="num">الموزع جنيه</th>
-<th scope="col" class="num">اجمالي تكلفة الصنف</th><th scope="col" class="num">تكلفة الوحدة بعد كل المصروفات</th>
-<th scope="col" class="num">قيمة الكمية التي لم تستلم بعد</th><th scope="col">كود HS ان وجد</th><th scope="col" class="num">سعر البيع جنيه</th><th scope="col" class="num">هامش البيع</th><th scope="col" class="no-print">اجراء</th>
+<th scope="col" class="num">إجمالي تكلفة الصنف</th><th scope="col" class="num">تكلفة الوحدة بعد كل المصروفات</th>
+<th scope="col" class="num">قيمة الكمية التي لم تستلم بعد</th><th scope="col">كود HS إن وجد</th><th scope="col" class="num">سعر البيع جنيه</th><th scope="col" class="num">هامش البيع</th><th scope="col" class="no-print">إجراء</th>
 </tr></thead>
 <tbody id="itemsBody"></tbody><tfoot id="itemsFoot"></tfoot>
 </table></div>
 <p class="note" id="receiptNote"></p>
-<h3>مقارنة اسس التوزيع جنب بعض</h3>
-<p class="hint">تكلفة الوحدة بعد كل المصروفات لكل صنف تحت كل اساس، لترى اثر الاختيار قبل الاعتماد. الشحن يرتبط غالبا بالوزن او الحجم، والتأمين والرسوم المرتبطة بالقيمة ترتبط غالبا بالقيمة، والاساس المعتمد هو المختار في الاعلى فقط.</p>
-<div class="table-wrap"><table class="narrow"><caption>مقارنة تكلفة الوحدة بالجنيه تحت اسس التوزيع الاربعة</caption>
+<h3>مقارنة أسس التوزيع جنبا إلى جنب</h3>
+<p class="hint">تكلفة الوحدة بعد كل المصروفات لكل صنف تحت كل أساس، لترى اثر الاختيار قبل الاعتماد. الشحن يرتبط غالبا بالوزن أو الحجم، والتأمين والرسوم المرتبطة بالقيمة ترتبط غالبا بالقيمة، والأساس المعتمد هو المختار في الاعلى فقط.</p>
+<div class="table-wrap"><table class="narrow"><caption>مقارنة تكلفة الوحدة بالجنيه تحت أسس التوزيع الأربعة</caption>
 <thead><tr><th scope="col">الكود</th><th scope="col" class="num">بالقيمة</th><th scope="col" class="num">بالكمية</th><th scope="col" class="num">بالوزن</th><th scope="col" class="num">بالحجم</th><th scope="col">المعتمد</th></tr></thead>
 <tbody id="compareBody"></tbody></table></div>
 </section>
 
 <section class="card" aria-labelledby="varianceTitle">
 <h2 id="varianceTitle">المصروفات المتوقعة والفعلية ورسوم تأخير الحاوية والهامش المستهدف</h2>
-<p class="hint">اكتب المصروفات الاضافية التي تتوقعها قبل وصول فواتير الشحن والتخليص، ثم قارنها بالمبلغ الفعلي. فرق التوقع يعرض مقسما بين الجزء الخاص بالبضاعة التي بيعت والجزء الخاص بالباقي في المخزن، ولا يغير تكلفة الوحدة المعروضة. رسوم تأخير الحاوية (الارضيات) تعرض وحدها ولا تدخل في تكلفة المخزون في هذه الاداة، راجع معالجتها مع محاسبك لانها قد تكون مصروف فترة لا تكلفة مخزون.</p>
+<p class="hint">اكتب المصروفات الإضافية التي تتوقعها قبل وصول فواتير الشحن والتخليص، ثم قارنها بالمبلغ الفعلي. فرق التوقع يعرض مقسما بين الجزء الخاص بالبضاعة التي بيعت والجزء الخاص بالباقي في المخزن، ولا يغير تكلفة الوحدة المعروضة. رسوم تأخير الحاوية (الأرضيات) تعرض وحدها ولا تدخل في تكلفة المخزون في هذه الأداة، راجع معالجتها مع محاسبك لانها قد تكون مصروف فترة لا تكلفة مخزون.</p>
 <div class="grid3">
-<div class="field"><label for="fEstimatedExtra">مصروفات اضافية متوقعة بالجنيه</label><input id="fEstimatedExtra" type="number" min="0" step="0.01" inputmode="decimal"></div>
+<div class="field"><label for="fEstimatedExtra">مصروفات إضافية متوقعة بالجنيه</label><input id="fEstimatedExtra" type="number" min="0" step="0.01" inputmode="decimal"></div>
 <div class="field"><label for="fTargetMargin">هامش ربح مستهدف بالمئة من سعر البيع</label><input id="fTargetMargin" type="number" min="0" max="99" step="0.5" inputmode="decimal"></div>
-<div class="field"><label for="fFreeDays">ايام السماح قبل رسوم التأخير</label><input id="fFreeDays" type="number" min="0" step="1" inputmode="numeric"></div>
+<div class="field"><label for="fFreeDays">أيام السماح قبل رسوم التأخير</label><input id="fFreeDays" type="number" min="0" step="1" inputmode="numeric"></div>
 <div class="field"><label for="fDemurrageRate">رسوم تأخير الحاوية عن اليوم بالجنيه</label><input id="fDemurrageRate" type="number" min="0" step="0.01" inputmode="decimal"></div>
-<div class="field"><label for="fDemurrageEnd">تاريخ الخروج او اعادة الحاوية ان تم</label><input id="fDemurrageEnd" type="date"></div>
-<div class="field"><label for="fDemurrageReason">سبب التأخير ان وجد</label><input id="fDemurrageReason" autocomplete="off"></div>
+<div class="field"><label for="fDemurrageEnd">تاريخ الخروج أو إعادة الحاوية ان تم</label><input id="fDemurrageEnd" type="date"></div>
+<div class="field"><label for="fDemurrageReason">سبب التأخير إن وجد</label><input id="fDemurrageReason" autocomplete="off"></div>
 </div>
-<p class="hint">المتوقع لكل بند مبلغ بالجنيه تكتبه بنفسك قبل وصول الفواتير. لا توجد في الاداة اي نسب جمركية او ضريبية جاهزة، وكل مبلغ فعلي او متوقع من ادخالك انت. اذا كتبت المتوقع لكل بند فهو المعتمد، والاجمالي المتوقع القديم يستخدم فقط اذا لم تكتب متوقع البنود.</p>
+<p class="hint">المتوقع لكل بند مبلغ بالجنيه تكتبه بنفسك قبل وصول الفواتير. لا توجد في الأداة أي نسب جمركية أو ضريبية جاهزة، وكل مبلغ فعلي أو متوقع من إدخالك انت. اذا كتبت المتوقع لكل بند فهو المعتمد، والإجمالي المتوقع القديم يستخدم فقط اذا لم تكتب متوقع البنود.</p>
 <div class="table-wrap"><table class="narrow"><caption>فرق التكلفة بند بند: المتوقع مقابل الفعلي بالجنيه</caption>
 <thead><tr><th scope="col">البند</th><th scope="col" class="num">المتوقع بالجنيه تكتبه بنفسك</th><th scope="col" class="num">الفعلي جنيه</th><th scope="col" class="num">الفرق جنيه</th><th scope="col" class="num">الفرق بالمئة</th><th scope="col">الاتجاه</th></tr></thead>
 <tbody id="varianceBody"></tbody><tfoot id="varianceFoot"></tfoot></table></div>
 <p class="note" id="varianceCheck"></p>
 <div class="check-line" id="varianceLine" role="status"></div>
 <div class="warn-line" id="demurrageLine" role="status"></div>
-<h3>اصناف تحت الهامش المستهدف</h3>
-<p class="hint">سعر مقترح فقط يعيد الصنف الى الهامش المستهدف، ولا يتغير سعر البيع وحده ابدا.</p>
+<h3>أصناف تحت الهامش المستهدف</h3>
+<p class="hint">سعر مقترح فقط يعيد الصنف إلى الهامش المستهدف، ولا يتغير سعر البيع وحده أبدا.</p>
 <div class="table-wrap"><table class="narrow"><caption>هامش كل صنف والسعر المقترح</caption>
-<thead><tr><th scope="col">الكود</th><th scope="col" class="num">تكلفة الوحدة</th><th scope="col" class="num">سعر البيع</th><th scope="col" class="num">الهامش الحالي</th><th scope="col" class="num">سعر مقترح للهدف</th><th scope="col">الحالة</th></tr></thead>
+<thead><tr><th scope="col">الكود</th><th scope="col" class="num">تكلفة الوحدة</th><th scope="col" class="num">سعر البيع</th><th scope="col" class="num">الهامش الحالي</th><th scope="col" class="num">سعر مقترح للوصول إلى الهدف</th><th scope="col">الحالة</th></tr></thead>
 <tbody id="marginBody"></tbody></table></div>
 </section>
 
 <section class="card" aria-labelledby="docsTitle">
 <h2 id="docsTitle">قائمة مستندات الشحنة ومدة التأخير</h2>
-<p class="hint">قائمة متابعة داخلية باسماء مستندات شائعة كعناوين فقط، من غير اي ادعاء تنظيمي عن ما هو مطلوب لشحنتك. عدل اسم اي مستند او اضف مستندا خاصا بك او احذف ما لا يلزمك. لكل مستند حالة منتظر او مستلم او غير مطلوب، ومسؤول، وتاريخ متوقع، وتاريخ استلام فعلي، ومرجع. غير المطلوب يستبعد من نسبة الاكتمال، ومدة التأخير تحسب للمستند المنتظر الذي فات تاريخه المتوقع.</p>
+<p class="hint">قائمة متابعة داخلية بأسماء مستندات شائعة كعناوين فقط، من غير أي ادعاء تنظيمي عن ما هو مطلوب لشحنتك. عدل اسم أي مستند أو أضف مستندا خاصا بك أو احذف ما لا يلزمك. لكل مستند حالة منتظر أو مستلم أو غير مطلوب، ومسؤول، وتاريخ متوقع، وتاريخ استلام فعلي، ومرجع. غير المطلوب يستبعد من نسبة الاكتمال، ومدة التأخير تحسب للمستند المنتظر الذي فات تاريخه المتوقع.</p>
 <div class="progress" role="progressbar" aria-label="تقدم المستندات" aria-valuemin="0" aria-valuemax="100" id="docProgressWrap"><i id="docProgress" style="width:0%"></i></div>
 <p class="note" id="docSummary"></p>
 <p class="note" id="docAging"></p>
 <div class="row no-print">
-<button type="button" class="gold" id="addDocBtn">اضافة مستند</button>
+<button type="button" class="gold" id="addDocBtn">إضافة مستند</button>
 <div class="field"><label for="docFilter">تصفية المستندات</label>
-<select id="docFilter"><option value="all">الكل</option><option value="pending">منتظر</option><option value="received">مستلم</option><option value="na">غير مطلوب</option><option value="overdue">متاخر فقط</option><option value="d0_7">متاخر 0 الى 7 ايام</option><option value="d8_30">متاخر 8 الى 30 يوم</option><option value="d31plus">متاخر اكثر من 30 يوم</option><option value="dueSoon">يستحق خلال 7 ايام</option></select></div>
+<select id="docFilter"><option value="all">الكل</option><option value="pending">منتظر</option><option value="received">مستلم</option><option value="na">غير مطلوب</option><option value="overdue">متأخر فقط</option><option value="d0_7">متأخر 0 إلى 7 أيام</option><option value="d8_30">متأخر 8 إلى 30 يوم</option><option value="d31plus">متأخر أكثر من 30 يوم</option><option value="dueSoon">يستحق خلال 7 أيام</option></select></div>
 </div>
 <div class="table-wrap"><table>
 <caption>مستندات الشحنة وحالتها ومدة تأخيرها</caption>
-<thead><tr><th scope="col">المستند</th><th scope="col">الحالة</th><th scope="col">المسؤول</th><th scope="col">التاريخ المتوقع</th><th scope="col">تاريخ الاستلام</th><th scope="col">المرجع او ملاحظة</th><th scope="col">العمر</th><th scope="col" class="no-print">اجراء</th></tr></thead>
+<thead><tr><th scope="col">المستند</th><th scope="col">الحالة</th><th scope="col">المسؤول</th><th scope="col">التاريخ المتوقع</th><th scope="col">تاريخ الاستلام</th><th scope="col">المرجع أو ملاحظة</th><th scope="col">العمر</th><th scope="col" class="no-print">إجراء</th></tr></thead>
 <tbody id="docsBody"></tbody>
 </table></div>
 </section>
 
 <section class="card" aria-labelledby="fxTitle">
 <h2 id="fxTitle">تأثير تغير سعر الصرف</h2>
-<p class="hint">ماذا يحدث لو تغير سعر الصرف صعودا او هبوطا بنفس النسبة؟ المصروفات الاضافية بالجنيه ثابتة في هذا الحساب، والمتغير هو قيمة البضاعة بالجنيه فقط.</p>
+<p class="hint">ماذا يحدث لو تغير سعر الصرف صعودا أو هبوطا بنفس النسبة؟ المصروفات الإضافية بالجنيه ثابتة في هذا الحساب، والمتغير هو قيمة البضاعة بالجنيه فقط.</p>
 <div class="field"><label for="fxPct">نسبة الحركة الافتراضية بالمئة</label><input id="fxPct" type="number" min="0" max="100" step="0.5" value="5"></div>
 <div class="table-wrap"><table class="narrow">
 <caption>اثر حركة سعر الصرف على التكلفة النهائية</caption>
@@ -263,30 +293,30 @@ img,svg{max-width:100%;height:auto}
 </section>
 
 <section class="card" aria-labelledby="payTitle">
-<h2 id="payTitle">جدول اقساط المورد والمبالغ المتأخرة</h2>
-<p class="hint">سجل كل قسط كما اتفقت عليه، مقدم او عند الشحن او عند الوصول او غيرها، بمبلغه وعملته كما هي وتاريخ استحقاقه والمدفوع منه وتاريخ الدفع. المتبقي والمتاخر ومدة التأخير تحسب لكل عملة على حدة ولا تخلط العملات. الترجمة للجنيه تتم فقط لاقساط عملة المورد وبسعر الصرف الذي ادخلته انت، واي عملة اخرى تعرض كما هي من غير اي سعر صرف مفترض.</p>
-<div class="row no-print"><button type="button" class="gold" id="addPayBtn">اضافة دفعة</button></div>
+<h2 id="payTitle">جدول أقساط المورد والمبالغ المتأخرة</h2>
+<p class="hint">سجل كل قسط كما اتفقت عليه، مقدم أو عند الشحن أو عند الوصول أو غيرها، بمبلغه وعملته كما هي وتاريخ استحقاقه والمدفوع منه وتاريخ الدفع. المتبقي والمتأخر ومدة التأخير تحسب لكل عملة على حدة ولا تخلط العملات. التحويل إلى الجنيه تتم فقط لأقساط عملة المورد وبسعر الصرف الذي أدخلته انت، وأي عملة أخرى تعرض كما هي من غير أي سعر صرف مفترض.</p>
+<div class="row no-print"><button type="button" class="gold" id="addPayBtn">إضافة دفعة</button></div>
 <div class="table-wrap"><table>
-<caption>اقساط المورد والمبلغ المتبقي ومدة التأخير</caption>
-<thead><tr><th scope="col">بيان القسط</th><th scope="col">شرط الدفع</th><th scope="col">العملة كما ادخلت</th><th scope="col" class="num">المبلغ المجدول</th><th scope="col">الاستحقاق</th><th scope="col" class="num">المدفوع</th><th scope="col">تاريخ الدفع</th><th scope="col" class="num">المتبقي</th><th scope="col" class="num">المتبقي جنيه ان امكن</th><th scope="col">الحالة والعمر</th><th scope="col" class="no-print">اجراء</th></tr></thead>
+<caption>أقساط المورد والمبلغ المتبقي ومدة التأخير</caption>
+<thead><tr><th scope="col">بيان القسط</th><th scope="col">شرط الدفع</th><th scope="col">العملة كما أدخلت</th><th scope="col" class="num">المبلغ المجدول</th><th scope="col">الاستحقاق</th><th scope="col" class="num">المدفوع</th><th scope="col">تاريخ الدفع</th><th scope="col" class="num">المتبقي</th><th scope="col" class="num">المتبقي جنيه إن أمكن</th><th scope="col">الحالة ومدة التأخير</th><th scope="col" class="no-print">إجراء</th></tr></thead>
 <tbody id="payBody"></tbody><tfoot id="payFoot"></tfoot>
 </table></div>
 <p class="note" id="payAging"></p>
 <p class="note" id="payByCurrency"></p>
 <div class="grid2">
-<div><h3>اقساط متاخرة</h3><ul class="audit" id="payOverdueList"></ul></div>
-<div><h3>اقساط قادمة</h3><ul class="audit" id="payUpcomingList"></ul></div>
+<div><h3>أقساط متأخرة</h3><ul class="audit" id="payOverdueList"></ul></div>
+<div><h3>أقساط قادمة</h3><ul class="audit" id="payUpcomingList"></ul></div>
 </div>
 </section>
 
 <section class="card" aria-labelledby="etaTitle">
-<h2 id="etaTitle">متابعة الفاتورة الالكترونية وضريبة القيمة المضافة</h2>
-<p class="hint">متابعة داخلية فقط: هل الفاتورة الالكترونية جاهزة وما مرجعها، وهل بيانات ضريبة القيمة المضافة جاهزة وسلمت لمن يراجعها.</p>
-<div class="warn-line"><b>تنبيه مهم:</b> هذه الصفحة لا ترسل ولا تقدم اي اقرار او فاتورة الى اي جهة، ولا تقدم استشارة ضريبية او جمركية. هي سجل متابعة داخلي فقط، والمراجعة والتقديم الفعلي مسؤولية الشركة ومستشارها.</div>
+<h2 id="etaTitle">متابعة الفاتورة الإلكترونية وضريبة القيمة المضافة</h2>
+<p class="hint">متابعة داخلية فقط: هل الفاتورة الإلكترونية جاهزة وما مرجعها، وهل بيانات ضريبة القيمة المضافة جاهزة وسلمت لمن يراجعها.</p>
+<div class="warn-line"><b>تنبيه مهم:</b> هذه الصفحة لا ترسل ولا تقدم أي إقرار أو فاتورة إلى أي جهة، ولا تقدم استشارة ضريبية أو جمركية. هي سجل متابعة داخلي فقط، والمراجعة والتقديم الفعلي مسؤولية الشركة ومستشارها.</div>
 <div class="grid" style="margin-top:14px">
-<div class="field"><label for="etaInvoiceStatus">حالة الفاتورة الالكترونية</label>
+<div class="field"><label for="etaInvoiceStatus">حالة الفاتورة الإلكترونية</label>
 <select id="etaInvoiceStatus"><option value="not_started">لم تبدأ</option><option value="prepared">مجهزة للمراجعة</option><option value="uploaded">مرفوعة</option><option value="accepted">مقبولة</option><option value="rejected">مرفوضة وتحتاج تصحيح</option><option value="na">غير مطلوبة</option></select></div>
-<div class="field"><label for="etaRef">مرجع الفاتورة الالكترونية</label><input id="etaRef" autocomplete="off"></div>
+<div class="field"><label for="etaRef">مرجع الفاتورة الإلكترونية</label><input id="etaRef" autocomplete="off"></div>
 <div class="field"><label for="etaVatStatus">حالة بيانات الضريبة</label>
 <select id="etaVatStatus"><option value="not_started">لم تبدأ</option><option value="prepared">مجهزة للمراجعة</option><option value="handed_over">سلمت للمراجع</option><option value="na">غير مطلوبة</option></select></div>
 <div class="field"><label for="etaVatPeriod">فترة الضريبة</label><input id="etaVatPeriod" type="month"></div>
@@ -298,7 +328,7 @@ img,svg{max-width:100%;height:auto}
 </section>
 
 <section class="card no-print" aria-labelledby="lockTitle">
-<h2 id="lockTitle">قفل شهر الشحنة وسجل الاحداث</h2>
+<h2 id="lockTitle">قفل شهر الشحنة وسجل الأحداث</h2>
 <div class="grid3">
 <div class="field"><label for="lockMonth">الشهر</label><input id="lockMonth" type="month"></div>
 <div class="field"><label for="unlockReason">سبب فك القفل</label><input id="unlockReason" placeholder="مطلوب عند فك القفل"></div>
@@ -308,8 +338,8 @@ img,svg{max-width:100%;height:auto}
 <button type="button" class="ghost" id="unlockBtn">فك قفل الشهر</button>
 </div>
 <p class="note" id="lockedNote"></p>
-<p class="note">اذا كان شهر الشحنة مقفولا تتوقف تعديلات الاصناف والمستندات والاقساط والمتابعة والاستيراد حتى يفك القفل بسبب مكتوب يسجل في سجل الاحداث.</p>
-<h3>سجل الاحداث</h3>
+<p class="note">اذا كان شهر الشحنة مقفولا تتوقف تعديلات الأصناف والمستندات والأقساط والمتابعة والاستيراد حتى يفك القفل بسبب مكتوب يسجل في سجل الأحداث.</p>
+<h3>سجل الأحداث</h3>
 <ul class="audit" id="auditList"></ul>
 </section>
 
@@ -317,23 +347,23 @@ img,svg{max-width:100%;height:auto}
 <h2 id="guideTitle">دليل الاستخدام</h2>
 <ol class="guide">
 <li>كل التواريخ في الصفحة والتقارير بصيغة يوم/شهر/سنة، مثل 29/12/2026.</li>
-<li>ابدأ فارغا وادخل بيانات الشحنة والمصروفات والاصناف، او استورد ملف Excel او CSV. الاستيراد يعرض معاينة واخطاء مرقمة بالصف قبل التطبيق، والصفوف الخاطئة تتخطى والتكرار يرفض.</li>
-<li>عناوين الاستيراد تقبل العربي او الانجليزي. للاصناف مثلا كود الصنف او code، والكمية او qty، وسعر الوحدة او unitPrice، ووزن الوحدة او weightKg، وحجم الوحدة او volumeCbm، والمستلم او receivedQty. للمستندات المستند او doc والحالة او status والمسؤول او owner والمتوقع او expectedDate وتاريخ الاستلام او receivedDate، واسم خاص في عمود label مع كلمة custom في عمود المستند. للدفعات البيان او label وشرط الدفع او term والعملة او currency والمبلغ او amountFC والاستحقاق والمدفوع او paidFC وتاريخ الدفع او paidDate.</li>
-<li>اختر اساس التوزيع المناسب، قيمة او كمية او وزن او حجم، وراجع فحص الفرق الصفري قبل اعتماد تكلفة الوحدة. جدول المقارنة يريك تكلفة الوحدة تحت الاسس الاربعة جنب بعض.</li>
-<li>سجل شرط التسليم ومرحلة الشحنة والوصول المتوقع والفعلي ومرجع ACID ان وجد، وكود HS وسعر البيع لكل صنف لترى هامش البيع. هذه متابعة داخلية ولا تحدد معاملة جمركية او ضريبية.</li>
-<li>تابع قائمة المستندات بالمسؤول والتاريخ المتوقع وتاريخ الاستلام، وعدل الاسماء او اضف مستنداتك الخاصة، وصفي المتاخر حسب عمره 0 الى 7 او 8 الى 30 او اكثر من 30 يوم وعالج الاقدم اولا. الاسماء الجاهزة عناوين متابعة فقط ولا تحدد ما هو مطلوب تنظيميا لشحنتك.</li>
-<li>سجل اقساط المورد بمبلغ كل قسط وعملته واستحقاقه والمدفوع وتاريخ الدفع، فراجع القادم والمتاخر ومدة تأخيره، وتاكد ان المجدول يساوي المدفوع زائد المتبقي لكل عملة بفرق صفر.</li>
-<li>ادخل تقدير كل بند تكلفة بالجنيه بنفسك لترى فرق كل بند واتجاهه في صالحك او ضدك وفرق الاجمالي، من غير اي نسب جاهزة في الاداة.</li>
+<li>ابدأ فارغا وأدخل بيانات الشحنة والمصروفات والأصناف، أو استورد ملف Excel أو CSV. الاستيراد يعرض معاينة وأخطاء مرقمة بالصف قبل التطبيق، والصفوف الخاطئة تتخطى والتكرار يرفض.</li>
+<li>عناوين الاستيراد تقبل العربي أو الإنجليزي. للأصناف مثلا كود الصنف أو code، والكمية أو qty، وسعر الوحدة أو unitPrice، ووزن الوحدة أو weightKg، وحجم الوحدة أو volumeCbm، والمستلم أو receivedQty. للمستندات المستند أو doc والحالة أو status والمسؤول أو owner والمتوقع أو expectedDate وتاريخ الاستلام أو receivedDate، واسم خاص في عمود label مع كلمة custom في عمود المستند. للدفعات البيان أو label وشرط الدفع أو term والعملة أو currency والمبلغ أو amountFC والاستحقاق والمدفوع أو paidFC وتاريخ الدفع أو paidDate.</li>
+<li>اختر أساس التوزيع المناسب، قيمة أو كمية أو وزن أو حجم، وراجع فحص الفرق (لازم يكون صفرا) قبل اعتماد تكلفة الوحدة. جدول المقارنة يريك تكلفة الوحدة تحت الأسس الأربعة جنبا إلى جنب.</li>
+<li>سجل شرط التسليم ومرحلة الشحنة والوصول المتوقع والفعلي ومرجع ACID إن وجد، وكود HS وسعر البيع لكل صنف لترى هامش البيع. هذه متابعة داخلية ولا تحدد معاملة جمركية أو ضريبية.</li>
+<li>تابع قائمة المستندات بالمسؤول والتاريخ المتوقع وتاريخ الاستلام، وعدل الأسماء أو أضف مستنداتك الخاصة، وصفي المتأخر حسب عمره 0 إلى 7 أو 8 إلى 30 أو أكثر من 30 يوم وعالج الأقدم أولا. الأسماء الجاهزة عناوين متابعة فقط ولا تحدد ما هو مطلوب تنظيميا لشحنتك.</li>
+<li>سجل أقساط المورد بمبلغ كل قسط وعملته واستحقاقه والمدفوع وتاريخ الدفع، فراجع القادم والمتأخر ومدة تأخيره، وتأكد ان المجدول يساوي المدفوع زائد المتبقي لكل عملة والفرق صفر.</li>
+<li>أدخل تقدير كل بند تكلفة بالجنيه بنفسك لترى فرق كل بند واتجاهه في صالحك أو ضدك وفرق الإجمالي، من غير أي نسب جاهزة في الأداة.</li>
 <li>سجل الكمية المستلمة لكل صنف عند الاستلام الجزئي، فيظهر المتبقي بالكمية والقيمة النهائية.</li>
 <li>جرب تأثير تغير سعر الصرف قبل تثبيت سعر البيع، وتذكر ان المصروفات بالجنيه ثابتة في السيناريو الافتراضي.</li>
-<li>اكتب المصروفات المتوقعة والكمية المباعة من المستلم لترى فرق التوقع والجزء الخاص بالمباع والباقي في المخزن، واكتب ايام السماح ورسوم تأخير الحاوية عن اليوم فتظهر وحدها بعيدا عن تكلفة المخزون، وحدد هامش الربح الذي تريده لترى الاصناف التي هامشها اقل منه وسعرا مقترحا لا يطبق وحده.</li>
-<li>قسم متابعة الفاتورة الالكترونية والضريبة متابعة داخلية فقط، ولا يرسل ولا يقدم شيئا ولا يغني عن مراجعة مختص.</li>
-<li>اقفل شهر الشحنة بعد الاعتماد، وفك القفل يكون بسبب مسجل. وخذ نسخة JSON احتياطية بانتظام لان البيانات في هذا المتصفح فقط.</li>
-<li>زر بيانات SAMPLE يحمل شحنة خيالية للتعلم فقط ويستبدل البيانات الحالية بعد تاكيدك، فلا تستخدمه على بيانات حقيقية الا بعد نسخة احتياطية.</li>
+<li>اكتب المصروفات المتوقعة والكمية المباعة من المستلم لترى فرق التوقع والجزء الخاص بالمباع والباقي في المخزن، واكتب أيام السماح ورسوم تأخير الحاوية عن اليوم فتظهر وحدها بعيدا عن تكلفة المخزون، وحدد هامش الربح الذي تريده لترى الأصناف التي هامشها أقل منه وسعرا مقترحا لا يطبق وحده.</li>
+<li>قسم متابعة الفاتورة الإلكترونية والضريبة متابعة داخلية فقط، ولا يرسل ولا يقدم شيئا ولا يغني عن مراجعة مختص.</li>
+<li>أقفل شهر الشحنة بعد الاعتماد، وفك القفل يكون بسبب مسجل. وخذ نسخة JSON احتياطية بانتظام لان البيانات في هذا المتصفح فقط.</li>
+<li>زر بيانات SAMPLE يحمل شحنة خيالية للتعلم فقط ويستبدل البيانات الحالية بعد تأكيدك، فلا تستخدمه على بيانات حقيقية الا بعد نسخة احتياطية.</li>
 </ol>
 </section>
 </main>
-<footer>الاصدار 4، 2026-12-29 للاستخدام الحقيقي. من اعداد احمد عزت احمد، محاسب تقارير مالية وتسوية ايرادات. بيانات SAMPLE خيالية للتعلم فقط، وبياناتك الحقيقية تبقى في متصفحك.</footer>
+<footer>الإصدار 4، 29/12/2026 للاستخدام الحقيقي. من إعداد أحمد عزت أحمد، محاسب تقارير مالية وتسوية إيرادات. بيانات SAMPLE خيالية للتعلم فقط، وبياناتك الحقيقية تبقى في متصفحك.</footer>
 <script>
 "use strict";
 /* Pure logic, also loadable headless for tests */
@@ -353,19 +383,19 @@ var COST_DEFS = [
   {key:"customs", ar:"الجمارك والرسوم", en:"Customs and duties"},
   {key:"clearance", ar:"التخليص الجمركي", en:"Clearance"},
   {key:"localTransport", ar:"النقل المحلي", en:"Local transport"},
-  {key:"otherCosts", ar:"مصروفات اخرى", en:"Other costs"}
+  {key:"otherCosts", ar:"مصروفات أخرى", en:"Other costs"}
 ];
 var METHODS = ["value","qty","weight","volume"];
 var METHOD_AR = {value:"التوزيع بالقيمة", qty:"التوزيع بالكمية", weight:"التوزيع بالوزن", volume:"التوزيع بالحجم"};
 var DOC_STATUSES = ["pending","received","na"];
 var DOC_STATUS_AR = {pending:"منتظر", received:"مستلم", na:"غير مطلوب"};
 var PAY_TERMS = ["advance","shipment","arrival","other"];
-var PAY_TERM_AR = {advance:"مقدم", shipment:"عند الشحن", arrival:"عند الوصول", other:"شرط اخر"};
+var PAY_TERM_AR = {advance:"مقدم", shipment:"عند الشحن", arrival:"عند الوصول", other:"شرط آخر"};
 var ETA_INVOICE_STATUSES = ["not_started","prepared","uploaded","accepted","rejected","na"];
 var ETA_VAT_STATUSES = ["not_started","prepared","handed_over","na"];
 var INCOTERMS = ["", "EXW", "FOB", "CFR", "CIF", "other"];
 var SHIPMENT_STAGES = ["proforma","order","loading","bl","arrival","customs","received"];
-var STAGE_AR = {proforma:"عرض سعر مبدئي", order:"امر شراء", loading:"تحميل", bl:"بوليصة شحن صادرة",
+var STAGE_AR = {proforma:"عرض سعر مبدئي", order:"أمر شراء", loading:"تحميل", bl:"بوليصة شحن صادرة",
   arrival:"وصول", customs:"تخليص جمركي", received:"استلام مخزن"};
 
 function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
@@ -538,11 +568,11 @@ function audit(state, action, detail){
 function isMonthLocked(state, month){ return !!(state && state.lockedMonths && month && state.lockedMonths[month]); }
 function guardEditable(state){
   var m = state && state.header ? str(state.header.month) : "";
-  if (m && isMonthLocked(state, m)) return "شهر الشحنة " + m + " مقفول، فك القفل بسبب اولا";
+  if (m && isMonthLocked(state, m)) return "شهر الشحنة " + m + " مقفول، فك القفل بسبب أولا";
   return "";
 }
 function lockMonth(state, month){
-  if (!isValidMonth(month)) return {ok:false, error:"شهر غير صالح، الصيغة YYYY-MM"};
+  if (!isValidMonth(month)) return {ok:false, error:"شهر الشحنة غير صالح، اكتبه بصيغة شهر/سنة مثل 12/2026"};
   if (isMonthLocked(state, month)) return {ok:false, error:"الشهر مقفول بالفعل"};
   state.lockedMonths[month] = {lockedAt:new Date().toISOString()};
   audit(state, "قفل شهر", month);
@@ -569,14 +599,14 @@ function validateItem(raw, existingCodes, selfCode){
   if (!it.name) errors.push("اسم الصنف مطلوب");
   numericErrors(raw, ["qty","unitPrice","weightKg","volumeCbm"], errors);
   if (raw.sellPriceEGP !== "" && raw.sellPriceEGP != null && (!isFinite(Number(raw.sellPriceEGP)) || Number(raw.sellPriceEGP) < 0)) errors.push("سعر البيع غير صالح");
-  if (isFinite(Number(raw.qty)) && Number(raw.qty) <= 0) errors.push("الكمية يجب ان تكون اكبر من صفر");
+  if (isFinite(Number(raw.qty)) && Number(raw.qty) <= 0) errors.push("الكمية يجب ان تكون أكبر من صفر");
   if (raw.receivedQty !== "" && raw.receivedQty != null){
     if (!isFinite(Number(raw.receivedQty)) || Number(raw.receivedQty) < 0) errors.push("الكمية المستلمة غير صالحة");
-    else if (Number(raw.receivedQty) > it.qty) errors.push("الكمية المستلمة اكبر من كمية الشحنة");
+    else if (Number(raw.receivedQty) > it.qty) errors.push("الكمية المستلمة أكبر من كمية الشحنة");
   }
   if (raw.soldQty !== "" && raw.soldQty != null){
     if (!isFinite(Number(raw.soldQty)) || Number(raw.soldQty) < 0) errors.push("الكمية المباعة غير صالحة");
-    else if (Number(raw.soldQty) > it.receivedQty) errors.push("الكمية المباعة اكبر من الكمية المستلمة");
+    else if (Number(raw.soldQty) > it.receivedQty) errors.push("الكمية المباعة أكبر من الكمية المستلمة");
   }
   if (it.code && existingCodes && existingCodes.indexOf(it.code) >= 0 && it.code !== selfCode)
     errors.push("كود مكرر: " + it.code);
@@ -587,11 +617,11 @@ function validatePayment(raw){
   if (!p.label) errors.push("بيان الدفعة مطلوب");
   if (PAY_TERMS.indexOf(raw.term) < 0 && str(raw.term)) errors.push("شرط دفع غير معروف: " + raw.term);
   numericErrors(raw, ["amountFC","paidFC"], errors);
-  if (isFinite(Number(raw.amountFC)) && Number(raw.amountFC) <= 0) errors.push("مبلغ الدفعة يجب ان يكون اكبر من صفر");
+  if (isFinite(Number(raw.amountFC)) && Number(raw.amountFC) <= 0) errors.push("مبلغ الدفعة يجب ان يكون أكبر من صفر");
   if (isFinite(Number(raw.paidFC)) && isFinite(Number(raw.amountFC)) && Number(raw.paidFC) > Number(raw.amountFC))
-    errors.push("المدفوع اكبر من مبلغ الدفعة");
+    errors.push("المدفوع أكبر من مبلغ الدفعة");
   if (!isValidDateStr(p.dueDate)) errors.push("تاريخ استحقاق الدفعة غير صالح");
-  if (p.currency && !/^[A-Z]{3}$/.test(p.currency)) errors.push("عملة الدفعة يجب ان تكون ثلاثة احرف كما ادخلتها");
+  if (p.currency && !/^[A-Z]{3}$/.test(p.currency)) errors.push("عملة الدفعة يجب ان تكون ثلاثة احرف كما أدخلتها");
   if (p.paidDate && !isValidDateStr(p.paidDate)) errors.push("تاريخ الدفع غير صالح");
   if (p.paidDate && !(p.paidFC > 0)) errors.push("تاريخ دفع من غير مبلغ مدفوع");
   return errors;
@@ -632,18 +662,18 @@ function validateHeader(raw){
     });
   if (raw.targetMarginPct != null && raw.targetMarginPct !== "" &&
       (!isFinite(Number(raw.targetMarginPct)) || Number(raw.targetMarginPct) < 0 || Number(raw.targetMarginPct) >= 100))
-    errors.push("هامش الربح المستهدف يجب ان يكون من صفر الى اقل من 100 بالمئة");
+    errors.push("هامش الربح المستهدف يجب ان يكون من صفر إلى أقل من 100 بالمئة");
   if (h.demurrageEndDate && !isValidDateStr(h.demurrageEndDate)) errors.push("تاريخ خروج الحاوية غير صالح");
   return errors;
 }
 function validateEta(raw){
   var errors = [], e = normalizeEta(raw);
-  if (ETA_INVOICE_STATUSES.indexOf(raw.invoiceStatus) < 0 && str(raw.invoiceStatus)) errors.push("حالة فاتورة الكترونية غير معروفة");
+  if (ETA_INVOICE_STATUSES.indexOf(raw.invoiceStatus) < 0 && str(raw.invoiceStatus)) errors.push("حالة فاتورة إلكترونية غير معروفة");
   if (ETA_VAT_STATUSES.indexOf(raw.vatStatus) < 0 && str(raw.vatStatus)) errors.push("حالة بيانات الضريبة غير معروفة");
   if (e.vatPeriod && !isValidMonth(e.vatPeriod)) errors.push("فترة الضريبة غير صالحة");
   if (e.dueDate && !isValidDateStr(e.dueDate)) errors.push("الموعد الداخلي غير صالح");
   if ((e.invoiceStatus === "uploaded" || e.invoiceStatus === "accepted") && !e.reference)
-    errors.push("الفاتورة المرفوعة او المقبولة تحتاج مرجعا");
+    errors.push("الفاتورة المرفوعة أو المقبولة تحتاج مرجعا");
   return errors;
 }
 function makeBackup(state){
@@ -651,13 +681,13 @@ function makeBackup(state){
 }
 function restoreBackup(obj){
   if (!obj || typeof obj !== "object" || obj.app !== APP_ID)
-    throw new Error("ملف غريب: ليست نسخة احتياطية من هذا التطبيق");
+    throw new Error("هذا الملف ليس نسخة احتياطية من هذا التطبيق");
   if (!obj.state || !Array.isArray(obj.state.items) || !Array.isArray(obj.state.docs) || !Array.isArray(obj.state.payments))
     throw new Error("نسخة غير صالحة: قوائم الشحنة ناقصة");
   var st = migrateState(obj.state), seen = [], i, errs;
   errs = validateHeader(obj.state.header || {});
   if (errs.length) throw new Error("بيانات شحنة غير صالحة في النسخة: " + errs.join("؛ "));
-  if (obj.state.method && METHODS.indexOf(obj.state.method) < 0) throw new Error("اساس توزيع غير معروف في النسخة");
+  if (obj.state.method && METHODS.indexOf(obj.state.method) < 0) throw new Error("أساس توزيع غير معروف في النسخة");
   for (i = 0; i < st.items.length; i++){
     errs = validateItem(st.items[i], seen);
     if (errs.length) throw new Error("صنف غير صالح في النسخة (" + (st.items[i].code || i + 1) + "): " + errs.join("؛ "));
@@ -783,9 +813,9 @@ function docsCompletion(docs, todayStr){
     pct:applicable.length ? received / applicable.length * 100 : 100};
 }
 var DOC_AGING_BUCKETS = [
-  {key:"d0_7", ar:"متاخر 0 الى 7 ايام", min:1, max:7},
-  {key:"d8_30", ar:"متاخر 8 الى 30 يوم", min:8, max:30},
-  {key:"d31plus", ar:"متاخر اكثر من 30 يوم", min:31, max:Infinity}
+  {key:"d0_7", ar:"متأخر 0 إلى 7 أيام", min:1, max:7},
+  {key:"d8_30", ar:"متأخر 8 إلى 30 يوم", min:8, max:30},
+  {key:"d31plus", ar:"متأخر أكثر من 30 يوم", min:31, max:Infinity}
 ];
 function docAgingBucket(overdueDays){
   if (!(overdueDays > 0)) return "";
@@ -923,7 +953,7 @@ function costVariance(header, items, method){
     var est = num(h.estimatedCosts[c.key]);
     lines.push(line(c.key, c.ar, est, num(h[c.key]), !legacyMode && est > 0, !legacyMode));
   });
-  if (legacyMode) lines.push(line("extraLegacy", "المصروفات الاضافية اجمالي تقدير سابق غير موزع على بنود",
+  if (legacyMode) lines.push(line("extraLegacy", "المصروفات الإضافية إجمالي تقدير سابق غير موزع على بنود",
     h.estimatedExtraEGP, r.extraCosts, true, true));
   var included = lines.filter(function(l){ return l.included; });
   var estTotal = round2(included.reduce(function(s,l){ return s + l.estimated; }, 0));
@@ -1005,18 +1035,18 @@ function fxSensitivity(header, items, method, pct){
 function etaSummary(eta){
   var e = normalizeEta(eta || {});
   var points = [
-    {label:"الفاتورة الالكترونية مجهزة او مرفوعة او مقبولة او غير مطلوبة",
+    {label:"الفاتورة الإلكترونية مجهزة أو مرفوعة أو مقبولة أو غير مطلوبة",
      done:["prepared","uploaded","accepted","na"].indexOf(e.invoiceStatus) >= 0},
-    {label:"مرجع الفاتورة مسجل عند الرفع او القبول",
+    {label:"مرجع الفاتورة مسجل عند الرفع أو القبول",
      done:!(e.invoiceStatus === "uploaded" || e.invoiceStatus === "accepted") || !!e.reference},
-    {label:"بيانات الضريبة مجهزة او مسلمة للمراجع او غير مطلوبة",
+    {label:"بيانات الضريبة مجهزة أو مسلمة للمراجع أو غير مطلوبة",
      done:["prepared","handed_over","na"].indexOf(e.vatStatus) >= 0},
     {label:"المسؤول عن المتابعة محدد", done:!!e.owner},
     {label:"موعد داخلي للمتابعة محدد", done:!!e.dueDate}
   ];
   var done = points.filter(function(x){ return x.done; }).length;
   return {points:points, done:done, total:points.length, pct:done / points.length * 100,
-    disclaimer:"متابعة داخلية فقط، لا ارسال ولا تقديم ولا استشارة ضريبية"};
+    disclaimer:"متابعة داخلية فقط، لا إرسال ولا تقديم ولا استشارة ضريبية"};
 }
 
 /* CSV and import */
@@ -1053,7 +1083,7 @@ function parseCsvRows(text){
   return rows.filter(function(r){ return r.some(function(c){ return String(c).trim() !== ""; }); });
 }
 function normHeader(h){
-  return String(h == null ? "" : h).trim().toLowerCase().replace(/[_\-\s\/]+/g,"").replace(/[()]/g,"");
+  return String(h == null ? "" : h).trim().toLowerCase().replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[_\-\s\/]+/g,"").replace(/[()]/g,"");
 }
 var HEADER_MAPS = {
   items:{}, docs:{}, payments:{}
@@ -1072,7 +1102,7 @@ var HEADER_MAPS = {
  ["docs","status",["status","الحالة","الحاله"]],
  ["docs","owner",["owner","المسؤول","المسئول"]],
  ["docs","dueDate",["duedate","due","الاستحقاق","تاريخ الاستحقاق"]],
- ["docs","reference",["reference","ref","note","المرجع","ملاحظة","المرجع او ملاحظة"]],
+ ["docs","reference",["reference","ref","note","المرجع","ملاحظة","المرجع أو ملاحظة"]],
  ["docs","labelAr",["labelar","label","doclabel","اسم خاص","اسم المستند الخاص","اسم المستند"]],
  ["docs","expectedDate",["expecteddate","expected","التاريخ المتوقع","المتوقع","التاريخ المتوقع يوم شهر سنة"]],
  ["docs","receivedDate",["receiveddate","received","تاريخ الاستلام","الاستلام","تاريخ الاستلام يوم شهر سنة"]],
@@ -1081,7 +1111,7 @@ var HEADER_MAPS = {
  ["payments","amountFC",["amountfc","amount","المبلغ","المبلغ بالعملة","المبلغ المجدول"]],
  ["payments","dueDate",["duedate","due","الاستحقاق","تاريخ الاستحقاق","الاستحقاق يوم شهر سنة"]],
  ["payments","paidFC",["paidfc","paid","المدفوع","المدفوع بالعملة"]],
- ["payments","currency",["currency","العملة","عملة الدفعة","العملة كما ادخلت"]],
+ ["payments","currency",["currency","العملة","عملة الدفعة","العملة كما أدخلت"]],
  ["payments","paidDate",["paiddate","تاريخ الدفع","الدفع","تاريخ الدفع يوم شهر سنة"]]
 ].forEach(function(t){
   t[2].forEach(function(alias){ HEADER_MAPS[t[0]][normHeader(alias)] = t[1]; });
@@ -1109,7 +1139,7 @@ var PAY_TERM_ALIASES = {advance:"advance",shipment:"shipment",arrival:"arrival",
 PAY_TERM_ALIASES[normHeader("مقدم")] = "advance";
 PAY_TERM_ALIASES[normHeader("عند الشحن")] = "shipment";
 PAY_TERM_ALIASES[normHeader("عند الوصول")] = "arrival";
-PAY_TERM_ALIASES[normHeader("شرط اخر")] = "other";
+PAY_TERM_ALIASES[normHeader("شرط آخر")] = "other";
 
 function importPreview(rows, entity, existing){
   entity = ["items","docs","payments"].indexOf(entity) >= 0 ? entity : "items";
@@ -1122,8 +1152,8 @@ function importPreview(rows, entity, existing){
   var required = entity === "items" ? ["code","name","qty","unitPrice"]
     : entity === "docs" ? ["key","status"] : ["label","amountFC","dueDate"];
   var missing = required.filter(function(f){ return idx[f] == null; });
-  if (missing.length) throw new Error("اعمدة مطلوبة غير موجودة: " + missing.join(", ") +
-    " (تقبل العناوين بالعربي او الانجليزي)");
+  if (missing.length) throw new Error("أعمدة مطلوبة غير موجودة: " + missing.join(", ") +
+    " (تقبل العناوين بالعربي أو الإنجليزي)");
   function cell(r, f){ return idx[f] == null ? "" : str(r[idx[f]]); }
   var accepted = [], rejected = [];
   var seenCodes = entity === "items" ? (existing || []).map(function(x){ return x.code; }) : [];
@@ -1132,7 +1162,7 @@ function importPreview(rows, entity, existing){
   for (var i = 1; i < rows.length; i++){
     var r = rows[i], rowNo = i + 1, errors = [], raw = {}, obj = null;
     var firstCell = str(r[0]);
-    if (/^(الاجمالي|اجمالي عملة|عدد متاخر|اجمالي المتاخر|متاخر عدد الاقساط|قادم عدد الاقساط|فحص |تنبيه$)/.test(firstCell)) continue;
+    if (/^(الإجمالي|إجمالي عملة|عدد متأخر|إجمالي المتأخر|متأخر عدد الأقساط|قادم عدد الأقساط|فحص |تنبيه$)/.test(firstCell)) continue;
     if (entity === "items"){
       raw = {code:cell(r,"code"), name:cell(r,"name"), hsCode:cell(r,"hsCode")};
       ["qty","unitPrice","weightKg","volumeCbm","receivedQty","soldQty","sellPriceEGP"].forEach(function(f){
@@ -1207,9 +1237,9 @@ function buildExcelXml(sheets, dateStr){
       out += '<Column ss:Width="' + (w * 7.5) + '"/>';
     }
     out += '<Row ss:Height="26"><Cell ss:MergeAcross="' + (cols - 1) + '" ss:StyleID="title"><Data ss:Type="String">' +
-      escXml("متتبع تكلفة الشحنة المستوردة، " + sh.name) + "</Data></Cell></Row>";
+      escXml("متابعة تكلفة الشحنة المستوردة، " + sh.name) + "</Data></Cell></Row>";
     out += '<Row><Cell ss:MergeAcross="' + (cols - 1) + '" ss:StyleID="sub"><Data ss:Type="String">' +
-      escXml((dateStr || "") + " | الاصدار 4، 29/12/2026 | Ahmed Ezzat Ahmed") + "</Data></Cell></Row>";
+      escXml((dateStr || "") + " | الإصدار 4، 29/12/2026 | Ahmed Ezzat Ahmed") + "</Data></Cell></Row>";
     out += '<Row ss:Height="30">' + sh.headers.map(function(h){
       return '<Cell ss:StyleID="head"><Data ss:Type="String">' + escXml(h) + "</Data></Cell>";
     }).join("") + "</Row>";
@@ -1281,55 +1311,55 @@ function buildExportSheets(state, today){
       ["مرحلة الشحنة", STAGE_AR[state.header.stage]], ["الوصول المتوقع يوم/شهر/سنة", fmtDateDMY(state.header.expectedArrival)],
       ["الوصول الفعلي يوم/شهر/سنة", fmtDateDMY(state.header.actualArrival)], ["مرجع ACID", state.header.acidRef],
       ["العملة", state.header.currency],
-      ["سعر الصرف", state.header.fxRate], ["اساس التوزيع", METHOD_AR[state.method]],
+      ["سعر الصرف", state.header.fxRate], ["أساس التوزيع", METHOD_AR[state.method]],
       ["قيمة البضاعة بالعملة", r.goodsFC], ["قيمة البضاعة جنيه", r.goodsEGP],
-      ["المصروفات الاضافية جنيه", r.extraCosts], ["الموزع جنيه", r.allocatedSum],
+      ["المصروفات الإضافية جنيه", r.extraCosts], ["الموزع جنيه", r.allocatedSum],
       ["فرق التوزيع", r.allocationDifference], ["التكلفة النهائية جنيه", r.landedTotal],
       ["متبقي الاستلام وحدات", r.remainingUnits], ["قيمة الكمية التي لم تستلم بعد", r.remainingLanded],
-      ["اكتمال المستندات بالمئة", round2(d.pct)], ["مستندات متاخرة", d.overdue],
-      ["متبقي اقساط المورد بالعملة", pay.remainingFC], ["متبقي الاقساط جنيه", pay.remainingEGP]
+      ["اكتمال المستندات بالمئة", round2(d.pct)], ["مستندات متأخرة", d.overdue],
+      ["متبقي أقساط المورد بالعملة", pay.remainingFC], ["متبقي الأقساط جنيه", pay.remainingEGP]
     ]},
-    {name:"الاصناف", headers:["الكود","اسم الصنف","الكمية","سعر الوحدة بالعملة","وزن الوحدة كجم","حجم الوحدة متر مكعب","المستلم","المباع من المستلم","الكمية التي لم تستلم","قيمة الصنف جنيه","نسبة التوزيع بالمئة","الموزع جنيه","اجمالي تكلفة الصنف","تكلفة الوحدة بعد كل المصروفات","قيمة الكمية التي لم تستلم بعد","كود HS","سعر البيع جنيه","هامش البيع بالمئة"],
+    {name:"الأصناف", headers:["الكود","اسم الصنف","الكمية","سعر الوحدة بالعملة","وزن الوحدة كجم","حجم الوحدة متر مكعب","المستلم","المباع من المستلم","الكمية التي لم تستلم","قيمة الصنف جنيه","نسبة التوزيع بالمئة","الموزع جنيه","إجمالي تكلفة الصنف","تكلفة الوحدة بعد كل المصروفات","قيمة الكمية التي لم تستلم بعد","كود HS","سعر البيع جنيه","هامش البيع بالمئة"],
      rows:r.lines.map(function(l){ return [l.code,l.name,l.qty,l.unitPrice,l.weightKg,l.volumeCbm,l.receivedQty,l.soldQty,l.remainingQty,l.valueEGP,round2(l.share*100),l.allocated,l.landedTotal,l.landedUnit,l.remainingLanded,l.hsCode,l.sellPriceEGP,l.marginPct === null ? "" : l.marginPct]; })
-       .concat([["الاجمالي","",r.unitsCount,"",r.totalWeightKg,r.totalVolumeCbm,r.receivedUnits,r.soldUnits,r.remainingUnits,r.goodsEGP,100,r.allocatedSum,r.landedTotal,"",r.remainingLanded,"","",""]]),
+       .concat([["الإجمالي","",r.unitsCount,"",r.totalWeightKg,r.totalVolumeCbm,r.receivedUnits,r.soldUnits,r.remainingUnits,r.goodsEGP,100,r.allocatedSum,r.landedTotal,"",r.remainingLanded,"","",""]]),
      totalRow:r.lines.length},
-    {name:"المستندات ومدة التأخير", headers:["مفتاح المستند","اسم المستند","Document","الحالة","المسؤول","التاريخ المتوقع يوم/شهر/سنة","تاريخ الاستلام يوم/شهر/سنة","المرجع او ملاحظة","ايام التأخير","فئة مدة التأخير","يستحق خلال ايام"],
+    {name:"المستندات ومدة التأخير", headers:["مفتاح المستند","اسم المستند","Document","الحالة","المسؤول","التاريخ المتوقع يوم/شهر/سنة","تاريخ الاستلام يوم/شهر/سنة","المرجع أو ملاحظة","أيام التأخير","فئة مدة التأخير","الأيام حتى الاستحقاق"],
      rows:docAge.lines.map(function(l){
-       var bucketAr = {d0_7:"متاخر 0 الى 7 ايام", d8_30:"متاخر 8 الى 30 يوم", d31plus:"متاخر اكثر من 30 يوم"};
+       var bucketAr = {d0_7:"متأخر 0 إلى 7 أيام", d8_30:"متأخر 8 إلى 30 يوم", d31plus:"متأخر أكثر من 30 يوم"};
        return [l.key, l.labelAr, l.labelEn, DOC_STATUS_AR[l.status], l.owner, fmtDateDMY(l.expectedDate), fmtDateDMY(l.receivedDate),
          l.reference, l.overdueDays, bucketAr[l.bucket] || "", l.dueInDays === null ? "" : l.dueInDays];
      }).concat([
-       ["عدد متاخر 0 الى 7 ايام","","","","","","","",docAge.buckets.d0_7,"",""],
-       ["عدد متاخر 8 الى 30 يوم","","","","","","","",docAge.buckets.d8_30,"",""],
-       ["عدد متاخر اكثر من 30 يوم","","","","","","","",docAge.buckets.d31plus,"",""],
-       ["اجمالي المتاخر وفحص مدد التأخير","","","","","","","",docAge.overdueCount,docAge.overdueCheck,""]
+       ["عدد متأخر 0 إلى 7 أيام","","","","","","","",docAge.buckets.d0_7,"",""],
+       ["عدد متأخر 8 إلى 30 يوم","","","","","","","",docAge.buckets.d8_30,"",""],
+       ["عدد متأخر أكثر من 30 يوم","","","","","","","",docAge.buckets.d31plus,"",""],
+       ["إجمالي المتأخر وفحص مدد التأخير","","","","","","","",docAge.overdueCount,docAge.overdueCheck,""]
      ]),
      totalRow:docAge.lines.length + 3},
-    {name:"فرق التكلفة بند بند", headers:["البند","المتوقع بالجنيه تكتبه بنفسك","الفعلي جنيه","الفرق جنيه","الفرق بالمئة","الاتجاه","داخل في الاجمالي"],
+    {name:"فرق التكلفة بند بند", headers:["البند","المتوقع بالجنيه تكتبه بنفسك","الفعلي جنيه","الفرق جنيه","الفرق بالمئة","الاتجاه","داخل في الإجمالي"],
      rows:cv.lines.map(function(l){
-       var dirAr = {favorable:"في صالحك", unfavorable:"ضدك", on:"عند التقدير", none:"لا تقدير بند"};
+       var dirAr = {favorable:"في صالحك", unfavorable:"ضدك", on:"مساو للتقدير", none:"لا يوجد تقدير لهذا البند"};
        return [l.label, l.estimated, l.actual, l.variance === null ? "" : l.variance,
          l.variancePct === null ? "" : l.variancePct, dirAr[l.direction], l.included ? "نعم" : "تفصيل فقط"];
      }).concat([
        ["التكلفة الكلية للشحنة", cv.estimatedTotal, cv.actualTotal, cv.varianceTotal,
-        cv.variancePct === null ? "" : cv.variancePct, cv.direction === "favorable" ? "في صالحك" : cv.direction === "unfavorable" ? "ضدك" : "عند التقدير", ""],
-       ["فحص مجموع فروق البنود ناقص فرق الاجمالي", "", "", cv.componentCheck, "", "", ""],
+        cv.variancePct === null ? "" : cv.variancePct, cv.direction === "favorable" ? "في صالحك" : cv.direction === "unfavorable" ? "ضدك" : "مساو للتقدير", ""],
+       ["فحص مجموع فروق البنود ناقص فرق الإجمالي", "", "", cv.componentCheck, "", "", ""],
        ["فحص الفعلي ناقص البضاعة والمصروفات", "", "", cv.actualCheck, "", "", ""],
        ["التكلفة النهائية المعروضة ناقص فعلي البنود", "", "", cv.landedCheck, "", "", ""],
-       ["تنبيه", "كل تقدير مبلغ يدخله المستخدم، لا نسب جمركية او ضريبية جاهزة في الاداة", "", "", "", "", ""]
+       ["تنبيه", "كل تقدير مبلغ يدخله المستخدم، لا نسب جمركية أو ضريبية جاهزة في الأداة", "", "", "", "", ""]
      ]),
      totalRow:cv.lines.length},
-    {name:"جدول اقساط المورد", headers:["بيان القسط","شرط الدفع","العملة كما ادخلت","المبلغ المجدول","الاستحقاق يوم/شهر/سنة","المدفوع","تاريخ الدفع يوم/شهر/سنة","المتبقي","المتبقي جنيه ان امكن","الحالة","ايام التأخير"],
+    {name:"جدول أقساط المورد", headers:["بيان القسط","شرط الدفع","العملة كما أدخلت","المبلغ المجدول","الاستحقاق يوم/شهر/سنة","المدفوع","تاريخ الدفع يوم/شهر/سنة","المتبقي","المتبقي جنيه إن أمكن","الحالة","أيام التأخير"],
      rows:pay.lines.map(function(l){
-       var detailAr = {paid:"مسدد", partial_overdue:"مدفوع جزئيا ومتاخر", partial_upcoming:"مدفوع جزئيا وقادم", overdue:"متاخر", upcoming:"قادم"};
+       var detailAr = {paid:"مسدد", partial_overdue:"مدفوع جزئيا ومتأخر", partial_upcoming:"مدفوع جزئيا وقادم", overdue:"متأخر", upcoming:"قادم"};
        return [l.label,PAY_TERM_AR[l.term],l.currency,l.amountFC,fmtDateDMY(l.dueDate),l.paidFC,fmtDateDMY(l.paidDate),l.remainingFC,
-         l.remainingEGP === null ? "عملة اخرى، لا تحويل" : l.remainingEGP, detailAr[l.detailStatus], l.ageDays];
+         l.remainingEGP === null ? "عملة أخرى، لا تحويل" : l.remainingEGP, detailAr[l.detailStatus], l.ageDays];
      }).concat(sched.byCurrency.map(function(g){
-       return ["اجمالي عملة " + g.currency,"",g.currency,g.scheduled,"",g.paid,"",g.remaining,"",
+       return ["إجمالي عملة " + g.currency,"",g.currency,g.scheduled,"",g.paid,"",g.remaining,"",
          "فحص المجدول ناقص المدفوع والمتبقي " + g.check,""];
      })).concat([
-       ["متاخر عدد الاقساط","","",sched.overdue.length,"","","","","","",""],
-       ["قادم عدد الاقساط","","",sched.upcoming.length,"","","","","","",""]
+       ["متأخر عدد الأقساط","","",sched.overdue.length,"","","","","","",""],
+       ["قادم عدد الأقساط","","",sched.upcoming.length,"","","","","","",""]
      ]),
      totalRow:pay.lines.length},
     {name:"تأثير تغير سعر الصرف", headers:["السيناريو","سعر الصرف","قيمة البضاعة جنيه","المصروفات جنيه","النهائي جنيه","الفرق عن الحالي"],
@@ -1339,17 +1369,17 @@ function buildExportSheets(state, today){
       ["فرق التوقع جنيه", ev.variance], ["فرق التوقع بالمئة", ev.variancePct === null ? "" : ev.variancePct],
       ["الجزء الخاص بالبضاعة المباعة من الفرق جنيه", ev.varianceToCogs], ["الجزء الخاص بالباقي في المخزن من الفرق جنيه", ev.varianceToInventory],
       ["فحص تقسيم الفرق", ev.splitCheck], ["وحدات مباعة", ev.soldUnits], ["وحدات بالمخزن", ev.onHandUnits],
-      ["ايام السماح قبل رسوم التأخير", dm.freeDays], ["ايام ارضيات محسوبة", dm.chargeableDays],
+      ["أيام السماح قبل رسوم التأخير", dm.freeDays], ["أيام أرضيات محسوبة", dm.chargeableDays],
       ["مبلغ رسوم تأخير الحاوية جنيه وحدها بعيدا عن تكلفة المخزون", dm.amountEGP], ["سبب التأخير", dm.reason],
-      ["هامش مستهدف بالمئة", ma.targetMarginPct], ["اصناف تحت الهدف", ma.belowCount]
-    ].concat(ma.lines.map(function(x){ return ["هامش " + x.code, x.marginPct === null ? "غير مسعر" : x.marginPct,
+      ["هامش مستهدف بالمئة", ma.targetMarginPct], ["أصناف أقل من الهدف", ma.belowCount]
+    ].concat(ma.lines.map(function(x){ return ["هامش " + x.code, x.marginPct === null ? "بدون سعر بيع" : x.marginPct,
       ]; }))},
     {name:"متابعة الفاتورة والضريبة", headers:["البند","القيمة"], rows:[
-      ["حالة الفاتورة الالكترونية", state.eta.invoiceStatus], ["مرجع الفاتورة", state.eta.reference],
+      ["حالة الفاتورة الإلكترونية", state.eta.invoiceStatus], ["مرجع الفاتورة", state.eta.reference],
       ["حالة بيانات الضريبة", state.eta.vatStatus], ["فترة الضريبة", state.eta.vatPeriod],
       ["المسؤول", state.eta.owner], ["الموعد الداخلي يوم/شهر/سنة", fmtDateDMY(state.eta.dueDate)],
       ["ملاحظات", state.eta.notes],
-      ["تنبيه", "متابعة داخلية فقط، لا ارسال ولا تقديم ولا استشارة ضريبية"]
+      ["تنبيه", "متابعة داخلية فقط، لا إرسال ولا تقديم ولا استشارة ضريبية"]
     ]}
   ];
   return sheets;
@@ -1393,7 +1423,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
       var old = window.localStorage.getItem(OLD_KEY) || window.localStorage.getItem(OLDER_KEY) || window.localStorage.getItem(OLDEST_KEY);
       if (old){
         var migrated = migrateState(JSON.parse(old));
-        audit(migrated, "ترحيل بيانات", "نقلت بيانات اصدار سابق الى الاصدار 4 وحفظت كما هي مع قائمة مستندات واقساط محدثة");
+        audit(migrated, "ترحيل بيانات", "نقلت بيانات إصدار سابق إلى الإصدار 4 وحفظت كما هي مع قائمة مستندات وأقساط محدثة");
         return migrated;
       }
     }catch(e){ /* storage unavailable, start empty */ }
@@ -1474,7 +1504,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     (state.header.incoterm ? "<span>شرط التسليم: <b>" + esc(state.header.incoterm) + "</b></span>" : "") +
     (state.header.acidRef ? "<span>ACID: <b>" + esc(state.header.acidRef) + "</b></span>" : "") +
     (stageDelayDays(state.header, todayStr()) !== null && stageDelayDays(state.header, todayStr()) > 0
-      ? "<span>تاخير وصول: <b>" + stageDelayDays(state.header, todayStr()) + " يوم</b></span>" : "") +
+      ? "<span>تأخير وصول: <b>" + stageDelayDays(state.header, todayStr()) + " يوم</b></span>" : "") +
     (state.header.expectedArrival ? "<span>الوصول المتوقع: <b>" + fmtDateDMY(state.header.expectedArrival) + "</b></span>" : "") +
       (state.header.actualArrival ? "<span>الوصول الفعلي: <b>" + fmtDateDMY(state.header.actualArrival) + "</b></span>" : "") +
       (locked() ? "<span><b>الشهر مقفول</b></span>" : "");
@@ -1483,18 +1513,18 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
   $("kpiExtra").textContent = fmt(r.extraCosts) + " جنيه";
   $("kpiExtraPct").textContent = r.extraPctOfGoods.toFixed(1) + "% من قيمة البضاعة، فرق التوزيع " + fmt(r.allocationDifference);
   $("kpiDocs").textContent = d.pct.toFixed(0) + "%";
-  $("kpiDocsSub").textContent = d.received + " مستلم من " + d.applicable + " مطلوب، متاخر " + d.overdue;
+  $("kpiDocsSub").textContent = d.received + " مستلم من " + d.applicable + " مطلوب، متأخر " + d.overdue;
   $("kpiPay").textContent = fmt(pay.remainingFC) + " " + cur;
   $("kpiReceipt").textContent = "المتبقي جنيه بسعر اليوم: " + fmt(pay.remainingEGP) +
     "، متبقي الاستلام " + fmt(r.remainingUnits, 0) + " وحدة";
-  $("extraTotalLine").innerHTML = "اجمالي المصروفات الاضافية التي توزع على الاصناف: <b>" + fmt(r.extraCosts) + " جنيه</b>";
+  $("extraTotalLine").innerHTML = "إجمالي المصروفات الإضافية التي توزع على الأصناف: <b>" + fmt(r.extraCosts) + " جنيه</b>";
   $("methodCaption").textContent = METHOD_AR[state.method];
   var ok = Math.abs(r.allocationDifference) < 0.005 && (r.extraCosts === 0 || r.allocatedSum > 0);
   var check = $("allocCheck");
   check.className = "check-line" + (ok ? "" : " bad");
   check.innerHTML = ok
-    ? "فحص التوزيع: مجموع الموزع <b>" + fmt(r.allocatedSum) + "</b> جنيه يساوي المصروفات الاضافية، الفرق <b>0.00</b>."
-    : "تنبيه: فرق التوزيع <b>" + fmt(r.allocationDifference) + "</b> جنيه. اساس التوزيع المختار قد يكون صفرا، راجع القيم او الاوزان او الاحجام.";
+    ? "فحص التوزيع: مجموع الموزع <b>" + fmt(r.allocatedSum) + "</b> جنيه يساوي المصروفات الإضافية، الفرق <b>0.00</b>."
+    : "تنبيه: فرق التوزيع <b>" + fmt(r.allocationDifference) + "</b> جنيه. أساس التوزيع المختار قد يكون صفرا، راجع القيم أو الأوزان أو الأحجام.";
   renderChart(r); renderAllocBars(r); renderItems(r); renderVariance(r); renderDocs(d); renderFx(); renderPayments(pay); renderEta(); renderLock();
   applyLockUi();
     }
@@ -1521,7 +1551,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     return '<div><span class="dot" style="background:' + COLORS[i % COLORS.length] + '"></span>' +
       esc(p.label) + "<b>" + fmt(p.value) + "</b><span class='pill na'>" +
       (total > 0 ? (p.value / total * 100).toFixed(1) : "0.0") + "%</span></div>";
-  }).join("") : '<p class="hint">ادخل قيما لعرض تركيب التكلفة.</p>';
+  }).join("") : '<p class="hint">أدخل قيما لعرض تركيب التكلفة.</p>';
     }
     function renderAllocBars(r){
   var sorted = r.lines.slice().sort(function(a,b){ return b.allocated - a.allocated; });
@@ -1530,7 +1560,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     return '<div class="alloc-row"><span><b>' + esc(l.code) + "</b> " + esc(l.name) + "</span>" +
       '<span class="alloc-track"><i style="width:' + (max > 0 ? l.allocated / max * 100 : 0) + '%"></i></span>' +
       "<span><b>" + fmt(l.allocated) + "</b> جنيه، " + (l.share * 100).toFixed(1) + "%</span></div>";
-  }).join("") : '<p class="hint">لا اصناف بعد.</p>';
+  }).join("") : '<p class="hint">لا أصناف بعد.</p>';
     }
     function itemInput(i, field, value, type, label, wide){
   return '<input type="' + type + '" value="' + esc(value) + '" data-item="' + i + '" data-field="' + field +
@@ -1560,11 +1590,11 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
       '<td class="num">' + fmt(l.remainingLanded) + "</td>" +
       "<td>" + itemInput(i,"hsCode",it.hsCode,"text","كود HS") + "</td>" +
       '<td class="num">' + itemInput(i,"sellPriceEGP",it.sellPriceEGP || "","number","سعر البيع") + "</td>" +
-      '<td class="num">' + (l.marginPct === null ? "غير مسعر" : fmt(l.marginPct,1) + "%") + "</td>" +
+      '<td class="num">' + (l.marginPct === null ? "بدون سعر بيع" : fmt(l.marginPct,1) + "%") + "</td>" +
       '<td class="no-print"><button type="button" class="danger small" data-del-item="' + i + '"' +
       (locked() ? " disabled" : "") + ">حذف</button></td></tr>";
-  }).join("") : '<tr><td colspan="19">لا اصناف في العرض الحالي. اضف صنفا او استورد ملفا، او حمل بيانات SAMPLE التجريبية للتعلم.</td></tr>';
-  $("itemsFoot").innerHTML = "<tr><td colspan='2'>الاجمالي، " + r.itemsCount + " صنف</td>" +
+  }).join("") : '<tr><td colspan="19">لا أصناف في العرض الحالي. أضف صنفا أو استورد ملفا، أو حمل بيانات SAMPLE التجريبية للتعلم.</td></tr>';
+  $("itemsFoot").innerHTML = "<tr><td colspan='2'>الإجمالي، " + r.itemsCount + " صنف</td>" +
     '<td class="num">' + fmt(r.unitsCount, 0) + "</td><td></td>" +
     '<td class="num">' + fmt(r.totalWeightKg) + " كجم</td>" +
     '<td class="num">' + fmt(r.totalVolumeCbm, 3) + "</td>" +
@@ -1583,7 +1613,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     return "<tr><td><b>" + esc(row.code) + '</b></td><td class="num">' + fmt(row.value) +
       '</td><td class="num">' + fmt(row.qty) + '</td><td class="num">' + fmt(row.weight) +
       '</td><td class="num">' + fmt(row.volume) + "</td><td>" + METHOD_AR[state.method] + "</td></tr>";
-  }).join("") : '<tr><td colspan="6">لا اصناف للمقارنة بعد.</td></tr>';
+  }).join("") : '<tr><td colspan="6">لا أصناف للمقارنة بعد.</td></tr>';
   document.querySelectorAll("[data-item]").forEach(function(inp){
     inp.addEventListener("change", function(){
       if (guardOrStatus()){ render(); return; }
@@ -1591,7 +1621,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
       candidate[inp.dataset.field] = inp.type === "number" ? inp.value : inp.value;
       var others = state.items.filter(function(_, j){ return j !== i; }).map(function(x){ return x.code; });
       var errs = validateItem(candidate, others);
-      if (errs.length){ setStatus("لم يحفظ التعديل: " + errs.join("؛ ")); render(); return; }
+      if (errs.length){ setStatus("لم يتم حفظ التعديل: " + errs.join("؛ ")); render(); return; }
       state.items[i] = normalizeItem(candidate);
       audit(state, "تعديل صنف", state.items[i].code);
       save(); render(); setStatus("حفظ تعديل الصنف " + state.items[i].code + ".");
@@ -1616,13 +1646,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
       fmt(v.varianceToCogs) + "</b> جنيه والجزء الخاص بالباقي في المخزن <b>" + fmt(v.varianceToInventory) + "</b> جنيه، فحص التقسيم <b>" + fmt(v.splitCheck) + "</b>."
     : "لم تكتب مصروفات متوقعة بعد، اكتبها قبل وصول الفواتير لترى الفرق عند وصول الفعلي.";
   $("demurrageLine").innerHTML = dm.started
-    ? "رسوم تأخير الحاوية وحدها بعيدا عن تكلفة المخزون: من الوصول الفعلي الى " + esc(fmtDateDMY(dm.endDate)) + " مر <b>" + dm.elapsedDays +
-      "</b> يوم، سماح <b>" + dm.freeDays + "</b> يوم، ايام محسوبة <b>" + dm.chargeableDays + "</b> بمبلغ <b>" +
+    ? "رسوم تأخير الحاوية وحدها بعيدا عن تكلفة المخزون: من الوصول الفعلي إلى " + esc(fmtDateDMY(dm.endDate)) + " مر <b>" + dm.elapsedDays +
+      "</b> يوم، سماح <b>" + dm.freeDays + "</b> يوم، أيام محسوبة <b>" + dm.chargeableDays + "</b> بمبلغ <b>" +
       fmt(dm.amountEGP) + "</b> جنيه" + (dm.freeDaysLeft > 0 ? "، باقي من السماح " + dm.freeDaysLeft + " يوم" : "") +
       (dm.reason ? "، السبب: " + esc(dm.reason) : "") + ". لا تدخل في التكلفة النهائية اعلاه."
-    : "رسوم تأخير الحاوية: اكتب تاريخ الوصول الفعلي وايام السماح ورسوم اليوم لتعرف كم باقيا من ايام السماح، وهي وحدها بعيدا عن تكلفة المخزون.";
+    : "رسوم تأخير الحاوية: اكتب تاريخ الوصول الفعلي وأيام السماح ورسوم اليوم لتعرف كم باقيا من أيام السماح، وهي وحدها بعيدا عن تكلفة المخزون.";
   var cv = costVariance(state.header, state.items, state.method);
-  var dirAr = {favorable:"في صالحك", unfavorable:"ضدك", on:"عند التقدير", none:"لا تقدير بند"};
+  var dirAr = {favorable:"في صالحك", unfavorable:"ضدك", on:"مساو للتقدير", none:"لا يوجد تقدير لهذا البند"};
   var dirPill = {favorable:"ok", unfavorable:"bad", on:"na", none:"wait"};
   $("varianceBody").innerHTML = cv.lines.map(function(l){
     var estInput = l.key === "extraLegacy" ? fmt(l.estimated)
@@ -1630,7 +1660,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
         '" value="' + (l.hasEstimate || l.estimated > 0 ? l.estimated : "") +
         '" aria-label="تقدير ' + esc(l.label) + ' بالجنيه"' + (locked() ? " disabled" : "") + ">";
     return "<tr" + (l.included ? "" : ' style="opacity:.65"') + "><td><b>" + esc(l.label) + "</b>" +
-      (l.included ? "" : "<br>تفصيل فعلي فقط، التقدير اجمالي سابق") + '</td><td class="num">' + estInput +
+      (l.included ? "" : "<br>تفصيل فعلي فقط، التقدير إجمالي سابق") + '</td><td class="num">' + estInput +
       '</td><td class="num">' + fmt(l.actual) + '</td><td class="num">' +
       (l.variance === null ? "غير محسوب" : fmt(l.variance)) + '</td><td class="num">' +
       (l.variancePct === null ? "غير محسوب" : fmt(l.variancePct,1) + "%") +
@@ -1640,14 +1670,14 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     "</td><td class='num'>" + fmt(cv.actualTotal) + "</td><td class='num'>" + fmt(cv.varianceTotal) +
     "</td><td class='num'>" + (cv.variancePct === null ? "" : fmt(cv.variancePct,1) + "%") +
     "</td><td>" + dirAr[cv.direction] + "</td></tr>";
-  $("varianceCheck").textContent = "فحص فرق البنود: مجموع فروق البنود ناقص فرق الاجمالي يساوي " +
+  $("varianceCheck").textContent = "فحص فرق البنود: مجموع فروق البنود ناقص فرق الإجمالي يساوي " +
     fmt(cv.componentCheck) + " جنيه، والفعلي ناقص قيمة البضاعة والمصروفات يساوي " + fmt(cv.actualCheck) +
     " جنيه، والتكلفة النهائية المعروضة ناقص فعلي البنود تساوي " + fmt(cv.landedCheck) + " جنيه.";
   document.querySelectorAll("[data-est]").forEach(function(inp){
     inp.addEventListener("change", function(){
       if (guardOrStatus()){ render(); return; }
       var v = inp.value === "" ? 0 : Number(inp.value);
-      if (!isFinite(v) || v < 0){ setStatus("تقدير غير صالح، ادخل مبلغا بالجنيه غير سالب."); render(); return; }
+      if (!isFinite(v) || v < 0){ setStatus("تقدير غير صالح، أدخل مبلغا بالجنيه غير سالب."); render(); return; }
       if (inp.dataset.est === "goods") state.header.estimatedGoodsEGP = v;
       else state.header.estimatedCosts[inp.dataset.est] = v;
       audit(state, "تعديل تقدير بند", inp.dataset.est);
@@ -1656,11 +1686,11 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
   });
   $("marginBody").innerHTML = ma.lines.length ? ma.lines.map(function(x){
     return "<tr><td><b>" + esc(x.code) + '</b></td><td class="num">' + fmt(x.landedUnit) +
-      '</td><td class="num">' + (x.sellPriceEGP > 0 ? fmt(x.sellPriceEGP) : "غير مسعر") +
-      '</td><td class="num">' + (x.marginPct === null ? "غير مسعر" : fmt(x.marginPct,1) + "%") +
+      '</td><td class="num">' + (x.sellPriceEGP > 0 ? fmt(x.sellPriceEGP) : "بدون سعر بيع") +
+      '</td><td class="num">' + (x.marginPct === null ? "بدون سعر بيع" : fmt(x.marginPct,1) + "%") +
       '</td><td class="num">' + (x.suggestedPriceEGP === null ? "حدد هدفا" : fmt(x.suggestedPriceEGP)) +
-      "</td><td>" + (x.belowTarget ? '<span class="pill bad">تحت الهدف</span>' : x.sellPriceEGP > 0 ? '<span class="pill ok">عند الهدف او فوقه</span>' : '<span class="pill wait">بلا سعر بيع</span>') + "</td></tr>";
-  }).join("") : '<tr><td colspan="6">لا اصناف بعد.</td></tr>';
+      "</td><td>" + (x.belowTarget ? '<span class="pill bad">أقل من الهدف</span>' : x.sellPriceEGP > 0 ? '<span class="pill ok">عند الهدف أو أعلى منه</span>' : '<span class="pill wait">بلا سعر بيع</span>') + "</td></tr>";
+  }).join("") : '<tr><td colspan="6">لا أصناف بعد.</td></tr>';
     }
     function renderDocs(d){
   $("docProgress").style.width = d.pct + "%";
@@ -1668,14 +1698,14 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
   var aging = docsAging(state.docs, todayStr());
   $("docSummary").textContent = state.docs.length
     ? "اكتمل " + d.pct.toFixed(0) + "%، " + d.received + " مستلم و" +
-      d.pending + " منتظر و" + d.overdue + " متاخر من اصل " + d.applicable + " مستند مطلوب." +
+      d.pending + " منتظر و" + d.overdue + " متأخر من اصل " + d.applicable + " مستند مطلوب." +
       (d.missingOwner ? " منتظر بلا مسؤول: " + d.missingOwner + "." : "") +
       (d.missingDue ? " منتظر بلا تاريخ متوقع: " + d.missingDue + "." : "")
-    : "القائمة فارغة. اضف مستندات شحنتك بنفسك من زر اضافة مستند.";
-  $("docAging").textContent = "مدة التأخير: 0 الى 7 ايام عدد " + aging.buckets.d0_7 +
-    "، 8 الى 30 يوم عدد " + aging.buckets.d8_30 + "، اكثر من 30 يوم عدد " + aging.buckets.d31plus +
-    "، الاجمالي المتاخر " + aging.overdueCount + " وفحص مدد التأخير " + aging.overdueCheck +
-    ". يستحق خلال 7 ايام عدد " + aging.dueSoonCount +
+    : "القائمة فارغة. أضف مستندات شحنتك بنفسك من زر إضافة مستند.";
+  $("docAging").textContent = "مدة التأخير: 0 إلى 7 أيام عدد " + aging.buckets.d0_7 +
+    "، 8 إلى 30 يوم عدد " + aging.buckets.d8_30 + "، أكثر من 30 يوم عدد " + aging.buckets.d31plus +
+    "، الإجمالي المتأخر " + aging.overdueCount + " وفحص مدد التأخير " + aging.overdueCheck +
+    ". يستحق خلال 7 أيام عدد " + aging.dueSoonCount +
     "، واستلم بعد تاريخه المتوقع عدد " + aging.receivedLateCount + ".";
   var filter = $("docFilter") ? $("docFilter").value : "all";
   var visible = filterDocLines(aging.lines, filter);
@@ -1685,7 +1715,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     var pill = l.status === "received" ? '<span class="pill ok">مستلم' +
         (l.receivedLateDays > 0 ? " بعد " + l.receivedLateDays + " يوم" : "") + "</span>"
       : l.status === "na" ? '<span class="pill na">غير مطلوب</span>'
-      : l.overdueDays > 0 ? '<span class="pill bad">متاخر ' + l.overdueDays + " يوم</span>"
+      : l.overdueDays > 0 ? '<span class="pill bad">متأخر ' + l.overdueDays + " يوم</span>"
       : l.dueSoon ? '<span class="pill wait">يستحق خلال ' + l.dueInDays + " يوم</span>"
       : '<span class="pill wait">منتظر</span>';
     var doc = state.docs[i];
@@ -1701,7 +1731,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
       '<td><input class="wide" data-doc="' + i + '" data-dfield="reference" value="' + esc(doc.reference) + '" aria-label="مرجع ' + esc(doc.labelAr) + '"' + dis + "></td>" +
       "<td>" + pill + "</td>" +
       '<td class="no-print"><button type="button" class="danger small" data-del-doc="' + i + '"' + dis + ">حذف</button></td></tr>";
-  }).join("") : '<tr><td colspan="8">لا مستندات في هذه التصفية. غير التصفية او اضف مستندا.</td></tr>';
+  }).join("") : '<tr><td colspan="8">لا مستندات في هذه التصفية. غير التصفية أو أضف مستندا.</td></tr>';
   document.querySelectorAll("[data-doc]").forEach(function(el){
     el.addEventListener("change", function(){
       if (guardOrStatus()){ render(); return; }
@@ -1711,10 +1741,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
         candidate.receivedDate = today;
       if (el.dataset.dfield === "status" && el.value !== "received") candidate.receivedDate = "";
       var errs = validateDoc(candidate);
-      if (errs.length){ setStatus("لم يحفظ تعديل المستند: " + errs.join("؛ ")); render(); return; }
+      if (errs.length){ setStatus("لم يتم حفظ تعديل المستند: " + errs.join("؛ ")); render(); return; }
       state.docs[i] = normalizeDoc(candidate);
       audit(state, "تحديث مستند", state.docs[i].labelAr + " " + el.dataset.dfield);
-      save(); render(); setStatus("حدث مستند " + state.docs[i].labelAr + ".");
+      save(); render(); setStatus("تم تحديث المستند " + state.docs[i].labelAr + ".");
     });
   });
   document.querySelectorAll("[data-del-doc]").forEach(function(btn){
@@ -1738,8 +1768,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     function renderPayments(pay){
   var dis = locked() ? " disabled" : "";
   var sched = paymentSchedule(state.payments, todayStr(), state.header.fxRate, state.header.currency);
-  var detailAr = {paid:"مسدد", partial_overdue:"مدفوع جزئيا ومتاخر", partial_upcoming:"مدفوع جزئيا وقادم",
-    overdue:"متاخر", upcoming:"قادم"};
+  var detailAr = {paid:"مسدد", partial_overdue:"مدفوع جزئيا ومتأخر", partial_upcoming:"مدفوع جزئيا وقادم",
+    overdue:"متأخر", upcoming:"قادم"};
   $("payBody").innerHTML = pay.lines.length ? pay.lines.map(function(l, i){
     var p = state.payments[i];
     var pillCls = l.detailStatus === "paid" ? "ok"
@@ -1749,41 +1779,41 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     return '<tr><td><input class="wide" data-pay="' + i + '" data-pfield="label" value="' + esc(p.label) + '" aria-label="بيان القسط"' + dis + "></td>" +
       '<td><select data-pay="' + i + '" data-pfield="term" aria-label="شرط الدفع"' + dis + ">" +
       PAY_TERMS.map(function(t){ return '<option value="' + t + '"' + (p.term === t ? " selected" : "") + ">" + PAY_TERM_AR[t] + "</option>"; }).join("") +
-      '</select></td><td><input data-pay="' + i + '" data-pfield="currency" value="' + esc(p.currency || state.header.currency) + '" aria-label="عملة القسط كما ادخلت" maxlength="3"' + dis + "></td>" +
+      '</select></td><td><input data-pay="' + i + '" data-pfield="currency" value="' + esc(p.currency || state.header.currency) + '" aria-label="عملة القسط كما أدخلت" maxlength="3"' + dis + "></td>" +
       '<td class="num"><input type="number" min="0" step="any" data-pay="' + i + '" data-pfield="amountFC" value="' + p.amountFC + '" aria-label="المبلغ المجدول"' + dis + "></td>" +
       '<td><input type="date" data-pay="' + i + '" data-pfield="dueDate" value="' + esc(p.dueDate) + '" aria-label="استحقاق القسط"' + dis + "></td>" +
       '<td class="num"><input type="number" min="0" step="any" data-pay="' + i + '" data-pfield="paidFC" value="' + p.paidFC + '" aria-label="المدفوع"' + dis + "></td>" +
       '<td><input type="date" data-pay="' + i + '" data-pfield="paidDate" value="' + esc(p.paidDate) + '" aria-label="تاريخ الدفع"' + dis + "></td>" +
       '<td class="num">' + fmt(l.remainingFC) + " " + esc(l.currency) + '</td><td class="num">' +
-      (l.remainingEGP === null ? "عملة اخرى، لا تحويل" : fmt(l.remainingEGP)) + "</td>" +
+      (l.remainingEGP === null ? "عملة أخرى، لا تحويل" : fmt(l.remainingEGP)) + "</td>" +
       "<td>" + pill + " " + l.paidPct.toFixed(0) + "% مدفوع</td>" +
       '<td class="no-print"><button type="button" class="danger small" data-del-pay="' + i + '"' + dis + ">حذف</button></td></tr>";
-  }).join("") : '<tr><td colspan="11">لا اقساط بعد. اضف قسطا او استورد جدول الاقساط.</td></tr>';
-  $("payFoot").innerHTML = "<tr><td colspan='3'>الاجمالي كما ادخل، العملات لا تخلط في المراجعة اسفله</td><td class='num'>" + fmt(pay.totalFC) +
+  }).join("") : '<tr><td colspan="11">لا أقساط بعد. أضف قسطا أو استورد جدول الأقساط.</td></tr>';
+  $("payFoot").innerHTML = "<tr><td colspan='3'>الإجمالي كما أدخل، العملات لا تخلط في المراجعة أسفله</td><td class='num'>" + fmt(pay.totalFC) +
     "</td><td></td><td class='num'>" + fmt(pay.paidFC) + "</td><td></td><td class='num'>" + fmt(pay.remainingFC) +
     "</td><td class='num'>" + fmt(pay.remainingEGP) + "</td><td>" + pay.paidPct.toFixed(1) +
     "% مدفوع</td><td class='no-print'></td></tr>";
   var b = pay.buckets;
   $("payAging").textContent = "المبلغ المتبقي حسب مدة التأخير: غير مستحق بعد " + fmt(b.notDue) +
-    "، متاخر 1 الى 30 يوم " + fmt(b.d1_30) + "، 31 الى 60 يوم " + fmt(b.d31_60) +
-    "، 61 الى 90 يوم " + fmt(b.d61_90) + "، اكثر من 90 يوم " + fmt(b.over90) +
-    ". اجمالي المتاخر " + fmt(pay.overdueFC) + " في " + pay.overdueCount + " قسط." +
-    (pay.unconvertedCount ? " اقساط بعملة اخرى لا تحول للجنيه: " + pay.unconvertedCount + "." : "");
+    "، متأخر 1 إلى 30 يوم " + fmt(b.d1_30) + "، 31 إلى 60 يوم " + fmt(b.d31_60) +
+    "، 61 إلى 90 يوم " + fmt(b.d61_90) + "، أكثر من 90 يوم " + fmt(b.over90) +
+    ". إجمالي المتأخر " + fmt(pay.overdueFC) + " في " + pay.overdueCount + " قسط." +
+    (pay.unconvertedCount ? " أقساط بعملة أخرى لا تحول للجنيه: " + pay.unconvertedCount + "." : "");
   $("payByCurrency").textContent = sched.byCurrency.length ? sched.byCurrency.map(function(g){
     return "عملة " + g.currency + ": مجدول " + fmt(g.scheduled) + " ومدفوع " + fmt(g.paid) +
-      " ومتبقي " + fmt(g.remaining) + "، متاخر " + fmt(g.overdue) + " وقادم " + fmt(g.upcoming) +
+      " ومتبقي " + fmt(g.remaining) + "، متأخر " + fmt(g.overdue) + " وقادم " + fmt(g.upcoming) +
       "، فحص المجدول ناقص المدفوع والمتبقي يساوي " + fmt(g.check) + ".";
-  }).join(" ") : "لا مجاميع اقساط بعد.";
+  }).join(" ") : "لا مجاميع أقساط بعد.";
   function schedLine(l){
     return "<li><b>" + esc(l.label) + "</b>، متبقي " + fmt(l.remainingFC) + " " + esc(l.currency) +
       "، استحقاق " + esc(fmtDateDMY(l.dueDate)) +
-      (l.ageDays > 0 ? "، متاخر " + l.ageDays + " يوم" : "، بعد " + Math.abs(l.ageDays) + " يوم") +
+      (l.ageDays > 0 ? "، متأخر " + l.ageDays + " يوم" : "، بعد " + Math.abs(l.ageDays) + " يوم") +
       "، " + detailAr[l.detailStatus] + "</li>";
   }
   $("payOverdueList").innerHTML = sched.overdue.length ? sched.overdue.map(schedLine).join("")
-    : "<li>لا اقساط متاخرة.</li>";
+    : "<li>لا أقساط متأخرة.</li>";
   $("payUpcomingList").innerHTML = sched.upcoming.length ? sched.upcoming.map(schedLine).join("")
-    : "<li>لا اقساط قادمة بمتبقي.</li>";
+    : "<li>لا أقساط قادمة بمتبقي.</li>";
   document.querySelectorAll("[data-pay]").forEach(function(el){
     el.addEventListener("change", function(){
       if (guardOrStatus()){ render(); return; }
@@ -1792,7 +1822,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
       if (el.dataset.pfield === "paidFC" && Number(el.value) > 0 && !candidate.paidDate)
         candidate.paidDate = today;
       var errs = validatePayment(candidate);
-      if (errs.length){ setStatus("لم يحفظ تعديل القسط: " + errs.join("؛ ")); render(); return; }
+      if (errs.length){ setStatus("لم يتم حفظ تعديل القسط: " + errs.join("؛ ")); render(); return; }
       state.payments[i] = normalizePayment(candidate);
       audit(state, "تعديل قسط", state.payments[i].label);
       save(); render(); setStatus("حفظ تعديل القسط.");
@@ -1817,12 +1847,12 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     function renderLock(){
   var months = Object.keys(state.lockedMonths).sort();
   $("lockedNote").textContent = months.length
-    ? "اشهر مقفولة: " + months.join("، ") + "."
+    ? "أشهر مقفولة: " + months.join("، ") + "."
     : "لا يوجد شهر مقفول حاليا.";
   var entries = state.auditLog.slice(-30).reverse();
   $("auditList").innerHTML = entries.length ? entries.map(function(e){
     return "<li>" + esc(fmtDateDMY(e.at.slice(0,10)) + " " + e.at.slice(11,16)) + "، <b>" + esc(e.action) + "</b> " + esc(e.detail) + "</li>";
-  }).join("") : "<li>لا احداث مسجلة بعد.</li>";
+  }).join("") : "<li>لا أحداث مسجلة بعد.</li>";
     }
 
     ["fReference","fSupplier","fMonth","fCurrency","fFx","fIncoterm","fStage","fExpectedArrival","fActualArrival","fAcidRef","fEstimatedExtra","fTargetMargin","fFreeDays","fDemurrageRate","fDemurrageEnd","fDemurrageReason"].forEach(function(id){
@@ -1843,17 +1873,17 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     candidate.demurrageEndDate = $("fDemurrageEnd").value;
     candidate.demurrageReason = $("fDemurrageReason").value;
     var errs = validateHeader(candidate);
-    if (errs.length){ setStatus("لم تحفظ بيانات الشحنة: " + errs.join("؛ ")); syncHeader(); render(); return; }
+    if (errs.length){ setStatus("لم يتم حفظ بيانات الشحنة: " + errs.join("؛ ")); syncHeader(); render(); return; }
     state.header = normalizeHeader(candidate);
     audit(state, "تعديل بيانات الشحنة", state.header.reference);
-    save(); syncHeader(); render(); setStatus("حفظت بيانات الشحنة.");
+    save(); syncHeader(); render(); setStatus("تم حفظ بيانات الشحنة.");
   });
     });
     document.querySelectorAll("[data-cost]").forEach(function(inp){
   inp.addEventListener("change", function(){
     if (guardOrStatus()){ syncHeader(); render(); return; }
     var v = inp.value === "" ? 0 : Number(inp.value);
-    if (!isFinite(v) || v < 0){ setStatus("مصروف غير صالح، ادخل رقما غير سالب."); syncHeader(); render(); return; }
+    if (!isFinite(v) || v < 0){ setStatus("مصروف غير صالح، أدخل رقما غير سالب."); syncHeader(); render(); return; }
     state.header[inp.dataset.cost] = v;
     audit(state, "تعديل مصروف", inp.dataset.cost);
     save(); render(); setStatus("حفظ المصروف واعيد التوزيع.");
@@ -1863,7 +1893,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
   b.addEventListener("click", function(){
     if (guardOrStatus()) return;
     state.method = b.dataset.method;
-    audit(state, "تغيير اساس التوزيع", METHOD_AR[state.method]);
+    audit(state, "تغيير أساس التوزيع", METHOD_AR[state.method]);
     save(); syncHeader(); render();
     setStatus("طبق " + METHOD_AR[state.method] + " وفرق التوزيع صفر.");
   });
@@ -1871,7 +1901,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     $("itemSearch").addEventListener("input", render);
     $("fxPct").addEventListener("change", function(){
   var v = Number($("fxPct").value);
-  if (!isFinite(v) || v < 0 || v > 100){ setStatus("نسبة تغير سعر الصرف غير صالحة، من صفر الى 100."); syncHeader(); return; }
+  if (!isFinite(v) || v < 0 || v > 100){ setStatus("نسبة تغير سعر الصرف غير صالحة، من صفر إلى 100."); syncHeader(); return; }
   state.fxPct = v; save(); render();
     });
     [["etaInvoiceStatus","invoiceStatus"],["etaRef","reference"],["etaVatStatus","vatStatus"],
@@ -1882,10 +1912,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     var candidate = clone(state.eta);
     candidate[pair[1]] = $(pair[0]).value;
     var errs = validateEta(candidate);
-    if (errs.length){ setStatus("لم تحفظ المتابعة: " + errs.join("؛ ")); syncHeader(); render(); return; }
+    if (errs.length){ setStatus("لم يتم حفظ المتابعة: " + errs.join("؛ ")); syncHeader(); render(); return; }
     state.eta = normalizeEta(candidate);
     audit(state, "تحديث متابعة الفاتورة والضريبة", pair[1]);
-    save(); render(); setStatus("حفظت حالة المتابعة الداخلية.");
+    save(); render(); setStatus("تم حفظ حالة المتابعة الداخلية.");
   });
     });
     $("addItemBtn").addEventListener("click", function(){
@@ -1893,22 +1923,22 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
   var n = state.items.length + 1, code = "SKU-" + (1000 + n);
   while (state.items.some(function(x){ return x.code === code; })) code = "SKU-" + (1000 + (++n));
   state.items.push(normalizeItem({code:code, name:"صنف جديد", qty:1, unitPrice:0, weightKg:0, volumeCbm:0, receivedQty:0}));
-  audit(state, "اضافة صنف", code);
-  save(); render(); setStatus("اضيف صنف جديد، عدل بياناته في الجدول.");
+  audit(state, "إضافة صنف", code);
+  save(); render(); setStatus("أضيف صنف جديد، عدل بياناته في الجدول.");
     });
     $("docFilter").addEventListener("change", render);
     $("addDocBtn").addEventListener("click", function(){
   if (guardOrStatus()) return;
   var n = state.docs.length + 1, key = "custom-" + Date.now() + "-" + n;
   state.docs.push(normalizeDoc({key:key, labelAr:"مستند خاص جديد", status:"pending"}));
-  audit(state, "اضافة مستند", "مستند خاص جديد");
-  save(); render(); setStatus("اضيف مستند خاص، عدل اسمه وحالته وتواريخه في الجدول.");
+  audit(state, "إضافة مستند", "مستند خاص جديد");
+  save(); render(); setStatus("أضيف مستند خاص، عدل اسمه وحالته وتواريخه في الجدول.");
     });
     $("addPayBtn").addEventListener("click", function(){
   if (guardOrStatus()) return;
   state.payments.push(normalizePayment({label:"قسط جديد", term:"other", currency:state.header.currency, amountFC:1, dueDate:todayStr(), paidFC:0}));
-  audit(state, "اضافة قسط", "قسط جديد");
-  save(); render(); setStatus("اضيف قسط جديد، عدل مبلغه وعملته واستحقاقه.");
+  audit(state, "إضافة قسط", "قسط جديد");
+  save(); render(); setStatus("أضيف قسط جديد، عدل مبلغه وعملته واستحقاقه.");
     });
     $("lockBtn").addEventListener("click", function(){
   var res = lockMonth(state, $("lockMonth").value);
@@ -1918,7 +1948,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     $("unlockBtn").addEventListener("click", function(){
   var res = unlockMonth(state, $("lockMonth").value, $("unlockReason").value);
   if (res.ok){ save(); $("unlockReason").value = ""; }
-  render(); setStatus(res.ok ? "فك قفل الشهر وسجل السبب." : res.error);
+  render(); setStatus(res.ok ? "تم فك قفل الشهر وتسجيل السبب." : res.error);
     });
 
     function download(content, name, type){
@@ -1930,18 +1960,18 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     }
     $("csvBtn").addEventListener("click", function(){
   download("\uFEFF" + itemsToCSV(state.items), "landed-cost-items.csv", "text/csv;charset=utf-8");
-  setStatus("صدرت اصناف CSV، ويمكن اعادة استيرادها بنفس العناوين.");
+  setStatus("تم تصدير الأصناف إلى CSV، ويمكن إعادة استيرادها بنفس العناوين.");
     });
     $("excelBtn").addEventListener("click", function(){
     var sheets = buildExportSheets(state, todayStr());
     download("\uFEFF" + buildExcelXml(sheets, fmtDateDMY(todayStr())),
       "import-shipment-landed-cost-report.xls", "application/vnd.ms-excel;charset=utf-8");
-    setStatus("صدر تقرير Excel منسق محليا، والتواريخ فيه بصيغة يوم/شهر/سنة، ويمكن اعادة استيراد شيتات الاصناف والمستندات والاقساط منه.");
+    setStatus("تم تصدير تقرير Excel منسق محليا، والتواريخ فيه بصيغة يوم/شهر/سنة، ويمكن إعادة استيراد شيتات الأصناف والمستندات والأقساط منه.");
   });
   $("backupBtn").addEventListener("click", function(){
     download(JSON.stringify(makeBackup(state), null, 2),
       "import-shipment-landed-cost-backup.json", "application/json;charset=utf-8");
-    setStatus("نزلت نسخة JSON احتياطية، احفظها في مكان امن.");
+    setStatus("تم تنزيل نسخة JSON احتياطية، احفظها في مكان آمن.");
   });
   $("restoreFile").addEventListener("change", function(ev){
     var file = ev.target.files[0]; ev.target.value = "";
@@ -1951,28 +1981,28 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
       state = restored;
       audit(state, "استعادة نسخة JSON", file.name);
       save(); syncHeader(); pendingImport = null; $("importPreview").innerHTML = "";
-      render(); setStatus("استعيدت النسخة الاحتياطية بعد التحقق منها.");
+      render(); setStatus("تمت استعادة النسخة الاحتياطية بعد التحقق منها.");
     }).catch(function(err){ setStatus("تعذرت الاستعادة: " + err.message); });
   });
   $("printBtn").addEventListener("click", function(){ window.print(); });
   $("sampleBtn").addEventListener("click", function(){
     if (Object.keys(state.lockedMonths).length){
-      setStatus("يوجد شهر مقفول، فك القفل او امسح الكل قبل تحميل بيانات SAMPLE."); return;
+      setStatus("يوجد شهر مقفول، فك القفل أو امسح الكل قبل تحميل بيانات SAMPLE."); return;
     }
     if (!window.confirm("تحميل بيانات SAMPLE الخيالية؟ ستستبدل البيانات الحالية على هذا المتصفح.")) return;
     state = sampleState();
     audit(state, "تحميل SAMPLE", "بيانات خيالية للتعلم فقط");
     save(); syncHeader(); render();
-    setStatus("حملت بيانات SAMPLE التجريبية للتعلم فقط.");
+    setStatus("تم تحميل بيانات SAMPLE التجريبية للتعلم فقط.");
   });
   $("clearBtn").addEventListener("click", function(){
-    if (!window.confirm("مسح كل البيانات والبدء فارغا؟ خذ نسخة JSON اولا اذا كانت البيانات مهمة.")) return;
-    var typed = window.prompt("للتاكيد الثاني اكتب كلمة: مسح");
-    if (!typed || typed.trim() !== "مسح"){ setStatus("لم يمسح شيء، كلمة التاكيد غير صحيحة."); return; }
+    if (!window.confirm("مسح كل البيانات والبدء فارغا؟ خذ نسخة JSON أولا اذا كانت البيانات مهمة.")) return;
+    var typed = window.prompt("للتأكيد الثاني اكتب كلمة: مسح");
+    if (!typed || typed.trim() !== "مسح"){ setStatus("لم يمسح شيء، كلمة التأكيد غير صحيحة."); return; }
     state = emptyState();
     try{ window.localStorage.removeItem(OLD_KEY); window.localStorage.removeItem(OLDER_KEY); window.localStorage.removeItem(OLDEST_KEY); }catch(e){}
     save(); syncHeader(); pendingImport = null; $("importPreview").innerHTML = "";
-    render(); setStatus("مسحت كل البيانات. البداية فارغة الان.");
+    render(); setStatus("تم مسح كل البيانات. البداية فارغة الآن.");
   });
 
   /* import files: Excel first sheet or CSV, preview before apply */
@@ -2007,7 +2037,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
   function inflateEntry(entry){
     if (entry.method === 0) return Promise.resolve(entry.data.buffer);
     if (entry.method !== 8 || typeof DecompressionStream === "undefined")
-      return Promise.reject(new Error("المتصفح لا يدعم فك xlsx، استخدم CSV او xls"));
+      return Promise.reject(new Error("المتصفح لا يدعم فك xlsx، استخدم CSV أو xls"));
     return new Response(new Blob([entry.data]).stream()
       .pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer();
   }
@@ -2021,7 +2051,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
       : Promise.resolve([]);
     var names = Object.keys(entries)
       .filter(function(k){ return /^xl\/worksheets\/sheet\d+\.xml$/.test(k); }).sort();
-    if (!names.length) throw new Error("لا شيت داخل ملف xlsx");
+    if (!names.length) throw new Error("ملف xlsx لا يحتوي ورقة عمل");
     return Promise.all([sharedP, inflateEntry(entries[names[0]])]).then(function(pair){
       var shared = pair[0];
       var doc = new DOMParser().parseFromString(new TextDecoder().decode(pair[1]), "text/xml"), rows = [];
@@ -2042,7 +2072,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
       return trimToHeader(rows);
     });
   }
-  var ENTITY_AR = {items:"اصناف", docs:"مستندات", payments:"دفعات"};
+  var ENTITY_AR = {items:"أصناف", docs:"مستندات", payments:"دفعات"};
   function showImportPreview(rows, name){
     if (guardOrStatus()) return;
     var entity = $("importEntity").value, preview;
@@ -2054,15 +2084,15 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     $("importPreview").innerHTML =
       "<h3>معاينة استيراد " + ENTITY_AR[entity] + ": " + esc(name) + "</h3>" +
       "<p>صفوف صحيحة: <strong>" + preview.accepted.length + "</strong>، صفوف مرفوضة ستتخطى: <strong>" +
-      preview.rejected.length + "</strong>. لا يطبق شيء قبل التاكيد." +
-      (entity === "docs" ? " حالات المستندات الصحيحة تحدث الموجود وتضيف الخاص الجديد." : " الصفوف الصالحة تضاف الى القائمة الحالية.") + "</p>" +
+      preview.rejected.length + "</strong>. لا يطبق شيء قبل التأكيد." +
+      (entity === "docs" ? " حالات المستندات الصحيحة تحدث الموجود وتضيف الخاص الجديد." : " الصفوف الصالحة تضاف إلى القائمة الحالية.") + "</p>" +
       (preview.rejected.length
         ? '<ul>' + preview.rejected.slice(0, 50).map(function(r){
             return '<li class="bad">صف ' + r.row + ": " + esc(r.errors.join("؛ ")) + "</li>";
           }).join("") + "</ul>"
         : "") +
       '<div class="row"><button type="button" id="importApplyBtn">تطبيق الصفوف الصحيحة</button>' +
-      '<button type="button" class="ghost" id="importCancelBtn">الغاء الاستيراد</button></div>';
+      '<button type="button" class="ghost" id="importCancelBtn">إلغاء الاستيراد</button></div>';
     $("importApplyBtn").addEventListener("click", function(){
       if (!pendingImport || guardOrStatus()) return;
       var n = pendingImport.accepted.length, ent = pendingImport.entity;
@@ -2076,11 +2106,11 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
       audit(state, "استيراد " + ENTITY_AR[ent], name + "، صالح " + n + " ومرفوض " + pendingImport.rejected.length);
       pendingImport = null; $("importPreview").innerHTML = "";
       save(); render();
-      setStatus("طبق الاستيراد: " + n + " صف صالح وتخطيت الصفوف المرفوضة.");
+      setStatus("تم تطبيق الاستيراد: " + n + " صف صالح وتخطيت الصفوف المرفوضة.");
     });
     $("importCancelBtn").addEventListener("click", function(){
       pendingImport = null; $("importPreview").innerHTML = "";
-      setStatus("الغي الاستيراد ولم يطبق شيء.");
+      setStatus("تم إلغاء الاستيراد ولم يتم تطبيق شيء.");
     });
   }
   $("importFile").addEventListener("change", function(ev){
