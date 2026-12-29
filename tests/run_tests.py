@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for Import Shipment Landed Cost Tracker v3.
+"""Tests for Import Shipment Landed Cost Tracker v4.
 
 Run: python tests/run_tests.py
 Checks files, JS logic via node, workbook structure and formulas, CSV,
@@ -37,13 +37,15 @@ readme = (ROOT / "README.md").read_text(encoding="utf-8")
 builder = (ROOT / "build_workbook.py").read_text(encoding="utf-8")
 csv_text = (ROOT / "sample-data.csv").read_text(encoding="utf-8")
 
-print("== HTML v3 structure ==")
+print("== HTML v4 structure ==")
 for token, label in [
     ('lang="ar"', "Arabic lang"), ('dir="rtl"', "RTL"),
-    ("الاصدار 3", "version 3 header"), ("2026-12-28", "version date"), ("تقديري مقابل فعلي", "estimate variance"), ("الارضيات منفصلة", "demurrage separate"), ("الهامش المستهدف", "target margin"),
+    ("الاصدار 4", "version 4 header"), ("29/12/2026", "version date DMY"), ("المتوقع مقابل الفعلي", "estimate variance plain"), ("رسوم تأخير الحاوية", "demurrage plain"), ("هامش الربح الذي تريده", "target margin plain"),
+    ("يوم/شهر/سنة", "dates DMY note"), ("مدة التأخير", "doc aging plain"), ("فرق التكلفة بند بند", "component variance"),
+    ("في صالحك", "favorable"), ("لا نسب جمركية او ضريبية جاهزة", "no invented rates"),
     ("SAMPLE", "SAMPLE labelling"), ("localStorage", "localStorage"),
     ("import-shipment-landed-cost-tracker-v1", "v1 migration key"),
-    ("import-shipment-landed-cost-tracker-v3", "v3 storage key"), ("import-shipment-landed-cost-tracker-v2", "v2 migration key"),
+    ("import-shipment-landed-cost-tracker-v4", "v4 storage key"), ("import-shipment-landed-cost-tracker-v3", "v3 migration key"), ("import-shipment-landed-cost-tracker-v2", "v2 migration key"),
     ("مسح", "wipe typing word"), ("@media print", "print styles"),
     ("prefers-reduced-motion", "reduced motion"),
     (":focus-visible", "focus visible"), ("tabular-nums", "tabular nums"),
@@ -51,8 +53,9 @@ for token, label in [
     ("Form 4", "Form 4"), ("SWIFT", "SWIFT"), ("Bill of Lading", "BL"),
     ("Certificate of Origin", "COO"), ("Commercial Invoice", "invoice doc"),
     ("Packing List", "packing doc"),
-    ("حساسية سعر الصرف", "FX sensitivity"), ("الاستلام الجزئي", "partial receipts"),
-    ("دفعات المورد", "payment schedule"), ("اعمار المتبقي", "aging"),
+    ("تأثير تغير سعر الصرف", "FX plain"), ("الاستلام الجزئي", "partial receipts"),
+    ("اقساط المورد", "payment schedule"), ("مدة التأخير", "aging plain"), ("اضافة مستند", "add doc"),
+    ("تصفية المستندات", "doc filter"), ("تاريخ الاستلام", "received date"), ("تاريخ الدفع", "paid date"),
     ("لا ترسل ولا تقدم", "ETA no submission disclaimer"),
     ("ولا تقدم استشارة ضريبية", "ETA no advice disclaimer"),
     ("قفل شهر الشحنة", "month lock"), ("سجل الاحداث", "audit log"),
@@ -68,13 +71,18 @@ small = re.findall(r"font-size:(\.\d+rem|\d+px)", html)
 def px(v):
     return float(v[:-3]) * 16 if v.endswith("rem") else float(v[:-2])
 check("all CSS font sizes at least 13px", all(px(v) >= 13 for v in small), str(small))
-check("README v3 date and disclaimer",
-      "2026-12-28" in readme and "لا ترسل ولا تقدم" in readme and "English summary" in readme)
-check("builder v3 date, Home first, guide last wording",
-      "2026-12-28" in builder and "الرئيسية" in builder and "العودة الى الرئيسية" in builder)
+check("README v4 date DMY and disclaimer",
+      "29/12/2026" in readme and "لا ترسل ولا تقدم" in readme and "English summary" in readme
+      and "يوم/شهر/سنة" in readme)
+check("builder v4 date DMY, Home first, guide last wording",
+      "29/12/2026" in builder and "dd/mm/yyyy" in builder and "الرئيسية" in builder
+      and "العودة الى الرئيسية" in builder)
+check("no unclear old wording in html builder readme",
+      all(w not in html + builder + readme for w in
+          ["حساسية سعر الصرف", "اعمار المتبقي", "نصيب ما بيع", "تجهيز الفاتورة"]))
 check("no shadda in html readme builder",
       "\u0651" not in html and "\u0651" not in readme and "\u0651" not in builder)
-check("sample CSV header v3",
+check("sample CSV header",
       csv_text.splitlines()[0] == "code,name,qty,unitPrice,weightKg,volumeCbm,receivedQty,soldQty,hsCode,sellPriceEGP")
 check("sample CSV 5 items", len([l for l in csv_text.splitlines() if l.strip()]) == 6)
 
@@ -170,9 +178,9 @@ out.unlockReason = L.unlockMonth(st, "2026-12", "تصحيح موثق");
 out.auditActions = st.auditLog.map(e => e.action);
 // excel xml local export
 const xml = L.buildExcelXml([{name:"ملخص",headers:["البند","القيمة"],
-  rows:[["الاجمالي",1826725]],totalRow:0}], "2026-12-27");
+  rows:[["الاجمالي",1826725]],totalRow:0}], "29/12/2026");
 out.xml = {hasWorkbook: xml.includes("<Workbook"), hasNumber: xml.includes('ss:Type="Number"'),
-  rtl: xml.includes("DisplayRightToLeft"), version: xml.includes("2026-12-27")};
+  rtl: xml.includes("DisplayRightToLeft"), version: xml.includes("29/12/2026")};
 // odd rounding exactness in every basis
 out.odd = {};
 for (const m of L.METHODS) {
@@ -193,6 +201,51 @@ out.v3 = {ev:L.estimateVariance(s.header, s.items, "value"),
   dmFree:L.demurrageSummary({actualArrival:"2026-12-25", freeDays:7, demurragePerDayEGP:4500}, "2026-12-28"),
   ma:L.marginAlerts(s.header, s.items, "value"),
   soldBad:L.validateItem({code:"X",name:"x",qty:10,unitPrice:1,weightKg:1,volumeCbm:1,receivedQty:5,soldQty:6}, [])};
+
+// v4: doc aging buckets, filter, custom doc, component variance, schedule, dates, round trip
+const agingDocs = [
+  {key:"form4",status:"pending",expectedDate:"2026-12-25"},
+  {key:"swift",status:"pending",expectedDate:"2026-12-10"},
+  {key:"bl",status:"pending",expectedDate:"2026-11-01"},
+  {key:"coo",status:"pending",expectedDate:"2027-01-03"},
+  {key:"custom-9",labelAr:"مستند خاص",status:"received",expectedDate:"2026-12-01",receivedDate:"2026-12-20"},
+  {key:"invoice",status:"na",expectedDate:"2026-01-01"}];
+out.v4 = {};
+out.v4.aging = L.docsAging(agingDocs, "2026-12-29");
+out.v4.filterOverdue = L.filterDocLines(out.v4.aging.lines, "overdue").length;
+out.v4.filterBucket = L.filterDocLines(out.v4.aging.lines, "d31plus").map(x=>x.key);
+out.v4.cv = L.costVariance(s.header, s.items, "value");
+out.v4.cvLegacy = L.costVariance({fxRate:10,freight:100,estimatedExtraEGP:80},
+  [{code:"A",name:"a",qty:1,unitPrice:10}], "value");
+const multiPay = s.payments.concat([{label:"قسط يورو",term:"other",currency:"EUR",
+  amountFC:500,dueDate:"2027-02-01",paidFC:100,paidDate:"2027-01-20"}]);
+out.v4.sched = L.paymentSchedule(multiPay, "2026-12-29", 48.5, "USD");
+out.v4.dates = {fmt:L.fmtDateDMY("2026-12-29"), parse:L.parseImportDate("29/12/2026"),
+  parseShort:L.parseImportDate("5/1/2027"), serial:L.parseImportDate("46385"),
+  bad:L.parseImportDate("31/02/2026")};
+out.v4.migV3 = L.migrateState({version:3,docs:[{key:"coo",status:"pending",dueDate:"2026-12-20"}],
+  payments:[{label:"old",amountFC:10,dueDate:"2026-12-01",paidFC:0}]});
+out.v4.migV4Empty = L.migrateState({version:4,docs:[],items:[],payments:[]});
+const rtState = L.sampleState();
+rtState.docs.push(L.normalizeDoc({key:"custom-123",labelAr:"شهادة فحص خاصة (SAMPLE)",
+  status:"pending",owner:"المخلص (SAMPLE)",expectedDate:"2026-12-05"}));
+rtState.payments.push(L.normalizePayment({label:"قسط يورو (SAMPLE)",term:"other",currency:"EUR",
+  amountFC:500,dueDate:"2027-02-01",paidFC:100,paidDate:"2027-01-20"}));
+const rtSheets = L.buildExportSheets(rtState, "2026-12-29");
+const rtXml = L.buildExcelXml(rtSheets, L.fmtDateDMY("2026-12-29"));
+out.v4.rt = {sheetNames:rtSheets.map(x=>x.name), isoDate:/20\d\d-\d\d-\d\d/.test(rtXml),
+  dmy:rtXml.includes("20/12/2026") && rtXml.includes("01/02/2027")};
+for (const [sheet,entity] of [["الاصناف","items"],["المستندات ومدة التأخير","docs"],["جدول اقساط المورد","payments"]]) {
+  const rows = L.rowsFromExcelXml(rtXml, sheet);
+  const prev = L.importPreview(rows.slice(2), entity, []);
+  out.v4.rt[entity] = {rows:rows.length, accepted:prev.accepted.length, rejected:prev.rejected,
+    data:prev.accepted};
+}
+const rtItems = L.computeShipment(rtState.header, out.v4.rt.items.data, "value");
+out.v4.rt.itemsTotals = {goods:rtItems.goodsEGP, landed:rtItems.landedTotal,
+  units:rtItems.unitsCount, sold:rtItems.soldUnits, received:rtItems.receivedUnits};
+out.v4.rt.payGroups = L.paymentSchedule(out.v4.rt.payments.data, "2026-12-29", 48.5, "USD").byCurrency;
+out.v4.rt.docAging = L.docsAging(out.v4.rt.docs.data, "2026-12-29");
 console.log(JSON.stringify(out));
 """, encoding="utf-8")
         proc = subprocess.run([node, str(harness), str(paths[0])],
@@ -200,9 +253,9 @@ console.log(JSON.stringify(out));
         check("node harness runs", proc.returncode == 0, proc.stderr.strip()[:400])
         if proc.returncode == 0:
             d = json.loads(proc.stdout)
-            check("empty start, version 3, six pending docs",
+            check("empty start, version 4, six pending docs",
                   d["empty"] == {"items": 0, "payments": 0, "docs": 6,
-                                 "docsPending": True, "version": 3}, str(d["empty"]))
+                                 "docsPending": True, "version": 4}, str(d["empty"]))
             for m in ("value", "qty", "weight", "volume"):
                 r = d["methods"][m]
                 check(f"[{m}] SAMPLE goods 1447725 extra 379000 landed 1826725",
@@ -271,7 +324,7 @@ console.log(JSON.stringify(out));
                   d["lock1"]["ok"] and "مقفول" in d["guard"]
                   and not d["unlockNoReason"]["ok"] and d["unlockReason"]["ok"]
                   and len(d["auditActions"]) == 2)
-            check("local Excel XML formatted RTL v2", all(d["xml"].values()))
+            check("local Excel XML formatted RTL v4 DMY", all(d["xml"].values()))
             check("inside-inspection fields stage incoterm acid hs margin",
                   d["stage"]["stage"] == "customs" and d["stage"]["incoterm"] == "FOB"
                   and d["stage"]["acid"] == "ACID-SAMPLE-001" and d["stage"]["late"] == 7
@@ -291,6 +344,67 @@ console.log(JSON.stringify(out));
             check("allocation comparison four bases",
                   len(d["compare"]) == 5 and all(
                       d["compare"][0][m] > 0 for m in ("value","qty","weight","volume")))
+            v4 = d["v4"]
+            check("v4 doc aging buckets 0-7 8-30 31+ and filter",
+                  v4["aging"]["buckets"] == {"d0_7": 1, "d8_30": 1, "d31plus": 1}
+                  and v4["aging"]["overdueCount"] == 3 and v4["aging"]["overdueCheck"] == 0
+                  and v4["aging"]["dueSoonCount"] == 1 and v4["aging"]["receivedLateCount"] == 1
+                  and v4["filterOverdue"] == 3 and v4["filterBucket"] == ["bl"], str(v4["aging"]))
+            cv = v4["cv"]
+            check("v4 component variance totals tie zero",
+                  approx(cv["estimatedTotal"], 1750000) and approx(cv["actualTotal"], 1826725)
+                  and approx(cv["varianceTotal"], 76725) and approx(cv["componentCheck"], 0)
+                  and approx(cv["actualCheck"], 0) and approx(cv["landedCheck"], 0)
+                  and approx(cv["extraVariance"], 29000)
+                  and [x["direction"] for x in cv["lines"]].count("favorable") == 1
+                  and [x["direction"] for x in cv["lines"]].count("unfavorable") == 6, str(cv))
+            check("v4 legacy estimate variance still ties",
+                  v4["cvLegacy"]["legacyMode"] and approx(v4["cvLegacy"]["varianceTotal"], 20)
+                  and approx(v4["cvLegacy"]["componentCheck"], 0))
+            sched = {g["currency"]: g for g in v4["sched"]["byCurrency"]}
+            check("v4 payment schedule by currency zero checks, no invented FX",
+                  v4["sched"]["allChecksZero"] and approx(sched["USD"]["remaining"], 10895)
+                  and approx(sched["EUR"]["remaining"], 400)
+                  and v4["sched"]["unconvertedCount"] == 1
+                  and len(v4["sched"]["overdue"]) == 1 and len(v4["sched"]["upcoming"]) == 2,
+                  str(v4["sched"]["byCurrency"]))
+            check("v4 dates DMY display and import parse incl Excel serial",
+                  v4["dates"] == {"fmt": "29/12/2026", "parse": "2026-12-29",
+                                  "parseShort": "2027-01-05", "serial": "2026-12-29",
+                                  "bad": "31/02/2026"}, str(v4["dates"]))
+            check("v4 migration v3 docs default checklist, v4 empty stays empty",
+                  len(v4["migV3"]["docs"]) == 6
+                  and v4["migV3"]["docs"][3]["expectedDate"] == "2026-12-20"
+                  and len(v4["migV4Empty"]["docs"]) == 0 and len(v4["migV4Empty"]["items"]) == 0)
+            rt = v4["rt"]
+            check("round trip export sheets, no ISO dates, DMY present",
+                  "المستندات ومدة التأخير" in rt["sheetNames"]
+                  and "جدول اقساط المورد" in rt["sheetNames"]
+                  and "فرق التكلفة بند بند" in rt["sheetNames"]
+                  and rt["isoDate"] is False and rt["dmy"] is True, str(rt["sheetNames"]))
+            check("round trip items reimport totals preserved",
+                  rt["items"]["accepted"] == 5 and rt["items"]["rejected"] == []
+                  and approx(rt["itemsTotals"]["goods"], 1447725)
+                  and approx(rt["itemsTotals"]["landed"], 1826725)
+                  and rt["itemsTotals"]["units"] == 905 and rt["itemsTotals"]["sold"] == 287
+                  and rt["itemsTotals"]["received"] == 790, str(rt["itemsTotals"]))
+            check("round trip docs reimport dates and custom doc preserved",
+                  rt["docs"]["accepted"] == 7 and rt["docs"]["rejected"] == []
+                  and rt["docAging"]["buckets"] == {"d0_7": 0, "d8_30": 2, "d31plus": 0}
+                  and any(x["key"] == "custom-123" and x["expectedDate"] == "2026-12-05"
+                          for x in rt["docs"]["data"])
+                  and any(x["key"] == "coo" and x["expectedDate"] == "2026-12-20"
+                          for x in rt["docs"]["data"]), str(rt["docs"]))
+            pay_groups = {g["currency"]: g for g in rt["payGroups"]}
+            check("round trip payments reimport totals and dates preserved",
+                  rt["payments"]["accepted"] == 4 and rt["payments"]["rejected"] == []
+                  and approx(pay_groups["USD"]["scheduled"], 29850)
+                  and approx(pay_groups["USD"]["paid"], 18955)
+                  and approx(pay_groups["USD"]["remaining"], 10895)
+                  and approx(pay_groups["EUR"]["remaining"], 400)
+                  and all(g["check"] == 0 for g in rt["payGroups"])
+                  and any(x["dueDate"] == "2027-02-01" and x["paidDate"] == "2027-01-20"
+                          for x in rt["payments"]["data"]), str(rt["payments"]))
 
 print("== Excel workbook builder ==")
 try:
@@ -299,8 +413,8 @@ except ImportError:
     openpyxl = None
     check("openpyxl available", False, "pip install openpyxl")
 
-EXPECTED_SHEETS = ["الرئيسية", "إدخال", "لوحة المتابعة", "المستندات والدفعات",
-                   "حساسية وتجهيز", "تقديري وارضيات", "فحوصات", "شرح"]
+EXPECTED_SHEETS = ["الرئيسية", "إدخال", "لوحة المتابعة", "المستندات والاقساط",
+                   "سعر الصرف والمتابعة", "المتوقع والفعلي", "فحوصات", "شرح"]
 if openpyxl:
     with tempfile.TemporaryDirectory() as td:
         out_xlsx = Path(td) / "wb.xlsx"
@@ -346,23 +460,33 @@ if openpyxl:
                   ws["B17"].fill.fgColor.rgb.endswith("FFF2CC")
                   and ws["L26"].fill.fgColor.rgb.endswith("DDEBF7"))
             check("validations present", len(ws.data_validations.dataValidation) >= 2)
-            dp = wb["المستندات والدفعات"]
-            check("docs owner due overdue formula",
-                  dp["D9"].value == "المورد (SAMPLE)" and "TODAY()" in str(dp["G9"].value)
-                  and dp["B6"].value == "Form 4")
-            check("docs completion formula", "COUNTIF" in str(dp["B12"].value))
-            check("payment remaining and aging formulas",
-                  "C16-E16" in str(dp["F16"].value) or "ROUND(C" in str(dp["F16"].value),
-                  str(dp["F16"].value))
-            fx = wb["حساسية وتجهيز"]
+            dp = wb["المستندات والاقساط"]
+            check("docs owner expected received overdue aging formulas DMY",
+                  dp["D9"].value == "المورد (SAMPLE)" and "TODAY()" in str(dp["H9"].value)
+                  and "متاخر 0 الى 7 ايام" in str(dp["I9"].value)
+                  and dp["B6"].value == "Form 4"
+                  and dp["E6"].number_format == "dd/mm/yyyy"
+                  and dp["F6"].number_format == "dd/mm/yyyy")
+            check("docs completion formula", "COUNTIF" in str(dp["B18"].value))
+            check("payment currency paid date remaining formulas DMY",
+                  dp["C23"].value == "USD" and dp["E23"].number_format == "dd/mm/yyyy"
+                  and dp["G23"].number_format == "dd/mm/yyyy"
+                  and "ROUND(D23-F23" in str(dp["H23"].value)
+                  and "عملة اخرى" in str(dp["I23"].value), str(dp["H23"].value))
+            var = wb["المتوقع والفعلي"]
+            check("component variance formulas and direction",
+                  var["B5"].value == "=SUM(B35:B40)" and var["B34"].value == 1400000
+                  and "SUM(D34:D40)" in str(var["D41"].value)
+                  and "في صالحك" in str(var["F40"].value))
+            fx = wb["سعر الصرف والمتابعة"]
             check("fx scenarios and eta disclaimer",
                   "B$5" in str(fx["B7"].value)
                   and any("لا ترسل ولا تقدم" in str(c.value or "")
                           for row in fx.iter_rows() for c in row))
             chk = wb["فحوصات"]
-            statuses = [str(chk.cell(row=r, column=5).value) for r in range(6, 17)]
-            check("11 zero checks with status formulas",
-                  len(statuses) == 11 and all("ناجح" in s and "ABS" in s for s in statuses),
+            statuses = [str(chk.cell(row=r, column=5).value) for r in range(6, 20)]
+            check("14 zero checks with status formulas",
+                  len(statuses) == 14 and all("ناجح" in s and "ABS" in s for s in statuses),
                   str(statuses))
             # LibreOffice recalculation, zero differences in the checks sheet
             soffice = shutil.which("soffice") or shutil.which("libreoffice")
@@ -377,7 +501,7 @@ if openpyxl:
                       (proc.stdout + proc.stderr).strip()[-300:])
                 if converted.is_file():
                     wb2 = openpyxl.load_workbook(converted, data_only=True)
-                    diffs = [wb2["فحوصات"].cell(row=r, column=4).value for r in range(6, 17)]
+                    diffs = [wb2["فحوصات"].cell(row=r, column=4).value for r in range(6, 20)]
                     check("LibreOffice zero checks all zero",
                           all(v is not None and abs(v) < 0.01 for v in diffs), str(diffs))
                     check("LibreOffice landed total 1826725",

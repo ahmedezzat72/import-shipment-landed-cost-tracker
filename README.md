@@ -2,19 +2,29 @@
 
 ![معاينة لوحة المتابعة](preview.svg)
 
-**الاصدار 3 بتاريخ 2026-12-28 للاستخدام الحقيقي.**
+**الاصدار 4 بتاريخ 29/12/2026 للاستخدام الحقيقي. كل التواريخ بصيغة يوم/شهر/سنة.**
 
 > SAMPLE: كل البيانات التجريبية في هذا المشروع خيالية بالكامل، ولا تمثل اي شركة او مورد او شحنة حقيقية. البداية فارغة لبياناتك الحقيقية، وبيانات SAMPLE لا تحمل الا بضغطة زر للتعلم.
 
 اداة عربية لحساب التكلفة النهائية للشحنة المستوردة من سعر المورد حتى تكلفة الوحدة بالجنيه المصري، مع توزيع المصروفات الاضافية، وهي الشحن الدولي والتأمين والجمارك والرسوم والتخليص الجمركي والنقل المحلي ومصروفات اخرى، على الاصناف باربعة اسس: بالقيمة او الكمية او الوزن او الحجم.
 
-## ما الجديد في الاصدار 3
+## ما الجديد في الاصدار 4
 
-- تقديري مقابل فعلي للمصروفات الاضافية، مع كمية مباعة من المستلم لكل صنف وتقسيم فرق التقدير بين نصيب ما بيع ونصيب الباقي بفحص صفر.
-- متابعة ارضيات وغرامات تأخير بايام سماح وقيمة يوم وتاريخ خروج وسبب، معروضة منفصلة ولا تدخل في التكلفة النهائية للمخزون في الاداة، ومراجعة معالجتها مع المحاسب.
+- كلام ابسط في كل الصفحة والملف: رسوم تأخير الحاوية بدل رسوم تأخير الحاوية وحدها، وتأثير تغير سعر الصرف بدل تأثير تغير سعر الصرف، ومدة التأخير بدل المدة تأخير، والمتوقع مقابل الفعلي بلغة واضحة.
+- كل التواريخ تعرض وتصدر بصيغة يوم/شهر/سنة مثل 29/12/2026 في الصفحة وتقرير Excel وملف Excel المرافق، والاستيراد يقبل يوم/شهر/سنة وسنة-شهر-يوم وتاريخ Excel الرقمي.
+- تصدير Excel يمكن اعادة استيراده: شيت الاصناف وشيت المستندات ومدة التأخير وشيت جدول اقساط المورد ترجع بنفس المجاميع والتواريخ، وصفوف الاجمالي في التقرير تتخطى ولا تتحول الى بيانات.
+- قائمة مستندات قابلة للتعديل والاضافة والحذف والتصفية، بتاريخ متوقع وتاريخ استلام ومدة تأخير 0 الى 7 و8 الى 30 واكثر من 30 يوم مع عدد لكل فئة. الاسماء الجاهزة عناوين متابعة فقط من غير اي ادعاء تنظيمي.
+- فرق التكلفة بند بند: المتوقع لقيمة البضاعة وكل بند مصروفات مبلغ بالجنيه يكتبه المستخدم بنفسه، والفعلي والفرق ونسبته واتجاهه في صالحك او ضدك، والمجاميع مربوطة بالتكلفة الكلية بفحوصات صفر. لا نسب جمركية او ضريبية جاهزة في الاداة.
+- جدول اقساط مورد لكل قسط مبلغه وعملته كما كتبت واستحقاقه والمدفوع وتاريخ الدفع وحالته، وقائمة قادم ومتاخر ومدة تأخير، ومجاميع لكل عملة وحدها والمجدول يساوي المدفوع زائد المتبقي بفرق صفر. الترجمة للجنيه لعملة المورد فقط بسعر الصرف الذي كتبه المستخدم، واي عملة اخرى تعرض كما هي.
+- ترحيل بيانات الاصدارات السابقة، وقائمة مستندات الاصدار الرابع تحفظ كما هي حتى لو حذفت كل مستنداتها، والبداية الفارغة تبقى فارغة من غير بيانات تجريبية.
+
+## ما كان في الاصدار 3
+
+- المتوقع مقابل الفعلي للمصروفات الاضافية، مع كمية مباعة من المستلم لكل صنف وتقسيم فرق التقدير بين الجزء الخاص بالبضاعة المباعة والجزء الخاص بالباقي في المخزن بفحص صفر.
+- متابعة رسوم تأخير وغرامات تأخير بايام سماح وقيمة يوم وتاريخ خروج وسبب، معروضة منفصلة ولا تدخل في التكلفة النهائية للمخزون في الاداة، ومراجعة معالجتها مع المحاسب.
 - هامش ربح مستهدف وتنبيه اصناف تحت الهدف وسعر مقترح يعيدها للهدف، من غير تغيير سعر البيع وحده ابدا.
-- ترحيل بيانات الاصدارين الاول والثاني، واستيراد وتصدير الكمية المباعة، وشيت Excel جديد تقديري وارضيات.
-- بحث 2026-12-28 من صفحات مجانية من الداخل عن تقدير التكلفة الواصلة وتسويتها عند وصول الفواتير، وفصل الارضيات غير العادية، وتنبيه الهامش، افكار فقط وتنفيذ اصلي من غير نسخ او ادعاء خبرة باي منتج.
+- ترحيل بيانات الاصدارين الاول والثاني، واستيراد وتصدير الكمية المباعة، وشيت Excel جديد المتوقع والفعلي.
+- بحث 2026-12-28 من صفحات مجانية من الداخل عن تقدير التكلفة الواصلة وتسويتها عند وصول الفواتير، وفصل رسوم تأخير الحاوية غير العادية، وتنبيه الهامش، افكار فقط وتنفيذ اصلي من غير نسخ او ادعاء خبرة باي منتج.
 
 ## ما كان في الاصدار 2
 
@@ -23,10 +33,10 @@
 - استيراد Excel بصيغة xlsx او xls او CSV للاصناف او المستندات او الدفعات، بعناوين عربي او انجليزي، ومعاينة واخطاء مرقمة بالصف قبل التطبيق.
 - تصدير تقرير Excel منسق محليا من غير اي مكتبة خارجية، وتصدير اصناف CSV قابلة لاعادة الاستيراد، ونسخة JSON احتياطية مع تحقق كامل عند الاستعادة.
 - مستندات الاستيراد الستة بحالة ومسؤول وتاريخ استحقاق ومرجع، وتنبيه للمستند المنتظر المتاخر. المستندات هي نموذج 4 Form 4، وتحويل سويفت SWIFT، وبوليصة الشحن Bill of Lading، وشهادة المنشأ Certificate of Origin، والفاتورة التجارية Commercial Invoice، وقائمة التعبئة Packing List.
-- حساسية سعر الصرف بسيناريوهات صعود وهبوط بنفس النسبة، مع ثبات المصروفات بالجنيه في السيناريو.
+- تأثير تغير سعر الصرف بسيناريوهات صعود وهبوط بنفس النسبة، مع ثبات المصروفات بالجنيه في السيناريو.
 - استلام جزئي لكل صنف، والمتبقي بالكمية والقيمة والتكلفة النهائية.
-- جدول دفعات مورد بشروط مقدم او عند الشحن او عند الوصول، والمستحق والمدفوع والمتبقي واعمار المتبقي.
-- متابعة تجهيز الفاتورة الالكترونية وضريبة القيمة المضافة كسجل داخلي فقط، مع تنبيه واضح ان الاداة لا ترسل ولا تقدم اي اقرار او فاتورة ولا تقدم استشارة ضريبية او جمركية.
+- جدول اقساط مورد بشروط مقدم او عند الشحن او عند الوصول، والمستحق والمدفوع والمتبقي ومدة تأخير المتبقي.
+- متابعة متابعة الفاتورة الالكترونية وضريبة القيمة المضافة كسجل داخلي فقط، مع تنبيه واضح ان الاداة لا ترسل ولا تقدم اي اقرار او فاتورة ولا تقدم استشارة ضريبية او جمركية.
 - قفل شهر الشحنة وفك قفل بسبب مكتوب، وسجل احداث، وطباعة، ودليل استخدام عربي.
 - بعد فحص مصادر مجانية من الداخل في 2026-12-27: مرحلة شحنة من عرض السعر حتى استلام المخزن، ووصول متوقع وفعلي وتاخير، وشرط تسليم، ومرجع ACID ان وجد، وكود HS وسعر بيع وهامش لكل صنف، وجدول مقارنة تكلفة الوحدة تحت اسس التوزيع الاربعة جنب بعض. التنفيذ اصلي باسم احمد ومن غير نسخ محتوى او تصميم او ملفات.
 - اصلاح بصري: خطوط لا تقل عن 13 بكسل، ارقام ثابتة العرض، اهداف لمس 44 بكسل، تركيز واضح بلوحة المفاتيح، احترام تقليل الحركة، وتجاوب من 320 الى 1440 بكسل من غير خروج افقي.
@@ -39,16 +49,16 @@
 
 ## ملف Excel
 
-يبني `build_workbook.py` مصنفا عربيا من ثماني اوراق. ورقة الرئيسية اولا وفيها روابط لكل الاوراق، وكل ورقة اخرى فيها رابط عودة الى الرئيسية، وورقة شرح هي الاخيرة.
+يبني `build_workbook.py` مصنفا عربيا من ثماني اوراق، وكل تواريخه بصيغة يوم/شهر/سنة. ورقة الرئيسية اولا وفيها روابط لكل الاوراق، وكل ورقة اخرى فيها رابط عودة الى الرئيسية، وورقة شرح هي الاخيرة.
 
 | الورقة | المحتوى |
 |---|---|
 | الرئيسية | روابط الاقسام وملخص سريع |
 | إدخال | بيانات الشحنة والمصروفات والاصناف والاستلام الجزئي واساس التوزيع |
 | لوحة المتابعة | مؤشرات رئيسية وتركيب التكلفة |
-| المستندات والدفعات | مستندات بالمسؤول والاستحقاق والتاخير، ودفعات واعمار متبقي |
-| حساسية وتجهيز | سيناريوهات سعر الصرف ومتابعة تجهيز الفاتورة والضريبة |
-| تقديري وارضيات | تقديري مقابل فعلي وتقسيم الفرق وارضيات منفصلة وهامش مستهدف وسعر مقترح |
+| المستندات والاقساط | مستندات قابلة للتعديل والاضافة بالمسؤول والتاريخ المتوقع وتاريخ الاستلام ومدة التأخير، واقساط لكل عملة بمجاميع وفحص صفر |
+| سعر الصرف والمتابعة | تأثير تغير سعر الصرف ومتابعة الفاتورة والضريبة |
+| المتوقع والفعلي | فرق التكلفة بند بند وتقسيم الفرق ورسوم تأخير الحاوية وحدها وهامش مستهدف وسعر مقترح |
 | فحوصات | فحوصات مطابقة بفرق صفر |
 | شرح | دليل الاستخدام |
 
@@ -72,7 +82,7 @@ python tests/run_tests.py
 
 ## English summary
 
-Version 3, dated 2026-12-28. It adds estimated versus actual extra costs with sold quantity and variance split between sold and remaining with a zero check, demurrage tracking kept separate from inventory landed cost, and a target margin alert with suggested price that never changes prices automatically. A single file Arabic RTL web app plus an Excel workbook builder for import shipment landed cost in EGP. Extra costs are allocated by value, quantity, weight or volume with exact zero difference rounding. It adds an empty real use start with v1 data migration, optional labelled SAMPLE data, double confirm wipe, Excel and CSV import with Arabic or English headers and numbered row errors, local formatted Excel export with no external library, CSV export, validated JSON backup and restore, a six document checklist with owner and due date and overdue flags, FX sensitivity scenarios, partial receipts, a supplier payment schedule with aging, internal ETA e invoice and VAT preparation tracking only with a clear no submission and no advice disclaimer, month lock with documented unlock and audit log, print and an Arabic guide. All sample data is fictional.
+Version 4, dated 29/12/2026. All dates are shown and exported as DD/MM/YYYY and import accepts DD/MM/YYYY. Plain wording throughout. It adds an editable document checklist with expected and received dates and overdue aging buckets, per component estimated versus actual cost variance with user entered amounts only and no invented customs or tax rates, and a supplier installment schedule by currency with paid dates and zero difference checks. The Excel export can be re-imported with totals and dates preserved. Version 3 added estimated versus actual extra costs with sold quantity and variance split between sold and remaining with a zero check, demurrage tracking kept separate from inventory landed cost, and a target margin alert with suggested price that never changes prices automatically. A single file Arabic RTL web app plus an Excel workbook builder for import shipment landed cost in EGP. Extra costs are allocated by value, quantity, weight or volume with exact zero difference rounding. It adds an empty real use start with v1 data migration, optional labelled SAMPLE data, double confirm wipe, Excel and CSV import with Arabic or English headers and numbered row errors, local formatted Excel export with no external library, CSV export, validated JSON backup and restore, a six document checklist with owner and due date and overdue flags, FX sensitivity scenarios, partial receipts, a supplier payment schedule with aging, internal ETA e invoice and VAT preparation tracking only with a clear no submission and no advice disclaimer, month lock with documented unlock and audit log, print and an Arabic guide. All sample data is fictional.
 
 ## الترخيص
 
