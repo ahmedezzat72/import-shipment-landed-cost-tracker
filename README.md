@@ -2,13 +2,20 @@
 
 ![معاينة لوحة المتابعة](preview.svg)
 
-**الإصدار 4 بتاريخ 29/12/2026 للاستخدام الحقيقي. كل التواريخ بصيغة يوم/شهر/سنة.**
+**الإصدار 5 بتاريخ 01/01/2027 للاستخدام الحقيقي. كل التواريخ بصيغة يوم/شهر/سنة.**
 
 > SAMPLE: كل البيانات التجريبية في هذا المشروع خيالية بالكامل، ولا تمثل أي شركة أو مورد أو شحنة حقيقية. البداية فارغة لبياناتك الحقيقية، وبيانات SAMPLE لا تحمل الا بضغطة زر للتعلم.
 
 أداة عربية لحساب التكلفة النهائية للشحنة المستوردة من سعر المورد حتى تكلفة الوحدة بالجنيه المصري، مع توزيع المصروفات الإضافية، وهي الشحن الدولي والتأمين والجمارك والرسوم والتخليص الجمركي والنقل المحلي ومصروفات أخرى، على الأصناف باربعة أسس: بالقيمة أو الكمية أو الوزن أو الحجم.
 
-## ما الجديد في الإصدار 4
+## ما الجديد في الإصدار 5
+
+- رسوم تأخير بشرائح: عدد الحاويات وسماح الخط وشريحة أولى بعدد أيام وسعر ثم شريحة ثانية بسعرها، وأرضيات محطة بسماح وسعر منفصلين عن سماح الخط، وآخر يوم سماح لكل منهما وتكلفة اليوم التالي وتوقع سبعة أيام إضافية إن لم تخرج الحاوية. كل الأسعار من عقد المستخدم، لا تعريفات جاهزة في الأداة.
+- فحص فاتورة الخط أو المحطة مقابل المتوقع من التواريخ والشرائح: مرجع وأيام ومبلغ مفوتر وفرق وحكم مطابقة أو زيادة أو نقص، وحالة مراجعة ونزاع بمسؤول وموعد ومبلغ ائتمان وصافي بعده، من غير سداد أو ترحيل تلقائي.
+- الرسوم والأرضيات وحدها بعيدا عن تكلفة مخزون الشحنة كما في الإصدارات السابقة، وفحص مجموع الشرائح والأرضيات صفر، وترحيل بيانات v1 إلى v4 ونسخ JSON القديمة، وملف Excel المرافق فيه نفس الشرائح والأرضيات وفحص الفاتورة بمعادلات حية.
+- بحث 01/01/2027 من داخل صفحات عن شرائح رسوم التأخير وآخر يوم سماح وفحص فاتورة الخط وفصل سماح المحطة عن سماح الخط، أفكار فقط وتنفيذ أصلي من غير نسخ أو ادعاء خبرة بأي منتج.
+
+## ما كان في الإصدار 4
 
 - كلام أبسط في كل الصفحة والملف: رسوم تأخير الحاوية، وتأثير تغير سعر الصرف، ومدة التأخير، والمتوقع مقابل الفعلي، كلها بلغة واضحة ومباشرة.
 - كل التواريخ تعرض وتصدر بصيغة يوم/شهر/سنة مثل 29/12/2026 في الصفحة وتقرير Excel وملف Excel المرافق، والاستيراد يقبل يوم/شهر/سنة وسنة-شهر-يوم وتاريخ Excel الرقمي.
@@ -82,7 +89,7 @@ python tests/run_tests.py
 
 ## English summary
 
-Version 4, dated 29/12/2026. All dates are shown and exported as DD/MM/YYYY and import accepts DD/MM/YYYY. Plain wording throughout. It adds an editable document checklist with expected and received dates and overdue aging buckets, per component estimated versus actual cost variance with user entered amounts only and no invented customs or tax rates, and a supplier installment schedule by currency with paid dates and zero difference checks. The Excel export can be re-imported with totals and dates preserved. Version 3 added estimated versus actual extra costs with sold quantity and variance split between sold and remaining with a zero check, demurrage tracking kept separate from inventory landed cost, and a target margin alert with suggested price that never changes prices automatically. A single file Arabic RTL web app plus an Excel workbook builder for import shipment landed cost in EGP. Extra costs are allocated by value, quantity, weight or volume with exact zero difference rounding. It adds an empty real use start with v1 data migration, optional labelled SAMPLE data, double confirm wipe, Excel and CSV import with Arabic or English headers and numbered row errors, local formatted Excel export with no external library, CSV export, validated JSON backup and restore, a six document checklist with owner and due date and overdue flags, FX sensitivity scenarios, partial receipts, a supplier payment schedule with aging, internal ETA e invoice and VAT preparation tracking only with a clear no submission and no advice disclaimer, month lock with documented unlock and audit log, print and an Arabic guide. All sample data is fictional.
+Version 5, dated 01/01/2027. It adds tiered container demurrage with a separate terminal storage free time and rate, last free day for each, next day cost and a seven day forecast, plus carrier invoice checking against the expected charge with dispute status, owner, due date, credit and net after credit, with no automatic payment. All rates are user entered from their own contract and the charges stay separate from inventory landed cost. Version 4, dated 29/12/2026. All dates are shown and exported as DD/MM/YYYY and import accepts DD/MM/YYYY. Plain wording throughout. It adds an editable document checklist with expected and received dates and overdue aging buckets, per component estimated versus actual cost variance with user entered amounts only and no invented customs or tax rates, and a supplier installment schedule by currency with paid dates and zero difference checks. The Excel export can be re-imported with totals and dates preserved. Version 3 added estimated versus actual extra costs with sold quantity and variance split between sold and remaining with a zero check, demurrage tracking kept separate from inventory landed cost, and a target margin alert with suggested price that never changes prices automatically. A single file Arabic RTL web app plus an Excel workbook builder for import shipment landed cost in EGP. Extra costs are allocated by value, quantity, weight or volume with exact zero difference rounding. It adds an empty real use start with v1 data migration, optional labelled SAMPLE data, double confirm wipe, Excel and CSV import with Arabic or English headers and numbered row errors, local formatted Excel export with no external library, CSV export, validated JSON backup and restore, a six document checklist with owner and due date and overdue flags, FX sensitivity scenarios, partial receipts, a supplier payment schedule with aging, internal ETA e invoice and VAT preparation tracking only with a clear no submission and no advice disclaimer, month lock with documented unlock and audit log, print and an Arabic guide. All sample data is fictional.
 
 ## الترخيص
 

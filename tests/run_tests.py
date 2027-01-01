@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for Import Shipment Landed Cost Tracker v4.
+"""Tests for Import Shipment Landed Cost Tracker v5.
 
 Run: python tests/run_tests.py
 Checks files, JS logic via node, workbook structure and formulas, CSV,
@@ -37,15 +37,15 @@ readme = (ROOT / "README.md").read_text(encoding="utf-8")
 builder = (ROOT / "build_workbook.py").read_text(encoding="utf-8")
 csv_text = (ROOT / "sample-data.csv").read_text(encoding="utf-8")
 
-print("== HTML v4 structure ==")
+print("== HTML v5 structure ==")
 for token, label in [
     ('lang="ar"', "Arabic lang"), ('dir="rtl"', "RTL"),
-    ("الإصدار 4", "version 4 header"), ("29/12/2026", "version date DMY"), ("المتوقع مقابل الفعلي", "estimate variance plain"), ("رسوم تأخير الحاوية", "demurrage plain"), ("هامش الربح الذي تريده", "target margin plain"),
+    ("الإصدار 5", "version 5 header"), ("01/01/2027", "version date DMY"), ("أرضيات المحطة", "terminal storage"), ("فاتورة الخط", "carrier invoice check"), ("آخر يوم سماح", "last free day"), ("المتوقع مقابل الفعلي", "estimate variance plain"), ("رسوم تأخير الحاوية", "demurrage plain"), ("هامش الربح الذي تريده", "target margin plain"),
     ("يوم/شهر/سنة", "dates DMY note"), ("مدة التأخير", "doc aging plain"), ("فرق التكلفة بند بند", "component variance"),
     ("في صالحك", "favorable"), ("لا نسب جمركية أو ضريبية جاهزة", "no invented rates"),
     ("SAMPLE", "SAMPLE labelling"), ("localStorage", "localStorage"),
     ("import-shipment-landed-cost-tracker-v1", "v1 migration key"),
-    ("import-shipment-landed-cost-tracker-v4", "v4 storage key"), ("import-shipment-landed-cost-tracker-v3", "v3 migration key"), ("import-shipment-landed-cost-tracker-v2", "v2 migration key"),
+    ("import-shipment-landed-cost-tracker-v5", "v5 storage key"), ("import-shipment-landed-cost-tracker-v4", "v4 migration key"), ("import-shipment-landed-cost-tracker-v3", "v3 migration key"), ("import-shipment-landed-cost-tracker-v2", "v2 migration key"),
     ("مسح", "wipe typing word"), ("@media print", "print styles"),
     ("prefers-reduced-motion", "reduced motion"),
     (":focus-visible", "focus visible"), ("tabular-nums", "tabular nums"),
@@ -71,11 +71,11 @@ small = re.findall(r"font-size:(\.\d+rem|\d+px)", html)
 def px(v):
     return float(v[:-3]) * 16 if v.endswith("rem") else float(v[:-2])
 check("all CSS font sizes at least 13px", all(px(v) >= 13 for v in small), str(small))
-check("README v4 date DMY and disclaimer",
-      "29/12/2026" in readme and "لا ترسل ولا تقدم" in readme and "English summary" in readme
+check("README v5 date DMY and disclaimer",
+      "01/01/2027" in readme and "لا ترسل ولا تقدم" in readme and "English summary" in readme
       and "يوم/شهر/سنة" in readme)
-check("builder v4 date DMY, Home first, guide last wording",
-      "29/12/2026" in builder and "dd/mm/yyyy" in builder and "الرئيسية" in builder
+check("builder v5 date DMY, Home first, guide last wording",
+      "01/01/2027" in builder and "dd/mm/yyyy" in builder and "الرئيسية" in builder
       and "العودة إلى الرئيسية" in builder)
 check("no unclear old wording in html builder readme",
       all(w not in html + builder + readme for w in
@@ -246,6 +246,23 @@ out.v4.rt.itemsTotals = {goods:rtItems.goodsEGP, landed:rtItems.landedTotal,
   units:rtItems.unitsCount, sold:rtItems.soldUnits, received:rtItems.receivedUnits};
 out.v4.rt.payGroups = L.paymentSchedule(out.v4.rt.payments.data, "2026-12-29", 48.5, "USD").byCurrency;
 out.v4.rt.docAging = L.docsAging(out.v4.rt.docs.data, "2026-12-29");
+
+out.v5 = {};
+out.v5.sampleDm = L.demurrageSummary(s.header, "2027-01-06");
+out.v5.tiered = L.demurrageSummary({actualArrival:"2026-12-20", freeDays:5, demurragePerDayEGP:100,
+  demurrageTier1Days:3, demurrageTier2PerDayEGP:200, storageFreeDays:7, storagePerDayEGP:50,
+  containerCount:2, carrierInvoiceEGP:9999, carrierCreditEGP:99, disputeStatus:"disputed"},
+  "2026-12-31");
+out.v5.open = L.demurrageSummary({actualArrival:"2026-12-20", freeDays:5, demurragePerDayEGP:100,
+  storageFreeDays:5, storagePerDayEGP:10}, "2026-12-24");
+out.v5.legacy = L.demurrageSummary({actualArrival:"2026-12-20", freeDays:7, demurragePerDayEGP:4500,
+  demurrageEndDate:"2026-12-30"}, "2026-12-28");
+out.v5.migV4 = L.migrateState({version:4, header:{reference:"OLD4", freeDays:7, demurragePerDayEGP:4500},
+  items:[], docs:[], payments:[]});
+out.v5.badHeader = L.validateHeader({currency:"USD", fxRate:1, containerCount:0,
+  disputeStatus:"nope", carrierInvoiceEGP:100, carrierCreditEGP:200, disputeDueDate:"bad"});
+out.v5.exportDm = L.buildExportSheets(s, "2027-01-06")
+  .filter(x=>x.name==="المتوقع والفعلي ورسوم التأخير")[0].rows;
 console.log(JSON.stringify(out));
 """, encoding="utf-8")
         proc = subprocess.run([node, str(harness), str(paths[0])],
@@ -253,9 +270,9 @@ console.log(JSON.stringify(out));
         check("node harness runs", proc.returncode == 0, proc.stderr.strip()[:400])
         if proc.returncode == 0:
             d = json.loads(proc.stdout)
-            check("empty start, version 4, six pending docs",
+            check("empty start, version 5, six pending docs",
                   d["empty"] == {"items": 0, "payments": 0, "docs": 6,
-                                 "docsPending": True, "version": 4}, str(d["empty"]))
+                                 "docsPending": True, "version": 5}, str(d["empty"]))
             for m in ("value", "qty", "weight", "volume"):
                 r = d["methods"][m]
                 check(f"[{m}] SAMPLE goods 1447725 extra 379000 landed 1826725",
@@ -406,6 +423,38 @@ console.log(JSON.stringify(out));
                   and any(x["dueDate"] == "2027-02-01" and x["paidDate"] == "2027-01-20"
                           for x in rt["payments"]["data"]), str(rt["payments"]))
 
+            v5 = d["v5"]
+            check("v5 sample demurrage tier and storage and invoice",
+                  v5["sampleDm"]["amountEGP"] == 13500 and v5["sampleDm"]["storageAmountEGP"] == 3600
+                  and v5["sampleDm"]["totalExposureEGP"] == 17100
+                  and v5["sampleDm"]["invoiceVarianceEGP"] == 1900
+                  and v5["sampleDm"]["invoiceVerdict"] == "overbilled"
+                  and v5["sampleDm"]["netAfterCreditEGP"] == 18500
+                  and v5["sampleDm"]["lastFreeDay"] == "2027-01-03"
+                  and v5["sampleDm"]["check"] == 0, str(v5["sampleDm"]))
+            check("v5 tiered two containers storage separate",
+                  v5["tiered"]["elapsedDays"] == 11 and v5["tiered"]["chargeableDays"] == 6
+                  and v5["tiered"]["tier1Days"] == 3 and v5["tiered"]["tier2Days"] == 3
+                  and v5["tiered"]["amountEGP"] == 1800 and v5["tiered"]["storageAmountEGP"] == 400
+                  and v5["tiered"]["totalExposureEGP"] == 2200 and v5["tiered"]["check"] == 0,
+                  str(v5["tiered"]))
+            check("v5 open forecast and next day",
+                  v5["open"]["freeDaysLeft"] == 1 and v5["open"]["totalExposureEGP"] == 0
+                  and v5["open"]["nextDayCostEGP"] == 0 and v5["open"]["forecast7EGP"] == 660,
+                  str(v5["open"]))
+            check("v5 legacy single rate unchanged",
+                  v5["legacy"]["amountEGP"] == 13500 and v5["legacy"]["containerCount"] == 1
+                  and v5["legacy"]["storageAmountEGP"] == 0, str(v5["legacy"]))
+            check("v5 migration v4 defaults containers one",
+                  v5["migV4"]["header"]["reference"] == "OLD4"
+                  and v5["migV4"]["header"]["containerCount"] == 1
+                  and v5["migV4"]["header"]["disputeStatus"] == "none", str(v5["migV4"]["header"]))
+            check("v5 header validation catches dispute fields", len(v5["badHeader"]) >= 4, str(v5["badHeader"]))
+            check("v5 export carries exposure and invoice rows",
+                  any(r[0] == "إجمالي التعرض لرسوم التأخير والأرضيات جنيه" and r[1] == 17100 for r in v5["exportDm"])
+                  and any(r[0] == "فحص مجموع الشرائح والأرضيات ناقص الإجمالي" and r[1] == 0 for r in v5["exportDm"]),
+                  str(v5["exportDm"][-8:]))
+
 print("== Excel workbook builder ==")
 try:
     import openpyxl
@@ -484,9 +533,9 @@ if openpyxl:
                   and any("لا ترسل ولا تقدم" in str(c.value or "")
                           for row in fx.iter_rows() for c in row))
             chk = wb["فحوصات"]
-            statuses = [str(chk.cell(row=r, column=5).value) for r in range(6, 20)]
-            check("14 zero checks with status formulas",
-                  len(statuses) == 14 and all("ناجح" in s and "ABS" in s for s in statuses),
+            statuses = [str(chk.cell(row=r, column=5).value) for r in range(6, 21)]
+            check("15 zero checks with status formulas",
+                  len(statuses) == 15 and all("ناجح" in s and "ABS" in s for s in statuses),
                   str(statuses))
             # LibreOffice recalculation, zero differences in the checks sheet
             soffice = shutil.which("soffice") or shutil.which("libreoffice")
@@ -501,7 +550,7 @@ if openpyxl:
                       (proc.stdout + proc.stderr).strip()[-300:])
                 if converted.is_file():
                     wb2 = openpyxl.load_workbook(converted, data_only=True)
-                    diffs = [wb2["فحوصات"].cell(row=r, column=4).value for r in range(6, 20)]
+                    diffs = [wb2["فحوصات"].cell(row=r, column=4).value for r in range(6, 21)]
                     check("LibreOffice zero checks all zero",
                           all(v is not None and abs(v) < 0.01 for v in diffs), str(diffs))
                     check("LibreOffice landed total 1826725",

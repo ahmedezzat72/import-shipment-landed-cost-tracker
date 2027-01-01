@@ -137,7 +137,7 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
 </head>
 <body>
 <header class="hero"><div class="hero-in">
-<span class="badge">الإصدار 4، 29/12/2026 للاستخدام الحقيقي</span>
+<span class="badge">الإصدار 5، 01/01/2027 للاستخدام الحقيقي</span>
 <span class="badge soft">بياناتك تحفظ في متصفحك فقط</span>
 <h1>متابعة تكلفة الشحنة المستوردة<br><span class="gold">Import Shipment Landed Cost Tracker</span></h1>
 <p>من سعر المورد حتى تكلفة الوحدة بعد كل المصروفات بالجنيه، مع توزيع المصروفات الإضافية بالقيمة أو الكمية أو الوزن أو الحجم، ومتابعة المستندات والدفعات والاستلام الجزئي. البداية فارغة لبياناتك الحقيقية، وزر بيانات SAMPLE التجريبية موجود للتعلم فقط ولا يتم تحميلها تلقائيا.</p>
@@ -243,7 +243,7 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
 
 <section class="card" aria-labelledby="varianceTitle">
 <h2 id="varianceTitle">المصروفات المتوقعة والفعلية ورسوم تأخير الحاوية والهامش المستهدف</h2>
-<p class="hint">اكتب المصروفات الإضافية التي تتوقعها قبل وصول فواتير الشحن والتخليص، ثم قارنها بالمبلغ الفعلي. فرق التوقع يعرض مقسما بين الجزء الخاص بالبضاعة التي بيعت والجزء الخاص بالباقي في المخزن، ولا يغير تكلفة الوحدة المعروضة. رسوم تأخير الحاوية (الأرضيات) تعرض وحدها ولا تدخل في تكلفة المخزون في هذه الأداة، راجع معالجتها مع محاسبك لانها قد تكون مصروف فترة لا تكلفة مخزون.</p>
+<p class="hint">اكتب المصروفات الإضافية التي تتوقعها قبل وصول فواتير الشحن والتخليص، ثم قارنها بالمبلغ الفعلي. فرق التوقع يعرض مقسما بين الجزء الخاص بالبضاعة التي بيعت والجزء الخاص بالباقي في المخزن، ولا يغير تكلفة الوحدة المعروضة. رسوم تأخير الحاوية وأرضيات المحطة تعرض وحدها ولا تدخل في تكلفة المخزون في هذه الأداة، راجع معالجتها مع محاسبك لانها قد تكون مصروف فترة لا تكلفة مخزون. سماح الخط منفصل عن سماح المحطة، والأسعار بشرائح ولكل حاوية كما في عقدك انت، وفاتورة الخط تفحص مقابل التواريخ والشرائح قبل أي اعتماد، ولا سداد تلقائي هنا.</p>
 <div class="grid3">
 <div class="field"><label for="fEstimatedExtra">مصروفات إضافية متوقعة بالجنيه</label><input id="fEstimatedExtra" type="number" min="0" step="0.01" inputmode="decimal"></div>
 <div class="field"><label for="fTargetMargin">هامش ربح مستهدف بالمئة من سعر البيع</label><input id="fTargetMargin" type="number" min="0" max="99" step="0.5" inputmode="decimal"></div>
@@ -251,6 +251,18 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
 <div class="field"><label for="fDemurrageRate">رسوم تأخير الحاوية عن اليوم بالجنيه</label><input id="fDemurrageRate" type="number" min="0" step="0.01" inputmode="decimal"></div>
 <div class="field"><label for="fDemurrageEnd">تاريخ الخروج أو إعادة الحاوية ان تم</label><input id="fDemurrageEnd" type="date"></div>
 <div class="field"><label for="fDemurrageReason">سبب التأخير إن وجد</label><input id="fDemurrageReason" autocomplete="off"></div>
+<div class="field"><label for="fContainerCount">عدد الحاويات</label><input id="fContainerCount" type="number" min="1" step="1" inputmode="numeric"></div>
+<div class="field"><label for="fTier1Days">أيام الشريحة الأولى بعد السماح (صفر يعني كل الأيام بالسعر الأول)</label><input id="fTier1Days" type="number" min="0" step="1" inputmode="numeric"></div>
+<div class="field"><label for="fTier2Rate">رسوم الشريحة الثانية عن اليوم للحاوية بالجنيه</label><input id="fTier2Rate" type="number" min="0" step="0.01" inputmode="decimal"></div>
+<div class="field"><label for="fStorageFreeDays">أيام سماح أرضيات المحطة</label><input id="fStorageFreeDays" type="number" min="0" step="1" inputmode="numeric"></div>
+<div class="field"><label for="fStorageRate">أرضيات المحطة عن اليوم للحاوية بالجنيه</label><input id="fStorageRate" type="number" min="0" step="0.01" inputmode="decimal"></div>
+<div class="field"><label for="fCarrierInvoiceRef">مرجع فاتورة الخط أو المحطة</label><input id="fCarrierInvoiceRef" autocomplete="off"></div>
+<div class="field"><label for="fCarrierInvoiceDays">أيام مفوترة في فاتورة الخط</label><input id="fCarrierInvoiceDays" type="number" min="0" step="1" inputmode="numeric"></div>
+<div class="field"><label for="fCarrierInvoiceEGP">مبلغ فاتورة الخط بالجنيه</label><input id="fCarrierInvoiceEGP" type="number" min="0" step="0.01" inputmode="decimal"></div>
+<div class="field"><label for="fCarrierCreditEGP">مبلغ ائتمان أو تخفيض متفق عليه بالجنيه</label><input id="fCarrierCreditEGP" type="number" min="0" step="0.01" inputmode="decimal"></div>
+<div class="field"><label for="fDisputeStatus">حالة مراجعة فاتورة الخط</label><select id="fDisputeStatus"><option value="none">لم تراجع بعد</option><option value="matched">مطابقة</option><option value="overbilled">زيادة تحتاج مراجعة</option><option value="disputed">نزاع مفتوح</option><option value="credited">تم الائتمان</option><option value="approved">معتمدة للسداد</option></select></div>
+<div class="field"><label for="fDisputeOwner">مسؤول متابعة النزاع</label><input id="fDisputeOwner" autocomplete="off"></div>
+<div class="field"><label for="fDisputeDue">موعد متابعة النزاع</label><input id="fDisputeDue" type="date"></div>
 </div>
 <p class="hint">المتوقع لكل بند مبلغ بالجنيه تكتبه بنفسك قبل وصول الفواتير. لا توجد في الأداة أي نسب جمركية أو ضريبية جاهزة، وكل مبلغ فعلي أو متوقع من إدخالك انت. اذا كتبت المتوقع لكل بند فهو المعتمد، والإجمالي المتوقع القديم يستخدم فقط اذا لم تكتب متوقع البنود.</p>
 <div class="table-wrap"><table class="narrow"><caption>فرق التكلفة بند بند: المتوقع مقابل الفعلي بالجنيه</caption>
@@ -359,19 +371,19 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
 <li>أدخل تقدير كل بند تكلفة بالجنيه بنفسك لترى فرق كل بند واتجاهه في صالحك أو ضدك وفرق الإجمالي، من غير أي نسب جاهزة في الأداة.</li>
 <li>سجل الكمية المستلمة لكل صنف عند الاستلام الجزئي، فيظهر المتبقي بالكمية والقيمة النهائية.</li>
 <li>جرب تأثير تغير سعر الصرف قبل تثبيت سعر البيع، وتذكر ان المصروفات بالجنيه ثابتة في السيناريو الافتراضي.</li>
-<li>اكتب المصروفات المتوقعة والكمية المباعة من المستلم لترى فرق التوقع والجزء الخاص بالمباع والباقي في المخزن، واكتب أيام السماح ورسوم تأخير الحاوية عن اليوم فتظهر وحدها بعيدا عن تكلفة المخزون، وحدد هامش الربح الذي تريده لترى الأصناف التي هامشها أقل منه وسعرا مقترحا لا يطبق وحده.</li>
+<li>اكتب المصروفات المتوقعة والكمية المباعة من المستلم لترى فرق التوقع والجزء الخاص بالمباع والباقي في المخزن، واكتب عدد الحاويات وسماح الخط وشرائح سعره وسماح أرضيات المحطة وسعرها من عقدك فتظهر وحدها بعيدا عن تكلفة المخزون مع آخر يوم سماح وتوقع سبعة أيام، وسجل فاتورة الخط وأيامها ومبلغها ليفحص فرقها عن المتوقع وتتابع النزاع والائتمان بمسؤول وموعد من غير سداد تلقائي، وحدد هامش الربح الذي تريده لترى الأصناف التي هامشها أقل منه وسعرا مقترحا لا يطبق وحده.</li>
 <li>قسم متابعة الفاتورة الإلكترونية والضريبة متابعة داخلية فقط، ولا يرسل ولا يقدم شيئا ولا يغني عن مراجعة مختص.</li>
 <li>أقفل شهر الشحنة بعد الاعتماد، وفك القفل يكون بسبب مسجل. وخذ نسخة JSON احتياطية بانتظام لان البيانات في هذا المتصفح فقط.</li>
 <li>زر بيانات SAMPLE يحمل شحنة خيالية للتعلم فقط ويستبدل البيانات الحالية بعد تأكيدك، فلا تستخدمه على بيانات حقيقية الا بعد نسخة احتياطية.</li>
 </ol>
 </section>
 </main>
-<footer>الإصدار 4، 29/12/2026 للاستخدام الحقيقي. من إعداد أحمد عزت أحمد، محاسب تقارير مالية وتسوية إيرادات. بيانات SAMPLE خيالية للتعلم فقط، وبياناتك الحقيقية تبقى في متصفحك.</footer>
+<footer>الإصدار 5، 01/01/2027 للاستخدام الحقيقي. من إعداد أحمد عزت أحمد، محاسب تقارير مالية وتسوية إيرادات. بيانات SAMPLE خيالية للتعلم فقط، وبياناتك الحقيقية تبقى في متصفحك.</footer>
 <script>
 "use strict";
 /* Pure logic, also loadable headless for tests */
 var APP_ID = "import-shipment-landed-cost-tracker";
-var APP_VERSION = 4;
+var APP_VERSION = 5;
 var DOC_DEFS = [
   {key:"form4", ar:"نموذج 4", en:"Form 4"},
   {key:"swift", ar:"تحويل سويفت", en:"SWIFT Transfer"},
@@ -398,6 +410,8 @@ var ETA_INVOICE_STATUSES = ["not_started","prepared","uploaded","accepted","reje
 var ETA_VAT_STATUSES = ["not_started","prepared","handed_over","na"];
 var INCOTERMS = ["", "EXW", "FOB", "CFR", "CIF", "other"];
 var SHIPMENT_STAGES = ["proforma","order","loading","bl","arrival","customs","received"];
+var DISPUTE_STATUSES = ["none","matched","overbilled","disputed","credited","approved"];
+var DISPUTE_AR = {none:"لم تراجع بعد", matched:"مطابقة", overbilled:"زيادة تحتاج مراجعة", disputed:"نزاع مفتوح", credited:"تم الائتمان", approved:"معتمدة للسداد"};
 var STAGE_AR = {proforma:"عرض سعر مبدئي", order:"أمر شراء", loading:"تحميل", bl:"بوليصة شحن صادرة",
   arrival:"وصول", customs:"تخليص جمركي", received:"استلام مخزن"};
 
@@ -461,7 +475,14 @@ function normalizeHeader(raw){
       COST_DEFS.forEach(function(c){ o[c.key] = num(src[c.key]); }); return o; })(),
     targetMarginPct:num(raw.targetMarginPct), freeDays:num(raw.freeDays),
     demurragePerDayEGP:num(raw.demurragePerDayEGP), demurrageEndDate:str(raw.demurrageEndDate),
-    demurrageReason:str(raw.demurrageReason)};
+    demurrageReason:str(raw.demurrageReason),
+    containerCount:(raw.containerCount == null || raw.containerCount === "") ? 1 : num(raw.containerCount),
+    demurrageTier1Days:num(raw.demurrageTier1Days), demurrageTier2PerDayEGP:num(raw.demurrageTier2PerDayEGP),
+    storageFreeDays:num(raw.storageFreeDays), storagePerDayEGP:num(raw.storagePerDayEGP),
+    carrierInvoiceRef:str(raw.carrierInvoiceRef), carrierInvoiceDays:num(raw.carrierInvoiceDays),
+    carrierInvoiceEGP:num(raw.carrierInvoiceEGP), carrierCreditEGP:num(raw.carrierCreditEGP),
+    disputeStatus:DISPUTE_STATUSES.indexOf(raw.disputeStatus) >= 0 ? raw.disputeStatus : "none",
+    disputeOwner:str(raw.disputeOwner), disputeDueDate:str(raw.disputeDueDate)};
   COST_DEFS.forEach(function(c){ h[c.key] = num(raw[c.key]); });
   return h;
 }
@@ -507,11 +528,11 @@ function emptyState(){
 function sampleState(){
   var st = emptyState();
   st.header = normalizeHeader({reference:"IMP-SAMPLE-001", supplier:"SAMPLE Supplier Co.", month:"2026-12",
-    currency:"USD", fxRate:48.50, incoterm:"FOB", stage:"customs", expectedArrival:"2026-12-28", actualArrival:"", acidRef:"ACID-SAMPLE-001", freight:185000, insurance:12500, customs:142000,
+    currency:"USD", fxRate:48.50, incoterm:"FOB", stage:"customs", expectedArrival:"2026-12-28", actualArrival:"2026-12-27", acidRef:"ACID-SAMPLE-001", freight:185000, insurance:12500, customs:142000,
     clearance:18000, localTransport:9500, otherCosts:12000, estimatedExtraEGP:350000,
     estimatedGoodsEGP:1400000,
     estimatedCosts:{freight:175000, insurance:12000, customs:125000, clearance:16000, localTransport:9000, otherCosts:13000},
-    targetMarginPct:25, freeDays:7, demurragePerDayEGP:4500, demurrageEndDate:"", demurrageReason:""});
+    targetMarginPct:25, freeDays:7, demurragePerDayEGP:4500, demurrageEndDate:"2027-01-06", demurrageReason:"معاينة ومستند ناقص (SAMPLE)", containerCount:1, demurrageTier1Days:5, demurrageTier2PerDayEGP:6500, storageFreeDays:7, storagePerDayEGP:1200, carrierInvoiceRef:"CARRIER-INV-SAMPLE", carrierInvoiceDays:4, carrierInvoiceEGP:19000, carrierCreditEGP:500, disputeStatus:"disputed", disputeOwner:"محاسب الاستيراد (SAMPLE)", disputeDueDate:"2027-01-12"});
   st.items = [
     {code:"SKU-1001", name:"محرك كهربائي 5 حصان (SAMPLE)", qty:40, unitPrice:210, weightKg:28, volumeCbm:0.18, receivedQty:40, soldQty:10, hsCode:"8501.52 (SAMPLE)", sellPriceEGP:14500},
     {code:"SKU-1002", name:"لوحة تحكم كهربائية (SAMPLE)", qty:40, unitPrice:95, weightKg:6.5, volumeCbm:0.06, receivedQty:30, soldQty:5, hsCode:"8537.10 (SAMPLE)", sellPriceEGP:6200},
@@ -653,7 +674,7 @@ function validateHeader(raw){
     if (raw[c.key] != null && raw[c.key] !== "" && (!isFinite(Number(raw[c.key])) || Number(raw[c.key]) < 0))
       errors.push("مصروف غير صالح في " + c.key);
   });
-  ["estimatedExtraEGP","estimatedGoodsEGP","freeDays","demurragePerDayEGP"].forEach(function(f){
+  ["estimatedExtraEGP","estimatedGoodsEGP","freeDays","demurragePerDayEGP","demurrageTier1Days","demurrageTier2PerDayEGP","storageFreeDays","storagePerDayEGP","carrierInvoiceDays","carrierInvoiceEGP","carrierCreditEGP"].forEach(function(f){
     if (raw[f] != null && raw[f] !== "" && (!isFinite(Number(raw[f])) || Number(raw[f]) < 0))
       errors.push("قيمة غير صالحة في " + f);
   });
@@ -667,6 +688,11 @@ function validateHeader(raw){
       (!isFinite(Number(raw.targetMarginPct)) || Number(raw.targetMarginPct) < 0 || Number(raw.targetMarginPct) >= 100))
     errors.push("هامش الربح المستهدف يجب ان يكون من صفر إلى أقل من 100 بالمئة");
   if (h.demurrageEndDate && !isValidDateStr(h.demurrageEndDate)) errors.push("تاريخ خروج الحاوية غير صالح");
+  if (raw.containerCount != null && raw.containerCount !== "" && (!isFinite(Number(raw.containerCount)) || Number(raw.containerCount) < 1 || Number(raw.containerCount) !== Math.floor(Number(raw.containerCount))))
+    errors.push("عدد الحاويات يجب ان يكون عددا صحيحا من واحد فاكثر");
+  if (raw.disputeStatus && DISPUTE_STATUSES.indexOf(raw.disputeStatus) < 0) errors.push("حالة مراجعة فاتورة الخط غير معروفة");
+  if (h.disputeDueDate && !isValidDateStr(h.disputeDueDate)) errors.push("موعد متابعة النزاع غير صالح");
+  if (h.carrierCreditEGP > h.carrierInvoiceEGP && h.carrierInvoiceEGP > 0) errors.push("الائتمان أكبر من مبلغ فاتورة الخط");
   return errors;
 }
 function validateEta(raw){
@@ -990,20 +1016,76 @@ function estimateVariance(header, items, method){
     varianceToCogs:toCogs, varianceToInventory:toInventory,
     splitCheck:round2(toCogs + toInventory - variance)};
 }
+function addDays(iso, n){
+  if (!isValidDateStr(iso)) return "";
+  var p = iso.split("-");
+  return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]) + n * 86400000).toISOString().slice(0,10);
+}
+function tieredCharge(chargeableDays, tier1Days, rate1, rate2, containers){
+  var t1 = tier1Days > 0 ? Math.min(chargeableDays, tier1Days) : chargeableDays;
+  var t2 = chargeableDays - t1;
+  var r2 = rate2 > 0 ? rate2 : rate1;
+  return {tier1Days:t1, tier2Days:t2, tier1AmountEGP:round2(t1 * rate1 * containers),
+    tier2AmountEGP:round2(t2 * r2 * containers), amountEGP:round2((t1 * rate1 + t2 * r2) * containers)};
+}
 function demurrageSummary(header, todayStr){
   var h = normalizeHeader(header || {});
   var today = isValidDateStr(todayStr) ? todayStr : todayDefault();
-  if (!h.actualArrival || !isValidDateStr(h.actualArrival))
-    return {started:false, elapsedDays:0, freeDays:h.freeDays, chargeableDays:0,
-      perDayEGP:h.demurragePerDayEGP, amountEGP:0, freeDaysLeft:null, endDate:h.demurrageEndDate,
-      includedInLanded:false, reason:h.demurrageReason};
+  var containers = h.containerCount >= 1 ? h.containerCount : 1;
+  var base = {freeDays:h.freeDays, perDayEGP:h.demurragePerDayEGP, includedInLanded:false,
+    reason:h.demurrageReason, containerCount:containers, tier1LimitDays:h.demurrageTier1Days,
+    tier2PerDayEGP:h.demurrageTier2PerDayEGP, storageFreeDays:h.storageFreeDays,
+    storagePerDayEGP:h.storagePerDayEGP, carrierInvoiceRef:h.carrierInvoiceRef,
+    carrierInvoiceDays:h.carrierInvoiceDays, carrierInvoiceEGP:h.carrierInvoiceEGP,
+    carrierCreditEGP:h.carrierCreditEGP, disputeStatus:h.disputeStatus,
+    disputeOwner:h.disputeOwner, disputeDueDate:h.disputeDueDate};
+  if (!h.actualArrival || !isValidDateStr(h.actualArrival)){
+    base.started = false; base.elapsedDays = 0; base.chargeableDays = 0; base.amountEGP = 0;
+    base.freeDaysLeft = null; base.endDate = h.demurrageEndDate; base.lastFreeDay = "";
+    base.storageChargeableDays = 0; base.storageAmountEGP = 0; base.storageLastFreeDay = "";
+    base.totalExposureEGP = 0; base.nextDayCostEGP = 0; base.forecast7EGP = 0;
+    base.tier1Days = 0; base.tier2Days = 0; base.tier1AmountEGP = 0; base.tier2AmountEGP = 0;
+    base.invoiceVarianceEGP = round2(h.carrierInvoiceEGP);
+    base.invoiceVerdict = h.carrierInvoiceEGP > 0 ? "no_calculation" : "none";
+    base.netAfterCreditEGP = round2(h.carrierInvoiceEGP - h.carrierCreditEGP);
+    base.check = 0;
+    return base;
+  }
   var end = h.demurrageEndDate || today;
   var elapsed = Math.max(0, daysBetween(h.actualArrival, end));
   var chargeable = Math.max(0, elapsed - h.freeDays);
-  return {started:true, elapsedDays:elapsed, freeDays:h.freeDays, chargeableDays:chargeable,
-    perDayEGP:h.demurragePerDayEGP, amountEGP:round2(chargeable * h.demurragePerDayEGP),
-    freeDaysLeft:Math.max(0, h.freeDays - elapsed), endDate:end,
-    includedInLanded:false, reason:h.demurrageReason};
+  var tier = tieredCharge(chargeable, h.demurrageTier1Days, h.demurragePerDayEGP, h.demurrageTier2PerDayEGP, containers);
+  var storageChargeable = Math.max(0, elapsed - h.storageFreeDays);
+  var storageAmount = round2(storageChargeable * h.storagePerDayEGP * containers);
+  var total = round2(tier.amountEGP + storageAmount);
+  var closed = !!h.demurrageEndDate;
+  var forecast = total, nextDay = 0;
+  if (!closed){
+    var fCharge = Math.max(0, elapsed + 7 - h.freeDays);
+    var fStorage = Math.max(0, elapsed + 7 - h.storageFreeDays);
+    forecast = round2(tieredCharge(fCharge, h.demurrageTier1Days, h.demurragePerDayEGP, h.demurrageTier2PerDayEGP, containers).amountEGP
+      + fStorage * h.storagePerDayEGP * containers);
+    var nCharge = Math.max(0, elapsed + 1 - h.freeDays);
+    var nStorage = Math.max(0, elapsed + 1 - h.storageFreeDays);
+    nextDay = round2(tieredCharge(nCharge, h.demurrageTier1Days, h.demurragePerDayEGP, h.demurrageTier2PerDayEGP, containers).amountEGP
+      + nStorage * h.storagePerDayEGP * containers - total);
+  }
+  base.started = true; base.elapsedDays = elapsed; base.chargeableDays = chargeable;
+  base.amountEGP = tier.amountEGP; base.tier1Days = tier.tier1Days; base.tier2Days = tier.tier2Days;
+  base.tier1AmountEGP = tier.tier1AmountEGP; base.tier2AmountEGP = tier.tier2AmountEGP;
+  base.freeDaysLeft = Math.max(0, h.freeDays - elapsed); base.endDate = end; base.closed = closed;
+  base.lastFreeDay = addDays(h.actualArrival, h.freeDays);
+  base.storageChargeableDays = storageChargeable; base.storageAmountEGP = storageAmount;
+  base.storageLastFreeDay = addDays(h.actualArrival, h.storageFreeDays);
+  base.storageFreeDaysLeft = Math.max(0, h.storageFreeDays - elapsed);
+  base.totalExposureEGP = total; base.nextDayCostEGP = nextDay; base.forecast7EGP = forecast;
+  base.invoiceVarianceEGP = round2(h.carrierInvoiceEGP - total);
+  base.invoiceVerdict = !(h.carrierInvoiceEGP > 0) ? "none"
+    : Math.abs(base.invoiceVarianceEGP) < 0.005 ? "matched"
+    : base.invoiceVarianceEGP > 0 ? "overbilled" : "underbilled";
+  base.netAfterCreditEGP = round2(h.carrierInvoiceEGP - h.carrierCreditEGP);
+  base.check = round2(tier.tier1AmountEGP + tier.tier2AmountEGP + storageAmount - total);
+  return base;
 }
 function marginAlerts(header, items, method){
   var h = normalizeHeader(header || {});
@@ -1372,8 +1454,21 @@ function buildExportSheets(state, today){
       ["فرق التوقع جنيه", ev.variance], ["فرق التوقع بالمئة", ev.variancePct === null ? "" : ev.variancePct],
       ["الجزء الخاص بالبضاعة المباعة من الفرق جنيه", ev.varianceToCogs], ["الجزء الخاص بالباقي في المخزن من الفرق جنيه", ev.varianceToInventory],
       ["فحص تقسيم الفرق", ev.splitCheck], ["وحدات مباعة", ev.soldUnits], ["وحدات بالمخزن", ev.onHandUnits],
-      ["أيام السماح قبل رسوم التأخير", dm.freeDays], ["أيام أرضيات محسوبة", dm.chargeableDays],
-      ["مبلغ رسوم تأخير الحاوية جنيه وحدها بعيدا عن تكلفة المخزون", dm.amountEGP], ["سبب التأخير", dm.reason],
+      ["عدد الحاويات", dm.containerCount],
+      ["أيام السماح قبل رسوم التأخير", dm.freeDays], ["آخر يوم سماح للخط يوم/شهر/سنة", fmtDateDMY(dm.lastFreeDay)],
+      ["أيام تأخير محسوبة", dm.chargeableDays], ["أيام الشريحة الأولى", dm.tier1Days], ["مبلغ الشريحة الأولى جنيه", dm.tier1AmountEGP],
+      ["أيام الشريحة الثانية", dm.tier2Days], ["مبلغ الشريحة الثانية جنيه", dm.tier2AmountEGP],
+      ["مبلغ رسوم تأخير الحاوية جنيه وحدها بعيدا عن تكلفة المخزون", dm.amountEGP],
+      ["أيام سماح أرضيات المحطة", dm.storageFreeDays], ["آخر يوم سماح للأرضيات يوم/شهر/سنة", fmtDateDMY(dm.storageLastFreeDay)],
+      ["أيام أرضيات محسوبة", dm.storageChargeableDays], ["مبلغ أرضيات المحطة جنيه", dm.storageAmountEGP],
+      ["إجمالي التعرض لرسوم التأخير والأرضيات جنيه", dm.totalExposureEGP],
+      ["تكلفة اليوم التالي جنيه", dm.nextDayCostEGP], ["التوقع بعد سبعة أيام إضافية جنيه", dm.forecast7EGP],
+      ["فحص مجموع الشرائح والأرضيات ناقص الإجمالي", dm.check], ["سبب التأخير", dm.reason],
+      ["مرجع فاتورة الخط أو المحطة", dm.carrierInvoiceRef], ["أيام مفوترة", dm.carrierInvoiceDays],
+      ["مبلغ فاتورة الخط جنيه", dm.carrierInvoiceEGP], ["فرق الفاتورة عن المتوقع جنيه", dm.invoiceVarianceEGP],
+      ["حكم فحص الفاتورة", dm.invoiceVerdict], ["ائتمان متفق عليه جنيه", dm.carrierCreditEGP],
+      ["الصافي بعد الائتمان جنيه", dm.netAfterCreditEGP], ["حالة مراجعة الفاتورة", DISPUTE_AR[dm.disputeStatus]],
+      ["مسؤول متابعة النزاع", dm.disputeOwner], ["موعد متابعة النزاع يوم/شهر/سنة", fmtDateDMY(dm.disputeDueDate)],
       ["هامش مستهدف بالمئة", ma.targetMarginPct], ["أصناف أقل من الهدف", ma.belowCount]
     ].concat(ma.lines.map(function(x){ return ["هامش " + x.code, x.marginPct === null ? "بدون سعر بيع" : x.marginPct,
       ]; }))},
@@ -1402,7 +1497,7 @@ var LandedCost = {APP_ID:APP_ID, APP_VERSION:APP_VERSION, DOC_DEFS:DOC_DEFS, COS
   estimateVariance:estimateVariance, costVariance:costVariance, estimatedExtraTotal:estimatedExtraTotal,
   docsAging:docsAging, filterDocLines:filterDocLines, DOC_AGING_BUCKETS:DOC_AGING_BUCKETS,
   paymentSchedule:paymentSchedule,
-  demurrageSummary:demurrageSummary, marginAlerts:marginAlerts,
+  demurrageSummary:demurrageSummary, addDays:addDays, tieredCharge:tieredCharge, DISPUTE_AR:DISPUTE_AR, marginAlerts:marginAlerts,
   etaSummary:etaSummary, itemsToCSV:itemsToCSV, parseCSV:parseCSV, parseCsvRows:parseCsvRows,
   normHeader:normHeader, importPreview:importPreview, buildExcelXml:buildExcelXml,
   isValidDateStr:isValidDateStr, isValidMonth:isValidMonth, round2:round2,
@@ -1414,8 +1509,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
 <script>
 "use strict";
 (function(){
-  var STORAGE_KEY = "import-shipment-landed-cost-tracker-v4";
-  var OLD_KEY = "import-shipment-landed-cost-tracker-v3";
+  var STORAGE_KEY = "import-shipment-landed-cost-tracker-v5";
+  var OLD_KEY = "import-shipment-landed-cost-tracker-v4";
+  var OLDER2_KEY = "import-shipment-landed-cost-tracker-v3";
   var OLDER_KEY = "import-shipment-landed-cost-tracker-v2";
   var OLDEST_KEY = "import-shipment-landed-cost-tracker-v1";
   function $(id){ return document.getElementById(id); }
@@ -1423,10 +1519,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     try{
       var raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) return migrateState(JSON.parse(raw));
-      var old = window.localStorage.getItem(OLD_KEY) || window.localStorage.getItem(OLDER_KEY) || window.localStorage.getItem(OLDEST_KEY);
+      var old = window.localStorage.getItem(OLD_KEY) || window.localStorage.getItem(OLDER2_KEY) || window.localStorage.getItem(OLDER_KEY) || window.localStorage.getItem(OLDEST_KEY);
       if (old){
         var migrated = migrateState(JSON.parse(old));
-        audit(migrated, "ترحيل بيانات", "نقلت بيانات إصدار سابق إلى الإصدار 4 وحفظت كما هي مع قائمة مستندات وأقساط محدثة");
+        audit(migrated, "ترحيل بيانات", "نقلت بيانات إصدار سابق إلى الإصدار 5 وحفظت كما هي مع قائمة مستندات وأقساط محدثة");
         return migrated;
       }
     }catch(e){ /* storage unavailable, start empty */ }
@@ -1470,6 +1566,18 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     $("fDemurrageRate").value = state.header.demurragePerDayEGP || "";
     $("fDemurrageEnd").value = state.header.demurrageEndDate;
     $("fDemurrageReason").value = state.header.demurrageReason;
+    $("fContainerCount").value = state.header.containerCount || 1;
+    $("fTier1Days").value = state.header.demurrageTier1Days || "";
+    $("fTier2Rate").value = state.header.demurrageTier2PerDayEGP || "";
+    $("fStorageFreeDays").value = state.header.storageFreeDays || "";
+    $("fStorageRate").value = state.header.storagePerDayEGP || "";
+    $("fCarrierInvoiceRef").value = state.header.carrierInvoiceRef;
+    $("fCarrierInvoiceDays").value = state.header.carrierInvoiceDays || "";
+    $("fCarrierInvoiceEGP").value = state.header.carrierInvoiceEGP || "";
+    $("fCarrierCreditEGP").value = state.header.carrierCreditEGP || "";
+    $("fDisputeStatus").value = state.header.disputeStatus;
+    $("fDisputeOwner").value = state.header.disputeOwner;
+    $("fDisputeDue").value = state.header.disputeDueDate;
     COST_DEFS.forEach(function(c){ $("cost-" + c.key).value = state.header[c.key] || ""; });
     document.querySelectorAll("[data-method]").forEach(function(b){
       b.setAttribute("aria-pressed", String(b.dataset.method === state.method));
@@ -1486,7 +1594,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
   }
   function applyLockUi(){
     var dis = !!locked();
-    ["fReference","fSupplier","fMonth","fCurrency","fFx","fIncoterm","fStage","fExpectedArrival","fActualArrival","fAcidRef","fEstimatedExtra","fTargetMargin","fFreeDays","fDemurrageRate","fDemurrageEnd","fDemurrageReason","addItemBtn","addPayBtn",
+    ["fReference","fSupplier","fMonth","fCurrency","fFx","fIncoterm","fStage","fExpectedArrival","fActualArrival","fAcidRef","fEstimatedExtra","fTargetMargin","fFreeDays","fDemurrageRate","fDemurrageEnd","fDemurrageReason","fContainerCount","fTier1Days","fTier2Rate","fStorageFreeDays","fStorageRate","fCarrierInvoiceRef","fCarrierInvoiceDays","fCarrierInvoiceEGP","fCarrierCreditEGP","fDisputeStatus","fDisputeOwner","fDisputeDue","addItemBtn","addPayBtn",
      "etaInvoiceStatus","etaRef","etaVatStatus","etaVatPeriod","etaOwner","etaDue","etaNotes","addDocBtn"]
       .forEach(function(id){ $(id).disabled = dis; });
     document.querySelectorAll("[data-cost],[data-method]").forEach(function(el){ el.disabled = dis; });
@@ -1648,12 +1756,21 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
       "</b> جنيه والفرق <b>" + fmt(v.variance) + "</b> جنيه (" + fmt(v.variancePct,1) + "%). الجزء الخاص بالبضاعة المباعة من الفرق <b>" +
       fmt(v.varianceToCogs) + "</b> جنيه والجزء الخاص بالباقي في المخزن <b>" + fmt(v.varianceToInventory) + "</b> جنيه، فحص التقسيم <b>" + fmt(v.splitCheck) + "</b>."
     : "لم تكتب مصروفات متوقعة بعد، اكتبها قبل وصول الفواتير لترى الفرق عند وصول الفعلي.";
+  var verdictAr = {matched:"مطابقة للمتوقع", overbilled:"أعلى من المتوقع وتحتاج مراجعة", underbilled:"أقل من المتوقع", none:"لا فاتورة خط مسجلة", no_calculation:"لا حساب متوقع بعد"};
   $("demurrageLine").innerHTML = dm.started
-    ? "رسوم تأخير الحاوية وحدها بعيدا عن تكلفة المخزون: من الوصول الفعلي إلى " + esc(fmtDateDMY(dm.endDate)) + " مر <b>" + dm.elapsedDays +
-      "</b> يوم، سماح <b>" + dm.freeDays + "</b> يوم، أيام محسوبة <b>" + dm.chargeableDays + "</b> بمبلغ <b>" +
-      fmt(dm.amountEGP) + "</b> جنيه" + (dm.freeDaysLeft > 0 ? "، باقي من السماح " + dm.freeDaysLeft + " يوم" : "") +
-      (dm.reason ? "، السبب: " + esc(dm.reason) : "") + ". لا تدخل في التكلفة النهائية اعلاه."
-    : "رسوم تأخير الحاوية: اكتب تاريخ الوصول الفعلي وأيام السماح ورسوم اليوم لتعرف كم باقيا من أيام السماح، وهي وحدها بعيدا عن تكلفة المخزون.";
+    ? "رسوم التأخير والأرضيات وحدها بعيدا عن تكلفة المخزون: <b>" + dm.containerCount + "</b> حاوية، من الوصول الفعلي إلى " + esc(fmtDateDMY(dm.endDate)) + " مر <b>" + dm.elapsedDays +
+      "</b> يوم. سماح الخط <b>" + dm.freeDays + "</b> يوم وآخر يوم سماح <b>" + esc(fmtDateDMY(dm.lastFreeDay)) + "</b>، أيام محسوبة <b>" + dm.chargeableDays +
+      "</b> (شريحة أولى " + dm.tier1Days + " يوم بمبلغ " + fmt(dm.tier1AmountEGP) + " جنيه، شريحة ثانية " + dm.tier2Days + " يوم بمبلغ " + fmt(dm.tier2AmountEGP) +
+      " جنيه) فالديمرج <b>" + fmt(dm.amountEGP) + "</b> جنيه. أرضيات المحطة سماحها <b>" + dm.storageFreeDays + "</b> يوم وآخر يوم سماح <b>" + esc(fmtDateDMY(dm.storageLastFreeDay)) +
+      "</b> وأيامها المحسوبة <b>" + dm.storageChargeableDays + "</b> بمبلغ <b>" + fmt(dm.storageAmountEGP) + "</b> جنيه. إجمالي التعرض <b>" + fmt(dm.totalExposureEGP) +
+      "</b> جنيه، فحص المجموع <b>" + fmt(dm.check) + "</b>" +
+      (dm.closed ? "" : "، تكلفة اليوم التالي <b>" + fmt(dm.nextDayCostEGP) + "</b> جنيه والتوقع بعد سبعة أيام إضافية <b>" + fmt(dm.forecast7EGP) + "</b> جنيه") +
+      (dm.carrierInvoiceEGP > 0 ? ". فاتورة الخط " + esc(dm.carrierInvoiceRef || "بلا مرجع") + " بمبلغ <b>" + fmt(dm.carrierInvoiceEGP) + "</b> جنيه عن <b>" + dm.carrierInvoiceDays +
+        "</b> يوم مفوتر، فرقها عن المتوقع <b>" + fmt(dm.invoiceVarianceEGP) + "</b> جنيه وهي <b>" + verdictAr[dm.invoiceVerdict] + "</b>، والصافي بعد ائتمان <b>" +
+        fmt(dm.carrierCreditEGP) + "</b> جنيه هو <b>" + fmt(dm.netAfterCreditEGP) + "</b> جنيه، وحالة المراجعة: " + DISPUTE_AR[dm.disputeStatus] +
+        (dm.disputeOwner ? " بمتابعة " + esc(dm.disputeOwner) : "") + (dm.disputeDueDate ? " حتى " + esc(fmtDateDMY(dm.disputeDueDate)) : "") : "") +
+      (dm.reason ? ". سبب التأخير: " + esc(dm.reason) : "") + ". لا تدخل في التكلفة النهائية اعلاه ولا سداد تلقائي."
+    : "رسوم التأخير والأرضيات: اكتب تاريخ الوصول الفعلي وسماح الخط وسماح المحطة وأسعار الشرائح لتعرف آخر يوم سماح والتعرض، وهي وحدها بعيدا عن تكلفة المخزون.";
   var cv = costVariance(state.header, state.items, state.method);
   var dirAr = {favorable:"في صالحك", unfavorable:"ضدك", on:"مساو للتقدير", none:"لا يوجد تقدير لهذا البند"};
   var dirPill = {favorable:"ok", unfavorable:"bad", on:"na", none:"wait"};
@@ -1858,7 +1975,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
   }).join("") : "<li>لا أحداث مسجلة بعد.</li>";
     }
 
-    ["fReference","fSupplier","fMonth","fCurrency","fFx","fIncoterm","fStage","fExpectedArrival","fActualArrival","fAcidRef","fEstimatedExtra","fTargetMargin","fFreeDays","fDemurrageRate","fDemurrageEnd","fDemurrageReason"].forEach(function(id){
+    ["fReference","fSupplier","fMonth","fCurrency","fFx","fIncoterm","fStage","fExpectedArrival","fActualArrival","fAcidRef","fEstimatedExtra","fTargetMargin","fFreeDays","fDemurrageRate","fDemurrageEnd","fDemurrageReason","fContainerCount","fTier1Days","fTier2Rate","fStorageFreeDays","fStorageRate","fCarrierInvoiceRef","fCarrierInvoiceDays","fCarrierInvoiceEGP","fCarrierCreditEGP","fDisputeStatus","fDisputeOwner","fDisputeDue"].forEach(function(id){
   $(id).addEventListener("change", function(){
     if (guardOrStatus() && id !== "fMonth"){ syncHeader(); render(); return; }
     var candidate = clone(state.header);
@@ -1875,6 +1992,18 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     candidate.demurragePerDayEGP = $("fDemurrageRate").value === "" ? 0 : $("fDemurrageRate").value;
     candidate.demurrageEndDate = $("fDemurrageEnd").value;
     candidate.demurrageReason = $("fDemurrageReason").value;
+    candidate.containerCount = $("fContainerCount").value === "" ? 1 : $("fContainerCount").value;
+    candidate.demurrageTier1Days = $("fTier1Days").value === "" ? 0 : $("fTier1Days").value;
+    candidate.demurrageTier2PerDayEGP = $("fTier2Rate").value === "" ? 0 : $("fTier2Rate").value;
+    candidate.storageFreeDays = $("fStorageFreeDays").value === "" ? 0 : $("fStorageFreeDays").value;
+    candidate.storagePerDayEGP = $("fStorageRate").value === "" ? 0 : $("fStorageRate").value;
+    candidate.carrierInvoiceRef = $("fCarrierInvoiceRef").value;
+    candidate.carrierInvoiceDays = $("fCarrierInvoiceDays").value === "" ? 0 : $("fCarrierInvoiceDays").value;
+    candidate.carrierInvoiceEGP = $("fCarrierInvoiceEGP").value === "" ? 0 : $("fCarrierInvoiceEGP").value;
+    candidate.carrierCreditEGP = $("fCarrierCreditEGP").value === "" ? 0 : $("fCarrierCreditEGP").value;
+    candidate.disputeStatus = $("fDisputeStatus").value;
+    candidate.disputeOwner = $("fDisputeOwner").value;
+    candidate.disputeDueDate = $("fDisputeDue").value;
     var errs = validateHeader(candidate);
     if (errs.length){ setStatus("لم يتم حفظ بيانات الشحنة: " + errs.join("؛ ")); syncHeader(); render(); return; }
     state.header = normalizeHeader(candidate);
@@ -2003,7 +2132,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = LandedCost
     var typed = window.prompt("للتأكيد الثاني اكتب كلمة: مسح");
     if (!typed || typed.trim() !== "مسح"){ setStatus("لم يمسح شيء، كلمة التأكيد غير صحيحة."); return; }
     state = emptyState();
-    try{ window.localStorage.removeItem(OLD_KEY); window.localStorage.removeItem(OLDER_KEY); window.localStorage.removeItem(OLDEST_KEY); }catch(e){}
+    try{ window.localStorage.removeItem(OLD_KEY); window.localStorage.removeItem(OLDER2_KEY); window.localStorage.removeItem(OLDER_KEY); window.localStorage.removeItem(OLDEST_KEY); }catch(e){}
     save(); syncHeader(); pendingImport = null; $("importPreview").innerHTML = "";
     render(); setStatus("تم مسح كل البيانات. البداية فارغة الآن.");
   });

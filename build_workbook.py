@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Import Shipment Landed Cost Tracker workbook, version 4.
+"""Build the Import Shipment Landed Cost Tracker workbook, version 5.
 
 Arabic RTL workbook with a Home sheet first, a back link on every other
 sheet and the guide last. All seeded data is fictional SAMPLE data.
@@ -143,7 +143,7 @@ def build_home(wb):
     ws.title = HOME
     setup(ws, [34, 78], landscape=False)
     title_block(ws, "متابعة تكلفة الشحنة المستوردة",
-                "الإصدار 4 بتاريخ 29/12/2026، بيانات تجريبية SAMPLE", 2)
+                "الإصدار 5 بتاريخ 01/01/2027، بيانات تجريبية SAMPLE", 2)
     section(ws, 4, "ابدأ من هنا", 2)
     rows = [
         (INPUT, "بيانات الشحنة والمصروفات والأصناف والاستلام الجزئي وأساس التوزيع"),
@@ -185,7 +185,7 @@ def build_input(wb):
     ws = wb.create_sheet(INPUT)
     setup(ws, [30, 30, 13, 16, 14, 16, 13, 13, 17, 15, 12, 17, 17, 17, 17, 18, 16, 14])
     title_block(ws, "ادخال بيانات الشحنة والأصناف",
-                "الإصدار 4، الخلايا الصفراء ادخال والزرقاء معادلات، بيانات SAMPLE", 18)
+                "الإصدار 5، الخلايا الصفراء ادخال والزرقاء معادلات، بيانات SAMPLE", 18)
     back_link(ws)
     section(ws, 4, "بيانات الشحنة", 18)
     header = [
@@ -598,7 +598,7 @@ def build_fxeta(wb):
 def build_variance(wb):
     ws = wb.create_sheet(VAR)
     setup(ws, [34, 22, 22, 22, 18, 20], landscape=False)
-    title_block(ws, "المتوقع والفعلي ورسوم تأخير الحاوية والهامش", "الإصدار 4 بتاريخ 29/12/2026، بيانات SAMPLE، كل متوقع مبلغ يدخله المستخدم ولا نسب جاهزة، والتواريخ يوم/شهر/سنة", 5)
+    title_block(ws, "المتوقع والفعلي ورسوم تأخير الحاوية والهامش", "الإصدار 5 بتاريخ 01/01/2027، بيانات SAMPLE، كل متوقع مبلغ يدخله المستخدم ولا نسب جاهزة، والتواريخ يوم/شهر/سنة", 5)
     back_link(ws)
     section(ws, 4, "مدخلات صفراء وحسابات زرقاء، التواريخ يوم/شهر/سنة", 6)
     rows = [
@@ -613,16 +613,32 @@ def build_variance(wb):
         (13, "هامش ربح مستهدف", 0.25, PCT, True),
         (14, "أيام السماح قبل رسوم التأخير", 7, QTY, True),
         (15, "رسوم تأخير الحاوية عن اليوم بالجنيه", 4500, MONEY, True),
-        (16, "تاريخ الوصول الفعلي", None, DATE_FMT, True),
-        (17, "تاريخ الخروج أو إعادة الحاوية", None, DATE_FMT, True),
+        (16, "تاريخ الوصول الفعلي", date(2026, 12, 27), DATE_FMT, True),
+        (17, "تاريخ الخروج أو إعادة الحاوية", date(2027, 1, 6), DATE_FMT, True),
         (18, "أيام مرت من الوصول", '=IF(OR(B16="",B17=""),0,MAX(0,B17-B16))', QTY, False),
         (19, "أيام رسوم التأخير المحسوبة", "=MAX(0,B18-B14)", QTY, False),
-        (20, "مبلغ رسوم تأخير الحاوية جنيه وحده", "=B19*B15", MONEY, False),
+        (20, "مبلغ رسوم تأخير الحاوية جنيه وحده", "=(MIN(B19,IF(E15=0,B19,E15))*B15+MAX(0,B19-IF(E15=0,B19,E15))*IF(E16=0,B15,E16))*E14", MONEY, False),
+        (21, "آخر يوم سماح للخط", '=IF(B16="","",B16+B14)', DATE_FMT, False),
     ]
     for row, label, value, fmt, is_input in rows:
         put(ws, row, 1, label, font=LABEL_FONT, fill=IVORY_FILL)
         put(ws, row, 2, value, fill=INPUT_FILL if is_input else FORMULA_FILL,
             alignment=LEFT_NUM, number_format=fmt)
+    extra = [
+        (14, "عدد الحاويات", 1, QTY, "أيام أرضيات محسوبة", "=MAX(0,B18-E17)", QTY),
+        (15, "أيام الشريحة الأولى بعد السماح", 5, QTY, "مبلغ أرضيات المحطة جنيه", "=F14*E18*E14", MONEY),
+        (16, "رسوم الشريحة الثانية عن اليوم للحاوية جنيه", 6500, MONEY, "إجمالي التعرض جنيه", "=B20+F15", MONEY),
+        (17, "أيام سماح أرضيات المحطة", 7, QTY, "فرق فاتورة الخط عن المتوقع جنيه", "=E19-F16", MONEY),
+        (18, "أرضيات المحطة عن اليوم للحاوية جنيه", 1200, MONEY, "الصافي بعد الائتمان جنيه", "=E19-E20", MONEY),
+        (19, "مبلغ فاتورة الخط جنيه", 19000, MONEY, "فحص الفاتورة صفر", "=ROUND(F17+F16-E19,2)", MONEY),
+        (20, "ائتمان متفق عليه جنيه", 500, MONEY, "آخر يوم سماح للأرضيات", '=IF(B16="","",B16+E17)', DATE_FMT),
+    ]
+    heads(ws, 13, ["", "", "حسابات الأرضيات والفاتورة", "مدخلات الشرائح والأرضيات والفاتورة", "القيمة", "النتيجة"])
+    for row, label, value, fmt, clabel, cformula, cfmt in extra:
+        put(ws, row, 3, clabel, font=LABEL_FONT, fill=IVORY_FILL)
+        put(ws, row, 4, label, font=LABEL_FONT, fill=IVORY_FILL)
+        put(ws, row, 5, value, fill=INPUT_FILL, alignment=LEFT_NUM, number_format=fmt)
+        put(ws, row, 6, cformula, fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=cfmt)
     section(ws, 22, "المباع والهامش لكل صنف", 5)
     heads(ws, 23, ["الكود", "المباع من المستلم", "قيمة المباع النهائية", "هامش البيع", "سعر مقترح للوصول إلى الهدف"])
     sold = [10, 5, 120, 150, 2]
@@ -635,7 +651,7 @@ def build_variance(wb):
         put(ws, r, 5, f'=IF(OR($B$13<=0,$B$13>=1),"",ROUND(\'{INPUT}\'!N{src}/(1-$B$13),2))', fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
     put(ws, 9, 2, "=SUM(C24:C28)", fill=FORMULA_FILL, alignment=LEFT_NUM, number_format=MONEY)
     ws.merge_cells("A30:F30")
-    put(ws, 30, 1, "رسوم تأخير الحاوية لا تدخل في التكلفة الكلية في ورقة ادخال، راجع معالجتها مع محاسبك. السعر المقترح لا يغير سعر البيع وحده.", font=SMALL_FONT, border=Border())
+    put(ws, 30, 1, "رسوم تأخير الحاوية وأرضيات المحطة لا تدخل في التكلفة الكلية في ورقة ادخال، راجع معالجتها مع محاسبك. فاتورة الخط تفحص مقابل المتوقع ولا سداد تلقائي. السعر المقترح لا يغير سعر البيع وحده.", font=SMALL_FONT, border=Border())
     section(ws, 32, "فرق التكلفة بند بند، المتوقع مبلغ بالجنيه يدخله المستخدم بنفسه", 6)
     heads(ws, 33, ["البند", "المتوقع جنيه", "الفعلي جنيه", "الفرق جنيه", "الفرق بالمئة", "الاتجاه"])
     comp_rows = [("قيمة البضاعة", ESTIMATED_GOODS, f"='{INPUT}'!I{ITEM_TOTAL}")]
@@ -729,6 +745,8 @@ def build_checks(wb, comp_total_row, dp, fx_base_row, var=None):
          "=0", MONEY),
         ("سعر الصرف الحالي يعطي التكلفة الكلية للشحنة",
          f"={fxeta}!E{fx_base_row}", f"={inp}!M{ITEM_TOTAL}", MONEY),
+        ("فحص فاتورة الخط والشرائح والأرضيات صفر",
+         f"='{VAR}'!F19", "=0", MONEY),
         ("قيمة الكمية التي لم تستلم بعد كما هي",
          f"={inp}!O{ITEM_TOTAL}", f"={inp}!O{ITEM_TOTAL}", MONEY),
     ]
@@ -764,7 +782,7 @@ def build_guide(wb):
     ws = wb.create_sheet(GUIDE)
     setup(ws, [30, 92], landscape=False)
     title_block(ws, "دليل استخدام متابعة تكلفة الشحنة المستوردة",
-                "الإصدار 4 بتاريخ 29/12/2026، بيانات تجريبية SAMPLE", 2)
+                "الإصدار 5 بتاريخ 01/01/2027، بيانات تجريبية SAMPLE", 2)
     back_link(ws)
     section(ws, 4, "دليل الاستخدام", 2)
     rows = [
@@ -783,12 +801,12 @@ def build_guide(wb):
         ("أقساط المورد", "اكتب كل قسط بمبلغه وعملته كما هي واستحقاقه والمدفوع وتاريخ الدفع. "
                           "المجاميع لكل عملة وحدها والمجدول يساوي المدفوع زائد المتبقي بفحص توازن (الفرق صفر)، "
                           "والتحويل إلى الجنيه لعملة المورد فقط بسعر الصرف الذي كتبته."),
-        ("التواريخ", "كل التواريخ في هذا الملف بصيغة يوم/شهر/سنة، مثل 29/12/2026."),
+        ("التواريخ", "كل التواريخ في هذا الملف بصيغة يوم/شهر/سنة، مثل 01/01/2027."),
         ("تأثير تغير سعر الصرف", "ماذا لو تغير سعر الصرف صعودا أو هبوطا بنفس النسبة مع ثبات المصروفات "
                                "بالجنيه. استخدمه قبل تثبيت سعر البيع."),
         ("متابعة الفاتورة والضريبة", "متابعة داخلية فقط. لا إرسال ولا تقديم ولا "
                                       "استشارة ضريبية أو جمركية من هذا الملف."),
-        ("المتوقع والفعلي ورسوم التأخير", "اكتب المتوقع لكل بند والمباع وأيام السماح ورسوم تأخير الحاوية عن اليوم والهامش الذي تريده. رسوم التأخير وحدها بعيدا عن تكلفة المخزون والسعر المقترح لا يطبق وحده. لا نسب جمركية أو ضريبية جاهزة."),
+        ("المتوقع والفعلي ورسوم التأخير", "اكتب المتوقع لكل بند والمباع وعدد الحاويات وسماح الخط وشرائح سعره وسماح أرضيات المحطة وسعرها من عقدك والهامش الذي تريده، وسجل فاتورة الخط والائتمان ليفحص فرقها عن المتوقع. رسوم التأخير والأرضيات وحدها بعيدا عن تكلفة المخزون والسعر المقترح لا يطبق وحده ولا سداد تلقائي. لا نسب جمركية أو ضريبية جاهزة."),
         ("ورقة الفحوصات", "راجع ان كل فحص ناجح وفرقه صفر قبل اعتماد تكلفة الوحدة."),
         ("تنبيه", "كل البيانات المعبأة خيالية SAMPLE ولا تمثل أي شركة أو مورد أو شحنة حقيقية."),
         ("صاحب المشروع", "أحمد عزت أحمد، محاسب تقارير مالية وتسوية إيرادات يعمل ببرنامج "
@@ -817,8 +835,8 @@ def build(output_path):
     build_guide(wb)
     wb.active = wb[HOME]
     wb.properties.creator = "Ahmed Ezzat Ahmed"
-    wb.properties.title = "Import Shipment Landed Cost Tracker v4 (SAMPLE)"
-    wb.properties.description = ("Arabic RTL landed cost tracker version 4. "
+    wb.properties.title = "Import Shipment Landed Cost Tracker v5 (SAMPLE)"
+    wb.properties.description = ("Arabic RTL landed cost tracker version 5. "
                                  "All data is fictional SAMPLE data.")
     wb.save(output_path)
     return output_path
